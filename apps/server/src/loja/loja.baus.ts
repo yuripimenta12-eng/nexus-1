@@ -17,11 +17,11 @@ export const BAUS: Bau[] = [
   },
   {
     id: 'bau-aco', nome: 'Baú de Aço', preco: 1200, cor: '#5b8cff',
-    desc: 'O passo depois do Estreia: Nex, ícones e placas, e as molduras Bronze, Prata e Vanguarda.',
+    desc: 'O passo depois do Estreia: Nex, ícones e placas, e as molduras Bronze e Prata.',
     premios: [
       { nex: 500, peso: 20 }, { nex: 1000, peso: 14 }, { item: 'i-gamepad', peso: 14 }, { item: 'i-telefone', peso: 10 },
       { item: 'p-oceano', peso: 10 }, { item: 'm-bronze', peso: 12 }, { item: 'm-prata', peso: 10 }, { item: 'e-faiscas', peso: 6 },
-      { item: 'm-vanguarda', peso: 5 }, { nex: 3000, peso: 3 },
+      { nex: 3000, peso: 3 },
     ],
   },
   {
@@ -55,14 +55,14 @@ export const BAUS: Bau[] = [
     desc: 'Sempre sai item: molduras de pedras preciosas. Com sorte, a Borboleta Lunar.',
     premios: [
       { item: 'm-quartzo-rosa', peso: 20 }, { item: 'm-perola', peso: 20 }, { item: 'p-chiclete', peso: 14 }, { item: 'i-coroa', peso: 12 },
-      { item: 'm-rubi', peso: 12 }, { item: 'm-esmeralda', peso: 10 }, { item: 'm-borboleta-lunar', peso: 12 },
+      { item: 'm-esmeralda', peso: 10 }, { item: 'm-borboleta-lunar', peso: 12 },
     ],
   },
   {
     id: 'bau-real', nome: 'Baú Real', preco: 4200, cor: '#ffc23d',
     desc: 'Sempre sai item: ouro, coroa e fanfarra. Aurora Nexus e Cauda Estelar são os mais raros.',
     premios: [
-      { item: 'm-ouro', peso: 22 }, { item: 'p-ouro', peso: 18 }, { item: 'i-coroa', peso: 14 }, { item: 'm-imperial', peso: 14 },
+      { item: 'm-ouro', peso: 22 }, { item: 'p-ouro', peso: 18 }, { item: 'i-coroa', peso: 14 },
       { item: 's-fanfarra', peso: 8 }, { item: 'm-aurora', peso: 4 }, { item: 'm-cauda-estelar', peso: 3 },
     ],
   },
