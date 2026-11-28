@@ -23,7 +23,7 @@ const it = (tipo: TipoItem, id: string, nome: string, raridade: Raridade, extra:
 
 export const CATALOGO: Item[] = [
   // Molduras: o contorno da foto em todo lugar
-  it('moldura', 'm-neon-roxo', 'Neon Roxo', 'comum'),
+  it('moldura', 'm-neon-roxo', 'Neon Roxo', 'comum', { preco: 2500 }),
   it('moldura', 'm-neon-laranja', 'Neon Laranja', 'comum'),
   it('moldura', 'm-limao', 'Limão', 'comum'),
   it('moldura', 'm-gelo', 'Gelo', 'comum'),
