@@ -44,10 +44,11 @@ export const BAUS: Bau[] = [
   },
   {
     id: 'bau-natal', nome: 'Baú de Natal', preco: 3000, cor: '#ff3b3b', ate: '2027-01-07T03:00:00.000Z',
-    desc: 'Só até o Dia de Reis e sempre sai item: Papai Noel, Boneco de Neve, placa e molduras de Natal.',
+    desc: 'Só até o Dia de Reis: Papai Noel, Boneco de Neve, Nevasca, placa e molduras de Natal, ou 900 Nex.',
     premios: [
       { item: 'i-gorro', peso: 24 }, { item: 'i-boneco', peso: 24 }, { item: 'p-natal', peso: 22 },
-      { item: 'm-guirlanda', peso: 20 }, { item: 'm-pisca-pisca', peso: 7 }, { item: 'm-aurora', peso: 3 },
+      { item: 'm-guirlanda', peso: 20 }, { item: 'e-neve', peso: 14 }, { nex: 900, peso: 12 },
+      { item: 'm-pisca-pisca', peso: 7 }, { item: 'm-aurora', peso: 3 },
     ],
   },
   {

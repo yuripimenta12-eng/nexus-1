@@ -31,7 +31,8 @@ for (const b of baus.BAUS) {
 }
 for (const id of ['bau-neon', 'bau-som', 'bau-natal']) {
   const b = baus.bauPorId(id);
-  caso(`${b.nome}: sempre sai item (nada de só Nex)`, b.premios.every(p => p.item));
+  // o de Natal também pode dar 900 Nex (pedido do dono)
+  if (id !== 'bau-natal') caso(`${b.nome}: sempre sai item (nada de só Nex)`, b.premios.every(p => p.item));
   caso(`${b.nome}: tem item que só sai dele`, b.premios.some(p => cat.itemPorId(p.item).preco === null));
 }
 for (const id of ['bau-joias', 'bau-real', 'bau-cosmico']) {
