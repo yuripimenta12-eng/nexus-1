@@ -705,8 +705,9 @@ export function AppSidebar() {
           </div>
         )}
 
-        {/* Info do usuário */}
-        <div className="p-2 flex items-center gap-2">
+        {/* Info do usuário (com a placa de identificação atrás, se tiver) */}
+        <div className="relative isolate m-1 p-1 rounded-lg flex items-center gap-2">
+          <PlacaIdentidade id={(user?.profile as any)?.identidade} />
           <div className="relative">
             <Avatar
               src={user?.profile?.avatarUrl}
@@ -912,12 +913,15 @@ function DMSidebar() {
           );
         })}
       </div>
-      <div className="border-t border-border p-2 flex items-center gap-2">
+      <div className="border-t border-border p-1">
+      <div className="relative isolate p-1 rounded-lg flex items-center gap-2">
+        <PlacaIdentidade id={(user?.profile as any)?.identidade} />
         <Avatar src={user?.profile?.avatarUrl} name={user?.profile?.displayName || '?'} size="sm" moldura={(user?.profile as any)?.moldura} />
         <div className="flex-1 min-w-0">
           <p className="text-white text-sm font-medium truncate">{user?.profile?.displayName}</p>
           <p className="text-muted text-xs truncate">@{user?.username}</p>
         </div>
+      </div>
       </div>
     </div>
   );

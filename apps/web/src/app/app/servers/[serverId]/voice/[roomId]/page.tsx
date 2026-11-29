@@ -1,5 +1,6 @@
 'use client';
 
+import { PlacaIdentidade } from '@/components/nex/placa-identidade';
 import { FundoTema } from '@/components/nex/fundo-tema';
 import { AnelDeVoz } from '@/components/voice/anel-de-voz';
 import { StardustButton } from '@/components/ui/stardust-button';
@@ -80,7 +81,7 @@ function glowFor(identity: string): string {
 
 interface MetaMembro {
   role: string; mutedBy: boolean; roles: { id: string; name: string; color: string; hoist: boolean; position: number }[]; avatarUrl?: string | null;
-  moldura?: string | null; icone?: string | null; placa?: string | null; somEntrada?: string | null; corNome?: string | null;
+  moldura?: string | null; icone?: string | null; placa?: string | null; somEntrada?: string | null; corNome?: string | null; identidade?: string | null;
 }
 
 export default function VoicePage() {
@@ -383,7 +384,7 @@ export default function VoicePage() {
         data.forEach((m: any) => {
           const pf = m.user?.profile;
           map[m.userId] = { role: m.role, mutedBy: m.mutedBy, roles: m.roles || [], avatarUrl: pf?.avatarUrl || null,
-            moldura: pf?.moldura || null, icone: pf?.icone || null, placa: pf?.placa || null, somEntrada: pf?.somEntrada || null, corNome: corNomeDe(m.user) };
+            moldura: pf?.moldura || null, icone: pf?.icone || null, placa: pf?.placa || null, somEntrada: pf?.somEntrada || null, corNome: corNomeDe(m.user), identidade: pf?.identidade || null };
         });
         metaRef.current = map;
         setMembersMeta(map);
@@ -1689,8 +1690,9 @@ export default function VoicePage() {
                     <DockItem x={5} y={-1} alcance={80}>
                     <button
                       onClick={() => setExpandedMember(expanded ? null : p.identity)}
-                      className="w-full flex items-center gap-2.5 px-2 py-2 rounded-xl hover:bg-[var(--th-panel-2)] text-left"
+                      className="relative isolate w-full flex items-center gap-2.5 px-2 py-2 rounded-xl hover:bg-[var(--th-panel-2)] text-left"
                     >
+                      <PlacaIdentidade id={membersMeta[p.identity]?.identidade} />
                       <DockItem className="shrink-0" escala={1.18} alcance={70}>
                       <span className="relative block w-9 h-9">
                       <Moldura id={membersMeta[p.identity]?.moldura} espessura={2} />
