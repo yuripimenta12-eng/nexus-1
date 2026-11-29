@@ -10,7 +10,8 @@ import { menosMovimento } from '@/lib/movimento';
 import { assinar } from './aura-moldura';
 
 export type TipoCena = 'bau-estreia' | 'bau-aco' | 'bau-neon' | 'bau-som' | 'bau-natal' | 'bau-joias' | 'bau-real' | 'bau-cosmico'
-  | 'ef-nevoa' | 'ef-raios' | 'ef-estrelas' | 'ef-aurora' | 'ef-neve';
+  | 'ef-nevoa' | 'ef-raios' | 'ef-estrelas' | 'ef-aurora' | 'ef-neve'
+  | 't-neblina' | 't-arcade' | 't-sakura' | 't-mar' | 't-aurora' | 't-84';
 export type TipoShader = 'fogo-hd' | 'energia-hd' | 'dragao' | 'vanguarda' | 'rubi' | 'imperial' | TipoCena;
 
 // Efeitos que leem a arte da moldura (textura) para seguir o desenho: ficam NA FRENTE dela, em modo "tela"
@@ -37,6 +38,12 @@ export const CORES_SHADER: Record<TipoShader, string[]> = {
   'ef-estrelas': ['#ffffff', '#ffe28a', '#9fd8ff'],
   'ef-aurora': ['#3dffb0', '#7a2cff', '#00d4ff'],
   'ef-neve': ['#ffffff', '#d8f1ff', '#9fd8ff'],
+  't-neblina': ['#8fa3c7', '#b48cff', '#e6ecff'],
+  't-arcade': ['#9b3dff', '#ff9a3d', '#3ee0ff'],
+  't-sakura': ['#ff8cc6', '#ffd1e6', '#ffb070'],
+  't-mar': ['#19c2c2', '#7dfff0', '#b366ff'],
+  't-aurora': ['#3dffb0', '#7a2cff', '#00d4ff'],
+  't-84': ['#ff6a3d', '#ff3d9a', '#ffd23d'],
 };
 
 const MAX = 512; // lado máximo desenhado (px); fotos maiores são esticadas pelo drawImage
@@ -531,6 +538,117 @@ void main(){
   float chao = smoothstep(0.3, 0.0, u.y) * smoothstep(0.35, 0.7, fbm(vec3(p * 3.0 + vec2(uT * 0.1, 0.0), uT * 0.1))) * 0.35;
   vec3 cor = mix(uC0, uC1, 0.5) * neve + uC1 * chao;
   sairEfeito(cor, neve + chao);
+}`,
+  // ---------- temas de servidor (fundo vivo do chat e da chamada; o meio fica mais calmo) ----------
+  // Neblina: bancos de névoa em três profundidades passando devagar e brilhos violeta escondidos
+  't-neblina': `
+void main(){
+  vec2 u = cenaUV(); float asp = uRes.x / uRes.y; vec2 p = vec2(u.x * asp, u.y);
+  float a = 0.0; vec3 cor = vec3(0.0);
+  for (int k = 0; k < 3; k++) {
+    float fk = float(k);
+    float n = fbm(vec3(p * (1.2 + fk * 0.7) + vec2(uT * (0.02 + fk * 0.015), 0.0), uT * 0.03 + fk * 4.0));
+    float banco = smoothstep(0.36, 0.8, n) * (0.32 + fk * 0.08);
+    cor += mix(uC0, uC2, fk * 0.4) * banco; a += banco;
+  }
+  float brilho = pontos(p, 9.0, 3.0, vec2(0.01, 0.01), 60.0) * 0.35;
+  float meio = 0.55 + 0.45 * smoothstep(0.15, 0.6, abs(u.x - 0.5) + abs(u.y - 0.5) * 0.6);
+  sairEfeito((cor + uC1 * brilho) * meio, (a * 0.8 + brilho) * meio);
+}`,
+  // Neon Arcade: chão de grade em perspectiva correndo, linhas de TV, neon piscando e pixels subindo
+  't-arcade': `
+void main(){
+  vec2 u = cenaUV(); float asp = uRes.x / uRes.y;
+  float horiz = 0.32;
+  float grade = 0.0;
+  if (u.y < horiz) {
+    float z = 0.12 / max(horiz - u.y, 0.004);
+    float x = (u.x - 0.5) * asp * z;
+    float lx = abs(fract(x * 2.0) - 0.5), lz = abs(fract(z * 1.2 + uT * 0.8) - 0.5);
+    grade = (exp(-lx * 22.0 / z) + exp(-lz * 18.0)) * smoothstep(0.0, 0.2, horiz - u.y) * 0.9;
+  }
+  float linha = exp(-abs(u.y - horiz) * 120.0) * 0.7;
+  float tv = 0.04 * (0.5 + 0.5 * sin(u.y * uRes.y * 1.6));
+  float pisca = 0.75 + 0.25 * step(0.9, h(vec3(floor(uT * 8.0), 1.0, 1.0)));
+  float pix = pontos(vec2(u.x * asp, u.y), 14.0, 5.0, vec2(0.0, 0.05), 400.0) * 0.6;
+  vec3 cor = mix(uC0, uC2, u.x) * grade * pisca + uC1 * linha * pisca + uC0 * tv + uC2 * pix;
+  sairEfeito(cor, grade * pisca + linha + tv + pix);
+}`,
+  // Sakura: pétalas caindo e girando em duas profundidades, com luz de lanterna nos cantos
+  't-sakura': `
+float petalas(vec2 p, float N, float sem, float vel){
+  vec2 g = p * N + vec2(sin(uT * 0.5 + p.y * 2.0) * 0.6, uT * vel * N), id = floor(g), f = fract(g) - 0.5;
+  float r1 = h(vec3(id, sem)), r2 = h(vec3(id, sem + 1.7)), r3 = h(vec3(id, sem + 4.1));
+  if (r3 < 0.55) return 0.0;
+  vec2 d = f - (vec2(r1, r2) - 0.5) * 0.5;
+  float ang = uT * (1.0 + r1 * 2.0) + r2 * 6.28;
+  vec2 q = vec2(d.x * cos(ang) - d.y * sin(ang), d.x * sin(ang) + d.y * cos(ang));
+  float giro = 0.35 + 0.65 * abs(sin(uT * 1.7 + r3 * 9.0));
+  return exp(-(q.x * q.x * 90.0 / giro + q.y * q.y * 260.0));
+}
+void main(){
+  vec2 u = cenaUV(); float asp = uRes.x / uRes.y; vec2 p = vec2(u.x * asp, u.y);
+  float pt = petalas(p, 3.2, 1.0, 0.07) * 1.3 + petalas(p, 5.5, 6.0, 0.05) * 0.8;
+  float luz = exp(-length((u - vec2(0.06, 0.12)) * vec2(asp, 1.0)) * 4.0) * 0.35 + exp(-length((u - vec2(0.95, 0.85)) * vec2(asp, 1.0)) * 4.5) * 0.25;
+  vec3 cor = mix(uC0, uC1, 0.4) * pt + uC2 * luz;
+  sairEfeito(cor, pt * 0.9 + luz);
+}`,
+  // Fundo do Mar: raios de luz descendo da superfície, reflexos ondulando e bolhas subindo
+  't-mar': `
+void main(){
+  vec2 u = cenaUV(); float asp = uRes.x / uRes.y; vec2 p = vec2(u.x * asp, u.y);
+  float x = u.x * asp + (1.0 - u.y) * 0.35;
+  float raios = pow(0.5 + 0.5 * sin(x * 9.0 + sin(uT * 0.3) * 2.0 + fbm(vec3(x * 2.0, uT * 0.15, 1.0)) * 4.0), 6.0) * smoothstep(0.1, 1.0, u.y) * 0.35;
+  float c1 = fbm(vec3(p * 5.0, uT * 0.35)), c2 = fbm(vec3(p * 5.0 + 3.0, uT * 0.35 + 2.0));
+  float caustica = pow(1.0 - abs(c1 - c2) * 2.5, 8.0) * 0.18 * smoothstep(0.6, 0.0, u.y);
+  vec2 g = p * 10.0 - vec2(sin(uT + p.y * 6.0) * 0.15, uT * 1.2), id = floor(g), f = fract(g) - 0.5;
+  float r1 = h(vec3(id, 2.0)), r2 = h(vec3(id, 3.0));
+  float raio = 0.08 + 0.12 * r2;
+  float bolha = step(0.82, r1) * exp(-pow((length(f - (vec2(r1, r2) - 0.5) * 0.4) - raio) * 60.0, 2.0)) * 0.8;
+  vec3 cor = mix(uC0, uC1, 0.5) * raios + uC1 * caustica + mix(uC1, vec3(1.0), 0.5) * bolha;
+  sairEfeito(cor, raios + caustica + bolha);
+}`,
+  // Aurora Boreal: cortinas de aurora no alto e céu de estrelas
+  't-aurora': `
+void main(){
+  vec2 u = cenaUV(); float asp = uRes.x / uRes.y; vec2 p = vec2(u.x * asp, u.y);
+  float a = 0.0; vec3 cor = vec3(0.0);
+  for (int k = 0; k < 3; k++) {
+    float fk = float(k);
+    float base = 0.66 + fk * 0.08 + 0.07 * sin(p.x * 1.1 + uT * 0.25 + fk * 2.0) + 0.03 * sin(p.x * 3.1 - uT * 0.4 + fk);
+    float dy = p.y - base;
+    float faixa = dy > 0.0 ? exp(-dy * (2.5 + fk)) : exp(dy * 16.0);
+    float riscos = 0.45 + 0.55 * fbm(vec3(p.x * 10.0 + fk * 3.0, uT * 0.25, fk));
+    float forca = (faixa * riscos + exp(-abs(dy) * 40.0) * 0.3) * (0.6 + 0.4 * sin(uT * 0.4 + fk * 2.1 + p.x * 0.6)) * 0.55;
+    vec3 c = fk < 0.5 ? uC0 : (fk < 1.5 ? uC2 : uC1);
+    cor += c * forca; a += forca;
+  }
+  float estrelas = pontos(p, 30.0, 3.0, vec2(0.0), 800.0) * 0.6 * smoothstep(0.35, 1.0, u.y);
+  sairEfeito(cor + vec3(1.0) * estrelas, a + estrelas);
+}`,
+  // Pôr do Sol 84: sol listrado no horizonte, grade retrô correndo embaixo e estrelas em cima
+  't-84': `
+void main(){
+  vec2 u = cenaUV(); float asp = uRes.x / uRes.y;
+  float horiz = 0.3;
+  vec2 sp = vec2((u.x - 0.5) * asp, u.y - horiz);
+  float sol = 0.0;
+  if (sp.y > 0.0) {
+    float listra = step(0.45, fract(sp.y * 34.0 - uT * 0.4)) + smoothstep(0.12, 0.2, sp.y);
+    sol = smoothstep(0.205, 0.195, length(sp)) * clamp(listra, 0.0, 1.0) * 0.8;
+  }
+  float halo = exp(-length(sp) * 4.0) * 0.4;
+  float grade = 0.0;
+  if (u.y < horiz) {
+    float z = 0.1 / max(horiz - u.y, 0.004);
+    float x = (u.x - 0.5) * asp * z;
+    float lx = abs(fract(x * 2.0) - 0.5), lz = abs(fract(z * 1.0 + uT * 0.5) - 0.5);
+    grade = (exp(-lx * 18.0 / z) + exp(-lz * 16.0)) * smoothstep(0.0, 0.18, horiz - u.y) * 0.85;
+  }
+  float estrelas = pontos(vec2(u.x * asp, u.y), 26.0, 4.0, vec2(0.0), 700.0) * 0.6 * smoothstep(0.55, 1.0, u.y);
+  vec3 corSol = mix(uC0, uC2, smoothstep(0.0, 0.2, sp.y));
+  vec3 cor = corSol * sol + uC0 * halo + uC1 * grade + vec3(1.0) * estrelas;
+  sairEfeito(cor, sol + halo + grade + estrelas);
 }`,
 };
 

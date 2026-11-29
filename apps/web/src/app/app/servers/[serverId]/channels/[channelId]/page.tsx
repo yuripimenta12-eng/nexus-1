@@ -1,5 +1,6 @@
 'use client';
 
+import { FundoTema } from '@/components/nex/fundo-tema';
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -520,7 +521,8 @@ export default function ChannelPage() {
   };
 
   return (
-    <div className="flex h-full nx-page-bg">
+    <div className="relative isolate flex h-full nx-page-bg">
+      <FundoTema />
     <div className="flex flex-col flex-1 min-w-0 h-full">
       {/* Header do canal */}
       <div className="h-[60px] md:h-[70px] flex items-center gap-2 md:gap-3 px-3 md:px-5 border-b border-[var(--th-line)] bg-[var(--th-side)] backdrop-blur shrink-0">

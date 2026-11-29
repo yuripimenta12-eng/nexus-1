@@ -2,6 +2,7 @@
 
 // Loja Nexus: gasta os Nex ganhos na presença, roleta e missões.
 // Quem decide preço, saldo e posse é o servidor (/loja); aqui só mostra.
+import { CenaShader, type TipoCena } from '@/components/nex/aura-shader';
 import { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Store, Check, Lock, Loader2, X, Crown, Play, Palette, Gem, Eye } from 'lucide-react';
@@ -430,6 +431,7 @@ function PreviaItem({ item, nome, avatar }: { item: ItemLoja; nome: string; avat
       <div className="relative w-[160px] h-[90px] rounded-xl overflow-hidden border border-white/10 shadow-[0_10px_24px_rgba(0,0,0,0.45)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={arteDoTema(item.id)} alt="" className="absolute inset-0 w-full h-full object-cover transition-transform group-hover:scale-105" />
+        <CenaShader tipo={item.id as TipoCena} />
         <div className="absolute left-0 inset-y-0 w-6" style={{ background: `${t.lado}cc` }} />
         <div className="absolute left-7 right-2 bottom-2 h-1.5 rounded-full" style={{ background: t.brilho }} />
       </div>

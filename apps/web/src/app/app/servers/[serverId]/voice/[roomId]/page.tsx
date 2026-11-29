@@ -1,5 +1,6 @@
 'use client';
 
+import { FundoTema } from '@/components/nex/fundo-tema';
 import { AnelDeVoz } from '@/components/voice/anel-de-voz';
 import { StardustButton } from '@/components/ui/stardust-button';
 import { memo, useEffect, useRef, useState } from 'react';
@@ -745,12 +746,13 @@ export default function VoicePage() {
     <div
       ref={stageRef}
       className={cn(
-        'flex flex-col nx-stage-bg',
+        'relative isolate flex flex-col nx-stage-bg',
         // min-h-0: sem ele o palco crescia com a grade e empurrava os controles para fora da tela
         isFullscreen ? 'fixed inset-0 z-50 bg-[#0a0713]' : 'flex-1 min-h-0',
         isFullscreen && !uiVisible && 'cursor-none',
       )}
     >
+      {!isFullscreen && <FundoTema />}
       {/* Áudio remoto: tocado pelo GlobalCallAudio no layout do app
           (continua tocando ao navegar para chat/configurações) */}
 
