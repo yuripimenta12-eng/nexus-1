@@ -16,7 +16,7 @@ export interface PacotePrisma { id: string; prismas: number; bonus: number; reai
 export interface CaixaPrisma { id: string; nome: string; preco: number; precoPraVoce: number; temTudo: boolean; cor: string; desc: string; itens: string[] }
 type Info = { nome: string; tipo: TipoItem; raridade: Raridade; possui: boolean };
 
-const TIPO: Partial<Record<TipoItem, string>> = { moldura: 'Moldura', icone: 'Ícone', efeito: 'Efeito', placa: 'Placa', som: 'Som' };
+const TIPO: Partial<Record<TipoItem, string>> = { moldura: 'Moldura', icone: 'Ícone', efeito: 'Efeito', placa: 'Placa', som: 'Som', identidade: 'Placa de identificação' };
 const botaoAzul = {
   background: 'linear-gradient(180deg,#5cc8ff 0%,#2a8cff 55%,#1c56e0 100%)',
   border: '1px solid rgba(190,235,255,0.6)',

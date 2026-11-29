@@ -79,10 +79,10 @@ export const CATALOGO: Item[] = [
   it('icone', 'i-velocimetro', 'Turbo', 'epica'),
   // Placas: a faixa de cor atrás do nome
   // Placas de identificação: faixa atrás da foto e do nome na lista de membros e nas DMs (anima ao passar o mouse)
-  it('identidade', 'n-mare', 'Maré Neon', 'rara'),
-  it('identidade', 'n-vagalume', 'Vaga-lumes', 'rara'),
-  it('identidade', 'n-sakura', 'Pétalas', 'rara'),
-  it('identidade', 'n-chama', 'Chama Viva', 'epica'),
+  it('identidade', 'n-mare', 'Maré Neon', 'lendaria', { preco: null, precoPrisma: 200 }),
+  it('identidade', 'n-vagalume', 'Vaga-lumes', 'lendaria', { preco: null, precoPrisma: 200 }),
+  it('identidade', 'n-sakura', 'Pétalas', 'lendaria', { preco: null, precoPrisma: 200 }),
+  it('identidade', 'n-chama', 'Chama Viva', 'lendaria', { preco: null, precoPrisma: 200 }),
   it('identidade', 'n-nebulosa', 'Nebulosa', 'epica'),
   it('identidade', 'n-neon', 'Cidade Neon', 'epica'),
   it('identidade', 'n-aurora', 'Aurora', 'lendaria'),

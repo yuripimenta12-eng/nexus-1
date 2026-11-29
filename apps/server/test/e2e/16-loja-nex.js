@@ -109,15 +109,17 @@ function socket(token, ua) {
     check('tira a moldura', r.status === 200 && r.data?.itemId === null);
 
     console.log('● Placa de identificação');
-    await prisma.carteira.update({ where: { userId: U.id }, data: { saldo: 3000 } });
+    await prisma.carteira.update({ where: { userId: U.id }, data: { saldo: 5000 } });
     r = await call('POST', '/loja/comprar/n-mare', null, t);
-    check('compra a placa de identificação rara (3.000)', (r.status === 200 || r.status === 201) && r.data?.saldo === 0, JSON.stringify(r.data));
-    r = await call('PUT', '/loja/equipar', { tipo: 'identidade', itemId: 'n-mare' }, t);
-    check('equipa a placa de identificação', r.status === 200 && r.data?.itemId === 'n-mare', JSON.stringify(r.data));
+    check('placa só da Prisma não sai com Nex', r.status >= 400, `status ${r.status}`);
+    r = await call('POST', '/loja/comprar/n-nebulosa', null, t);
+    check('compra a placa de identificação épica (5.000)', (r.status === 200 || r.status === 201) && r.data?.saldo === 0, JSON.stringify(r.data));
+    r = await call('PUT', '/loja/equipar', { tipo: 'identidade', itemId: 'n-nebulosa' }, t);
+    check('equipa a placa de identificação', r.status === 200 && r.data?.itemId === 'n-nebulosa', JSON.stringify(r.data));
     r = await call('PUT', '/loja/equipar', { tipo: 'identidade', itemId: 'p-violeta' }, t);
     check('placa do nome não entra no lugar da de identificação', r.status === 400, `status ${r.status}`);
     r = await call('GET', `/users/${U.id}/profile`, null, tv);
-    check('os outros veem a placa de identificação', r.data?.profile?.identidade === 'n-mare', JSON.stringify(r.data?.profile));
+    check('os outros veem a placa de identificação', r.data?.profile?.identidade === 'n-nebulosa', JSON.stringify(r.data?.profile));
   } catch (e) {
     falhas++; console.log('ERRO no teste:', e.message);
   } finally {
