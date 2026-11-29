@@ -16,6 +16,8 @@ export interface PacotePrisma { id: string; prismas: number; bonus: number; reai
 export interface CaixaPrisma { id: string; nome: string; preco: number; precoPraVoce: number; temTudo: boolean; cor: string; desc: string; itens: string[] }
 type Info = { nome: string; tipo: TipoItem; raridade: Raridade; possui: boolean };
 
+// Arte de cada caixa (public/itens/caixas-prisma/<id>.webp, fundo transparente)
+const ARTE_CAIXA = new Set(['cx-realeza', 'cx-dragao']);
 const TIPO: Partial<Record<TipoItem, string>> = { moldura: 'Moldura', icone: 'Ícone', efeito: 'Efeito', placa: 'Placa', som: 'Som', identidade: 'Placa de identificação' };
 const botaoAzul = {
   background: 'linear-gradient(180deg,#5cc8ff 0%,#2a8cff 55%,#1c56e0 100%)',
@@ -84,7 +86,16 @@ export function SecaoPrisma({ prismas, pacotes, caixas, info, onMudou }: {
             {caixas.map(c => {
               const falta = prismas < c.precoPraVoce;
               return (
-                <div key={c.id} className="rounded-2xl border p-4 bg-[#120d1c]" style={{ borderColor: `${c.cor}55`, boxShadow: `inset 0 0 40px ${c.cor}14` }}>
+                <div key={c.id} className="nx-bau-card relative overflow-hidden rounded-2xl border p-4 bg-[#120d1c]"
+                  style={{ borderColor: `${c.cor}55`, boxShadow: `inset 0 0 40px ${c.cor}14`, background: `radial-gradient(circle at 50% 22%, ${c.cor}2e, transparent 58%), #120d1c` }}>
+                  {ARTE_CAIXA.has(c.id) && (
+                    <div className="relative h-40 -mx-1 mb-2">
+                      <span aria-hidden className="nx-bau-chao absolute left-1/2 bottom-1 w-2/3 h-7 -translate-x-1/2 rounded-full blur-xl" style={{ background: c.cor, opacity: 0.45 }} />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`/itens/caixas-prisma/${c.id}.webp`} alt="" aria-hidden draggable={false}
+                        className="nx-bau-arte relative h-full w-full object-contain select-none drop-shadow-[0_14px_24px_rgba(0,0,0,0.55)]" />
+                    </div>
+                  )}
                   <b className="text-white font-black text-base" style={{ textShadow: `0 0 12px ${c.cor}66` }}>{c.nome}</b>
                   <p className="text-xs text-[#a99fc0] mt-0.5">{c.desc}</p>
                   <ul className="mt-3 space-y-1.5">
