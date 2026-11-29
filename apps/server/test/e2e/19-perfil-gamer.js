@@ -176,6 +176,14 @@ const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA
     check('caixa que já tem tudo não cobra', r.status === 409, `status ${r.status}`);
     r = await call('POST', `/admin/users/${U.id}/prismas`, { quantidade: -1000 }, ta);
     check('não tira mais Prisma do que a pessoa tem', r.status === 400, `status ${r.status}`);
+    // Nex pelo painel (suporte)
+    const nexAntes = (await prisma.carteira.findUnique({ where: { userId: U.id } }))?.saldo ?? 0;
+    r = await call('POST', `/admin/users/${U.id}/nex`, { quantidade: 700 }, t);
+    check('quem não é dono não dá Nex', r.status === 403, `status ${r.status}`);
+    r = await call('POST', `/admin/users/${U.id}/nex`, { quantidade: 700 }, ta);
+    check('dono dá Nex no painel', r.status === 201 && r.data?.nex === nexAntes + 700, `status ${r.status} ${JSON.stringify(r.data)}`);
+    r = await call('POST', `/admin/users/${U.id}/nex`, { quantidade: -(nexAntes + 701) }, ta);
+    check('não tira mais Nex do que a pessoa tem', r.status === 400, `status ${r.status}`);
     await prisma.profile.update({ where: { userId: U.id }, data: { icone: null } });
 
     console.log('● Foto animada');

@@ -1,6 +1,7 @@
 'use client';
 
 import { MoedaPrisma } from '@/components/nex/moeda-prisma';
+import { MoedaNex } from '@/components/nex/moeda-nex';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Users, Server, Flag, Activity, Shield, Search, CheckCircle, Loader2, ShieldCheck, MailCheck, Megaphone, MessageSquareHeart } from 'lucide-react';
@@ -123,20 +124,21 @@ export default function AdminPage() {
     onError: (e: any) => setPedidoDeslogar(p => p && { ...p, erro: e?.response?.data?.message || 'Não deu para deslogar.' }),
   });
 
-  // Dar/tirar Prisma (moeda paga) na mão, enquanto o Pix não está ligado
+  // Dar/tirar Prisma ou Nex na mão (suporte e correções)
   const prismaMutation = useMutation({
-    mutationFn: ({ id, quantidade }: { id: string; quantidade: number }) => api.post(`/admin/users/${id}/prismas`, { quantidade }),
-    onSuccess: ({ data }) => setPedidoPrisma(p => p && { ...p, resultado: `Pronto! Agora ${p.nome} tem ${data.prismas} Prisma.`, erro: '' }),
-    onError: (e: any) => setPedidoPrisma(p => p && { ...p, erro: e?.response?.data?.message || 'Não deu para mudar a Prisma.' }),
+    mutationFn: ({ id, quantidade, nex }: { id: string; quantidade: number; nex: boolean }) => api.post(`/admin/users/${id}/${nex ? 'nex' : 'prismas'}`, { quantidade }),
+    onSuccess: ({ data }) => setPedidoPrisma(p => p && { ...p, resultado: `Pronto! Agora ${p.nome} tem ${p.nex ? data.nex : data.prismas} ${p.nex ? 'Nex' : 'Prisma'}.`, erro: '' }),
+    onError: (e: any) => setPedidoPrisma(p => p && { ...p, erro: e?.response?.data?.message || 'Não deu para mudar o saldo.' }),
   });
-  // Painel de Prisma (window.prompt não existe no app de PC, por isso uma janelinha do site)
-  const [pedidoPrisma, setPedidoPrisma] = useState<{ id: string; nome: string; qtd: string; tirar: boolean; resultado: string; erro: string } | null>(null);
+  // Janelinha de Prisma/Nex (window.prompt não existe no app de PC)
+  const [pedidoPrisma, setPedidoPrisma] = useState<{ id: string; nome: string; qtd: string; tirar: boolean; nex: boolean; resultado: string; erro: string } | null>(null);
+  const moeda = pedidoPrisma?.nex ? 'Nex' : 'Prisma';
   const qtdPrisma = Math.round(Number(pedidoPrisma?.qtd));
   const qtdPrismaOk = qtdPrisma >= 1 && qtdPrisma <= 100000;
   const confirmarPrisma = () => {
     if (!pedidoPrisma || !qtdPrismaOk || prismaMutation.isPending) return;
     setPedidoPrisma({ ...pedidoPrisma, resultado: '', erro: '' });
-    prismaMutation.mutate({ id: pedidoPrisma.id, quantidade: pedidoPrisma.tirar ? -qtdPrisma : qtdPrisma });
+    prismaMutation.mutate({ id: pedidoPrisma.id, quantidade: pedidoPrisma.tirar ? -qtdPrisma : qtdPrisma, nex: pedidoPrisma.nex });
   };
 
   // Dar/tirar plano na mão (enquanto não há pagamento)
@@ -223,7 +225,7 @@ export default function AdminPage() {
             className="w-full max-w-sm rounded-2xl bg-surface border border-[#5cc8ff]/40 p-5 space-y-4"
           >
             <h2 id="pedido-prisma-titulo" className="flex items-center gap-2 text-white font-semibold">
-              <MoedaPrisma className="w-6 h-6" /> Prisma para {pedidoPrisma.nome}
+              {pedidoPrisma.nex ? <MoedaNex className="w-6 h-6" /> : <MoedaPrisma className="w-6 h-6" />} {moeda} para {pedidoPrisma.nome}
             </h2>
             <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-white/5" role="radiogroup" aria-label="Dar ou tirar">
               {([false, true] as const).map(tirar => (
@@ -236,7 +238,7 @@ export default function AdminPage() {
               ))}
             </div>
             <label className="block text-sm text-muted">
-              Quantas Prisma?
+              Quanto {moeda}?
               <input
                 type="number" min={1} max={100000} autoFocus
                 value={pedidoPrisma.qtd}
@@ -253,14 +255,14 @@ export default function AdminPage() {
             {!qtdPrismaOk && <p className="text-xs text-destructive">Use de 1 a 100.000.</p>}
             {pedidoPrisma.erro && <p role="alert" className="text-xs text-destructive">{pedidoPrisma.erro}</p>}
             {pedidoPrisma.resultado && <p role="status" className="text-sm text-[#8bdcb9] font-semibold">{pedidoPrisma.resultado}</p>}
-            <p className="text-[11px] text-muted">Fica registrado na Auditoria. A Prisma não vira Nex e não pode ser passada para outra pessoa.</p>
+            <p className="text-[11px] text-muted">Fica registrado na Auditoria e no extrato da pessoa.{pedidoPrisma.nex ? '' : ' A Prisma não vira Nex e não pode ser passada para outra pessoa.'}</p>
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setPedidoPrisma(null)} className="px-3 py-1.5 rounded-lg text-sm text-muted hover:text-white">
                 {pedidoPrisma.resultado ? 'Fechar' : 'Cancelar'}
               </button>
               <button type="submit" disabled={!qtdPrismaOk || prismaMutation.isPending}
                 className={`px-3 py-1.5 rounded-lg text-sm font-semibold text-white disabled:opacity-40 ${pedidoPrisma.tirar ? 'bg-destructive' : 'bg-[#1f8fd6]'}`}>
-                {prismaMutation.isPending ? 'Enviando…' : pedidoPrisma.tirar ? `Tirar ${qtdPrismaOk ? qtdPrisma : ''} Prisma` : `Enviar ${qtdPrismaOk ? qtdPrisma : ''} Prisma`}
+                {prismaMutation.isPending ? 'Enviando…' : pedidoPrisma.tirar ? `Tirar ${qtdPrismaOk ? qtdPrisma : ''} ${moeda}` : `Enviar ${qtdPrismaOk ? qtdPrisma : ''} ${moeda}`}
               </button>
             </div>
           </form>
@@ -510,12 +512,22 @@ export default function AdminPage() {
                           )}
                           {!isRemoved(u) && (
                             <button
-                              onClick={() => setPedidoPrisma({ id: u.id, nome: u.profile?.displayName || u.username, qtd: '100', tirar: false, resultado: '', erro: '' })}
+                              onClick={() => setPedidoPrisma({ id: u.id, nome: u.profile?.displayName || u.username, qtd: '100', tirar: false, nex: false, resultado: '', erro: '' })}
                               disabled={prismaMutation.isPending}
                               className="text-xs px-3 py-1 mr-2 rounded-md transition-colors disabled:opacity-30 bg-white/5 text-[#5cc8ff] hover:bg-white/10"
                               title="Dar ou tirar Prisma (moeda azul)"
                             >
                               Prisma
+                            </button>
+                          )}
+                          {!isRemoved(u) && (
+                            <button
+                              onClick={() => setPedidoPrisma({ id: u.id, nome: u.profile?.displayName || u.username, qtd: '500', tirar: false, nex: true, resultado: '', erro: '' })}
+                              disabled={prismaMutation.isPending}
+                              className="text-xs px-3 py-1 mr-2 rounded-md transition-colors disabled:opacity-30 bg-white/5 text-[#ffd34d] hover:bg-white/10"
+                              title="Dar ou tirar Nex (suporte)"
+                            >
+                              Nex
                             </button>
                           )}
                           {!isRemoved(u) && (

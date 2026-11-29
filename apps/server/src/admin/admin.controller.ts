@@ -48,6 +48,11 @@ export class AdminController {
     return this.adminService.setUserPrismas(userId, targetId, body?.quantidade);
   }
 
+  @Post('users/:id/nex')
+  userNex(@CurrentUser('id') userId: string, @Param('id') targetId: string, @Body() body: { quantidade: number }) {
+    return this.adminService.setUserPrismas(userId, targetId, body?.quantidade, 'nex');
+  }
+
   // Tira a pessoa de todos os aparelhos (precisa entrar com e-mail e senha de novo)
   @Post('users/:id/deslogar')
   userDeslogar(@CurrentUser('id') userId: string, @Param('id') targetId: string) {
