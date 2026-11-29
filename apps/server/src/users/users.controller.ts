@@ -16,6 +16,7 @@ import { Throttle } from '@nestjs/throttler';
 import { IsString, MaxLength } from 'class-validator';
 import { UsersService } from './users.service';
 import { AccountDeletionService } from './account-deletion.service';
+import { DataExportService } from './data-export.service';
 
 class DeleteAccountDto {
   @IsString() @MaxLength(128) password: string;
@@ -28,7 +29,14 @@ import { UpdateProfileDto } from './dto/update-profile.dto';
 @Controller('users')
 @UseGuards(JwtAuthGuard)
 export class UsersController {
-  constructor(private usersService: UsersService, private accountDeletion: AccountDeletionService) {}
+  constructor(private usersService: UsersService, private accountDeletion: AccountDeletionService, private dataExport: DataExportService) {}
+
+  // "Baixar meus dados" (LGPD): cópia de tudo o que guardamos da pessoa, em JSON
+  @Get('@me/dados')
+  @Throttle({ default: { ttl: 3600000, limit: 5 } }) // é uma consulta pesada: 5 por hora
+  exportarDados(@CurrentUser('id') userId: string) {
+    return this.dataExport.exportar(userId);
+  }
 
   @Get('@me/servers')
   getMyServers(@CurrentUser('id') userId: string) {

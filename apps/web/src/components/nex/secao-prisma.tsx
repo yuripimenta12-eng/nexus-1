@@ -72,7 +72,7 @@ export function SecaoPrisma({ prismas, pacotes, caixas, info, onMudou }: {
             </div>
           ))}
         </div>
-        <p className="mt-3 text-[11px] text-[#7fa6c9]">{pix?.ligado ? 'Pague com Pix e a Prisma cai na hora.' : 'Pagamento por Pix em breve.'} Comprou, a Prisma é sua; os itens comprados com ela são para sempre.</p>
+        <p className="mt-3 text-[11px] text-[#7fa6c9]">{pix?.ligado ? 'Pague com Pix e a Prisma cai na hora.' : 'Pagamento por Pix em breve.'} Comprou, a Prisma é sua; os itens comprados com ela ficam na sua conta.</p>
         {pedido && <PagarPix pedido={pedido} onClose={() => setPedido(null)} onPago={onMudou} />}
       </div>
 

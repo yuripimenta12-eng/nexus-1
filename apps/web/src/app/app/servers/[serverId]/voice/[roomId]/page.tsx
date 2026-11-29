@@ -692,7 +692,7 @@ export default function VoicePage() {
           >
             Voltar
           </button>
-          <p className="text-[#5c5468] text-[11px] mt-4">
+          <p className="text-[#8a8095] text-[11px] mt-4">
             🎙️ O microfone é opcional — sem permissão, você entra só ouvindo.
           </p>
         </motion.div>
@@ -1736,7 +1736,7 @@ export default function VoicePage() {
                         'w-[7px] h-[7px] rounded-full shrink-0',
                         p.isSpeaking ? 'bg-success shadow-[0_0_8px_#42e6a4]' : p.micEnabled ? 'bg-success/60' : 'bg-[#5c5468]',
                       )} />
-                      <ChevronDown className={cn('w-3.5 h-3.5 text-[#5c5468] shrink-0 transition-transform', expanded && 'rotate-180')} />
+                      <ChevronDown className={cn('w-3.5 h-3.5 text-[#8a8095] shrink-0 transition-transform', expanded && 'rotate-180')} />
                     </button>
                     </DockItem>
 

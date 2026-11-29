@@ -178,7 +178,7 @@ export function ServerContextMenu({
         {/* Server name label */}
         <div style={{ padding: '6px 12px 8px' }}>
           <p style={{
-            fontSize: 11, fontWeight: 800, color: '#4a4560',
+            fontSize: 11, fontWeight: 800, color: '#8a8095',
             textTransform: 'uppercase', letterSpacing: '0.08em',
             margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
           }}>

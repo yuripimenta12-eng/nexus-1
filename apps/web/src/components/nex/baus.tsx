@@ -1,6 +1,7 @@
 'use client';
 
 // Baús da loja Nex: abrir só com Nex, chances à mostra, sorteio no servidor.
+import { useEsc } from '@/lib/use-esc';
 import { menosMovimento } from '@/lib/movimento';
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -146,6 +147,7 @@ export function SecaoBaus({ onMudou }: { onMudou: () => void }) {
   const [chances, setChances] = useState<string | null>(null);
   const [abrindo, setAbrindo] = useState<BauLoja | null>(null);
   const [fase, setFase] = useState<'tremendo' | 'revelado'>('tremendo');
+  useEsc(!!abrindo && fase === 'revelado', () => setAbrindo(null));
   const [res, setRes] = useState<Resultado | null>(null);
 
   useEffect(() => { api.get('/loja/baus').then(({ data }) => setBaus(data)).catch(() => setBaus([])); }, []);

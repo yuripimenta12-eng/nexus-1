@@ -131,7 +131,7 @@ export default function LojaPage() {
           </div>
         </div>
         <p className="mt-2 text-sm text-[#a99cb8]">
-          Gaste os Nex que você ganha na presença, na roleta e nas missões. Comprou, é seu para sempre. Os Nex nunca são vendidos por dinheiro; a Prisma (azul) é a moeda comprada com dinheiro, para os itens exclusivos.
+          Gaste os Nex que você ganha na presença, na roleta e nas missões. Comprou, fica na sua conta. Os Nex nunca são vendidos por dinheiro; a Prisma (azul) é a moeda comprada com dinheiro, para os itens exclusivos.
         </p>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[200px_1fr_280px] 2xl:grid-cols-[220px_1fr_340px]">

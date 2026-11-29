@@ -165,8 +165,8 @@ export function InviteModal({ serverId, serverName, onClose }: InviteModalProps)
           }}>
             <Link2 style={{ width: 15, height: 15, color: '#7c5af0', flexShrink: 0 }} />
             <span style={{
-              flex: 1, fontSize: 13, color: loading ? '#4a4560' : '#b8b0cc',
-              fontFamily: 'JetBrains Mono, monospace',
+              flex: 1, fontSize: 13, color: loading ? '#8a8095' : '#b8b0cc',
+              fontFamily: 'var(--font-mono), monospace',
               overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
             }}>
               {loading ? 'Gerando link…' : fullLink}

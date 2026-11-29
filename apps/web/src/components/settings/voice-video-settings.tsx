@@ -294,7 +294,7 @@ function VolumeSlider({
         style={{ ['--fill' as any]: `${(value / max) * 100}%` }}
       />
       {max > 100 && (
-        <div className="flex justify-between text-[9px] text-[#5c5468] mt-1">
+        <div className="flex justify-between text-[9px] text-[#8a8095] mt-1">
           <span>0%</span><span>100%</span><span>200%</span>
         </div>
       )}

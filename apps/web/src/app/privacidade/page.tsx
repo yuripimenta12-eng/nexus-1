@@ -8,7 +8,7 @@ export default function Privacidade() {
   return (
     <PaginaLegal titulo="Política de Privacidade">
       <p>
-        Esta Política explica quais dados pessoais o <strong>Nexus</strong> (nexuslink.art e app de PC) coleta, para quê,
+        Esta Política explica quais dados pessoais o <strong>Nexus</strong> (nexuslink.art e os apps para Windows e Mac) coleta, para quê,
         com quem compartilha, por quanto tempo guarda e quais são os seus direitos pela Lei Geral de Proteção de Dados
         (LGPD, Lei 13.709/2018).
       </p>
@@ -26,7 +26,7 @@ export default function Privacidade() {
         <li><strong>O que você envia:</strong> mensagens, arquivos, imagens, áudios, reações, servidores, amigos e bloqueios.</li>
         <li><strong>Chamadas e transmissões de tela:</strong> passam pelo nosso servidor em tempo real para chegar às outras pessoas, mas <strong>não são gravadas</strong>.</li>
         <li><strong>Endereço IP:</strong> usado na hora para fazer a conexão funcionar e para proteger contra abusos (como muitas tentativas de senha). <strong>Não fica guardado na sua conta.</strong> Os registros técnicos do servidor podem conter IPs por um tempo, para segurança e para corrigir problemas.</li>
-        <li><strong>App de PC:</strong> a versão do app e, se a opção &quot;Mostrar o jogo que estou jogando&quot; estiver ligada, o nome do jogo aberto (some 3 minutos depois de fechar o jogo). Para a conquista &quot;Tempo de jogo&quot;, guardamos só o <strong>total de minutos</strong> jogados, sem o nome dos jogos.</li>
+        <li><strong>App para Windows e Mac:</strong> a versão do app e, se a opção &quot;Mostrar o jogo que estou jogando&quot; estiver ligada, o nome do jogo aberto (some 3 minutos depois de fechar o jogo). Para a conquista &quot;Tempo de jogo&quot;, guardamos só o <strong>total de minutos</strong> jogados, sem o nome dos jogos.</li>
         <li><strong>Notificações:</strong> se você ativar, o endereço de notificação do seu navegador.</li>
         <li><strong>Pagamentos por Pix:</strong> o que foi comprado, o valor, a data e o código da transação. <strong>Não recebemos dados do seu banco, cartão ou senha.</strong> O pagamento é feito no app do seu banco e processado pelo Efí Bank.</li>
         <li><strong>Economia do app:</strong> saldo e histórico de Nex e Prisma, itens, missões e conquistas.</li>
@@ -50,7 +50,8 @@ export default function Privacidade() {
         <li><strong>Efí Bank</strong> (Brasil): processa os pagamentos por Pix.</li>
         <li><strong>Brevo</strong> (França): envia e-mails de confirmação de conta e de troca de senha.</li>
         <li><strong>Telegram</strong>: guarda uma cópia de segurança diária <strong>criptografada</strong>, que o Telegram não consegue ler.</li>
-        <li><strong>GitHub</strong> (EUA): de onde o app de PC é baixado e atualizado.</li>
+        <li><strong>GitHub</strong> (EUA): de onde os apps para Windows e Mac são baixados e atualizados.</li>
+        <li><strong>GIPHY</strong> (EUA): quando você busca um GIF, o texto da busca vai para o GIPHY pelo nosso servidor. Os GIFs que aparecem no chat são carregados direto do GIPHY pelo seu navegador, que por isso recebe o seu endereço IP.</li>
         <li><strong>YouTube e SoundCloud</strong>: quando alguém pede uma música ao DJ, o texto da busca é enviado a eles.</li>
         <li><strong>Serviço de notificações do seu navegador</strong> (Google, Mozilla, Microsoft ou Apple), se você ativar as notificações.</li>
       </ul>
@@ -61,7 +62,9 @@ export default function Privacidade() {
       </p>
       <p>
         O que você publica em servidores e conversas é visto pelas pessoas que estão neles. Seu perfil (nome, foto, capa,
-        bio, conquistas e plano) pode ser visto por outros usuários do Nexus.
+        bio, conquistas e plano) pode ser visto por outros usuários do Nexus. Se você escrever um depoimento e ele for
+        aprovado, ele aparece na página inicial do Nexus, aberta a qualquer pessoa, com o seu nome e a sua foto. Você
+        pode apagar o depoimento quando quiser.
       </p>
 
       <h2>5. Por quanto tempo guardamos</h2>
@@ -80,7 +83,7 @@ export default function Privacidade() {
       <h2>6. Seus direitos</h2>
       <p>Pela LGPD (art. 18), você pode pedir a qualquer momento:</p>
       <ul>
-        <li>confirmação de que tratamos seus dados e uma cópia deles;</li>
+        <li>confirmação de que tratamos seus dados e uma cópia deles (você mesmo baixa em Configurações → Privacidade &amp; Segurança → Baixar meus dados);</li>
         <li>correção de dados errados (boa parte você mesmo edita no perfil);</li>
         <li>exclusão dos dados (você mesmo pode excluir a conta em Configurações);</li>
         <li>informação sobre com quem compartilhamos;</li>
@@ -100,9 +103,16 @@ export default function Privacidade() {
 
       <h2>8. Cookies e armazenamento no navegador</h2>
       <p>
-        Usamos apenas o necessário para você continuar conectado e lembrar suas preferências (como volume e modo leve).
-        Não usamos cookies de propaganda nem de rastreamento.
+        Usamos apenas o necessário para o Nexus funcionar. Não usamos cookies de propaganda nem de rastreamento, e as
+        fontes do site são servidas pelo próprio Nexus.
       </p>
+      <ul>
+        <li><strong>Cookie de login</strong> (nexus_refresh): mantém você conectado. Dura 30 dias ou até você sair.</li>
+        <li><strong>Login no navegador</strong> (armazenamento local): o acesso da sessão, apagado quando você sai.</li>
+        <li><strong>Convite e indicação</strong>: guardam o convite ou o link de indicação que você abriu, até você criar a conta ou entrar.</li>
+        <li><strong>Preferências</strong>: volume, qualidade da live, modo leve, tema e outras escolhas suas. Ficam até você limpar os dados do navegador.</li>
+      </ul>
+      <p>Como tudo isso é necessário para o serviço funcionar, não pedimos aceite de cookies.</p>
 
       <h2>9. Menores de idade</h2>
       <p>

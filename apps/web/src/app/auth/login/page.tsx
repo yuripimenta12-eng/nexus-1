@@ -491,11 +491,8 @@ export default function LoginPage() {
           )}
 
           {/* Opções */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 4, marginBottom: 20, fontSize: 12, color: '#92869e' }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
-              <input type="checkbox" style={{ accentColor: '#7a2cff' }} />
-              Manter conectado
-            </label>
+          {/* A sessão já fica salva por 30 dias (sair é em Configurações): não há caixa "manter conectado" */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', marginTop: 4, marginBottom: 20, fontSize: 12, color: '#92869e' }}>
             <Link href="/auth/forgot-password" style={{ color: '#92869e', textDecoration: 'none', padding: '10px 0 10px 8px', margin: '-10px 0' }}
               onMouseEnter={e => (e.currentTarget as HTMLAnchorElement).style.color = '#ff9650'}
               onMouseLeave={e => (e.currentTarget as HTMLAnchorElement).style.color = '#92869e'}
@@ -523,7 +520,7 @@ export default function LoginPage() {
           </StardustButton>
 
           {/* Divider */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '24px 0', fontSize: 11, color: '#675d71' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '24px 0', fontSize: 11, color: '#8a8095' }}>
             <span style={{ height: 1, flex: 1, background: '#30243b' }} />
             NOVO POR AQUI?
             <span style={{ height: 1, flex: 1, background: '#30243b' }} />

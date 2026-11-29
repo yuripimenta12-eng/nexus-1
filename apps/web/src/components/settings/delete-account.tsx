@@ -1,4 +1,5 @@
 'use client';
+import { useEsc } from '@/lib/use-esc';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, Loader2, Trash2, X } from 'lucide-react';
@@ -16,6 +17,7 @@ export function DeleteAccount() {
   const [ownedServers, setOwnedServers] = useState<{ id: string; name: string }[]>([]);
 
   const close = () => { setOpen(false); setPassword(''); setConfirm(''); setError(''); setOwnedServers([]); };
+  useEsc(open && !busy, close);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -229,7 +229,7 @@ export default function MePage() {
         <div style={{ position: 'relative' }}>
           <Search style={{
             position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)',
-            width: 16, height: 16, color: '#4a4560', pointerEvents: 'none',
+            width: 16, height: 16, color: '#8a8095', pointerEvents: 'none',
           }} />
           <input
             value={searchQuery}
@@ -254,7 +254,7 @@ export default function MePage() {
               onClick={() => { setSearchQuery(''); setSearchResults([]); }}
               style={{
                 position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)',
-                background: 'transparent', border: 'none', color: '#4a4560', cursor: 'pointer',
+                background: 'transparent', border: 'none', color: '#8a8095', cursor: 'pointer',
                 display: 'flex', alignItems: 'center',
               }}
             >
@@ -274,7 +274,7 @@ export default function MePage() {
             {/* Adicionar amigo */}
             <div style={{ display: 'flex', gap: 8, marginBottom: 6 }}>
               <div style={{ position: 'relative', flex: 1 }}>
-                <UserPlus style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', width: 15, height: 15, color: '#4a4560' }} />
+                <UserPlus style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', width: 15, height: 15, color: '#8a8095' }} />
                 <input
                   value={addUsername}
                   onChange={e => { setAddUsername(e.target.value); setAddMsg(null); }}
@@ -317,7 +317,7 @@ export default function MePage() {
               if (doGrupo.length === 0) return null;
               return (
                 <div key={grupo}>
-                  <p style={{ fontSize: 11, fontWeight: 800, color: '#4a4560', letterSpacing: '0.07em', padding: '10px 2px 4px', textTransform: 'uppercase' }}>
+                  <p style={{ fontSize: 11, fontWeight: 800, color: '#8a8095', letterSpacing: '0.07em', padding: '10px 2px 4px', textTransform: 'uppercase' }}>
                     {grupo === 'ONLINE' ? `Disponível — ${doGrupo.length}` : `Offline — ${doGrupo.length}`}
                   </p>
                   {doGrupo.map(f => {
@@ -335,7 +335,7 @@ export default function MePage() {
                         </div>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: '#ede8f8', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</p>
-                          <p style={{ margin: 0, fontSize: 12, color: '#4a4560' }}>@{f.username}</p>
+                          <p style={{ margin: 0, fontSize: 12, color: '#8a8095' }}>@{f.username}</p>
                         </div>
                         <button onClick={() => openDm(f.id)} title="Enviar mensagem"
                           style={{ border: 'none', cursor: 'pointer', borderRadius: 8, padding: 8, background: 'rgba(124,90,240,0.12)', color: '#9b6dff', display: 'flex' }}>
@@ -363,7 +363,7 @@ export default function MePage() {
             )}
             {requests.incoming.length > 0 && (
               <>
-                <p style={{ fontSize: 11, fontWeight: 800, color: '#4a4560', letterSpacing: '0.07em', padding: '4px 2px', textTransform: 'uppercase' }}>
+                <p style={{ fontSize: 11, fontWeight: 800, color: '#8a8095', letterSpacing: '0.07em', padding: '4px 2px', textTransform: 'uppercase' }}>
                   Recebidos — {requests.incoming.length}
                 </p>
                 {requests.incoming.map(r => {
@@ -373,7 +373,7 @@ export default function MePage() {
                       <UserAvatar name={name} avatarUrl={r.user?.profile?.avatarUrl} size={40} moldura={(r.user?.profile as any)?.moldura} />
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: '#ede8f8' }}>{name}</p>
-                        <p style={{ margin: 0, fontSize: 12, color: '#4a4560' }}>@{r.user?.username} quer ser seu amigo</p>
+                        <p style={{ margin: 0, fontSize: 12, color: '#8a8095' }}>@{r.user?.username} quer ser seu amigo</p>
                       </div>
                       <button onClick={() => acceptRequest(r.id)} title="Aceitar"
                         style={{ border: 'none', cursor: 'pointer', borderRadius: 8, padding: 8, background: 'rgba(67,227,163,0.12)', color: '#43e3a3', display: 'flex' }}>
@@ -390,7 +390,7 @@ export default function MePage() {
             )}
             {requests.outgoing.length > 0 && (
               <>
-                <p style={{ fontSize: 11, fontWeight: 800, color: '#4a4560', letterSpacing: '0.07em', padding: '12px 2px 4px', textTransform: 'uppercase' }}>
+                <p style={{ fontSize: 11, fontWeight: 800, color: '#8a8095', letterSpacing: '0.07em', padding: '12px 2px 4px', textTransform: 'uppercase' }}>
                   Enviados — {requests.outgoing.length}
                 </p>
                 {requests.outgoing.map(r => {
@@ -400,7 +400,7 @@ export default function MePage() {
                       <UserAvatar name={name} avatarUrl={r.user?.profile?.avatarUrl} size={40} moldura={(r.user?.profile as any)?.moldura} />
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: '#ede8f8' }}>{name}</p>
-                        <p style={{ margin: 0, fontSize: 12, color: '#4a4560' }}>Aguardando resposta…</p>
+                        <p style={{ margin: 0, fontSize: 12, color: '#8a8095' }}>Aguardando resposta…</p>
                       </div>
                       <button onClick={() => removeRequest(r.id)} title="Cancelar pedido"
                         style={{ border: 'none', cursor: 'pointer', borderRadius: 8, padding: 8, background: 'rgba(255,255,255,0.05)', color: '#8a8095', display: 'flex' }}>
@@ -419,11 +419,11 @@ export default function MePage() {
         <AnimatePresence mode="wait">
           {showSearch ? (
             <motion.div key="search" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <p style={{ fontSize: 11, fontWeight: 800, color: '#4a4560', letterSpacing: '0.07em', padding: '8px 8px 4px', textTransform: 'uppercase' }}>
+              <p style={{ fontSize: 11, fontWeight: 800, color: '#8a8095', letterSpacing: '0.07em', padding: '8px 8px 4px', textTransform: 'uppercase' }}>
                 {searching ? 'Buscando…' : `Resultados para "${searchQuery}"`}
               </p>
               {!searching && searchResults.length === 0 && (
-                <p style={{ color: '#4a4560', fontSize: 13, padding: '8px 8px' }}>Nenhum usuário encontrado.</p>
+                <p style={{ color: '#8a8095', fontSize: 13, padding: '8px 8px' }}>Nenhum usuário encontrado.</p>
               )}
               {searchResults.map(u => {
                 const name = u.profile?.displayName || u.username;
@@ -453,7 +453,7 @@ export default function MePage() {
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: '#ede8f8', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</p>
-                      <p style={{ margin: 0, fontSize: 12, color: '#4a4560' }}>@{u.username}</p>
+                      <p style={{ margin: 0, fontSize: 12, color: '#8a8095' }}>@{u.username}</p>
                     </div>
                     <div style={{
                       display: 'flex', alignItems: 'center', gap: 4,
@@ -470,12 +470,12 @@ export default function MePage() {
           ) : (
             <motion.div key="convs" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               {/* Conversations */}
-              <p style={{ fontSize: 11, fontWeight: 800, color: '#4a4560', letterSpacing: '0.07em', padding: '8px 8px 4px', textTransform: 'uppercase' }}>
+              <p style={{ fontSize: 11, fontWeight: 800, color: '#8a8095', letterSpacing: '0.07em', padding: '8px 8px 4px', textTransform: 'uppercase' }}>
                 Mensagens Recentes
               </p>
 
               {loading && (
-                <p style={{ color: '#4a4560', fontSize: 13, padding: '8px 8px' }}>Carregando…</p>
+                <p style={{ color: '#8a8095', fontSize: 13, padding: '8px 8px' }}>Carregando…</p>
               )}
 
               {!loading && conversations.length === 0 && (
@@ -514,9 +514,9 @@ export default function MePage() {
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 2 }}>
                         <p style={{ margin: 0, fontSize: 14, fontWeight: unreadCount > 0 ? 800 : 600, color: '#ede8f8', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</p>
-                        <span style={{ fontSize: 11, color: '#4a4560', flexShrink: 0 }}>{timeAgo(conv.lastMessage.createdAt)}</span>
+                        <span style={{ fontSize: 11, color: '#8a8095', flexShrink: 0 }}>{timeAgo(conv.lastMessage.createdAt)}</span>
                       </div>
-                      <p style={{ margin: 0, fontSize: 12, color: unreadCount > 0 ? '#c0b8d4' : '#4a4560', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <p style={{ margin: 0, fontSize: 12, color: unreadCount > 0 ? '#c0b8d4' : '#8a8095', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {preview.length > 40 ? preview.slice(0, 40) + '…' : preview}
                       </p>
                     </div>

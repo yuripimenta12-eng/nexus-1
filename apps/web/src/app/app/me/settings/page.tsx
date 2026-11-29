@@ -11,6 +11,7 @@ import { AppearanceSettings, NotificationSettings, PrivacySettings } from '@/com
 import { ProfileCard } from '@/components/settings/profile-card';
 import { ChangePassword } from '@/components/settings/change-password';
 import { DeleteAccount } from '@/components/settings/delete-account';
+import { BaixarDados } from '@/components/settings/baixar-dados';
 import { TwoFactorSettings } from '@/components/settings/two-factor-settings';
 import { desktopAppVersion, watchAppUpdate } from '@/lib/desktop';
 
@@ -225,7 +226,7 @@ export default function SettingsPage() {
         >
           <X className="w-5 h-5" />
         </button>
-        <span className="hidden md:block text-[9px] font-extrabold text-[#5c5468] tracking-wider">ESC</span>
+        <span className="hidden md:block text-[9px] font-extrabold text-[#8a8095] tracking-wider">ESC</span>
       </div>
 
       {/* Conteúdo */}
@@ -348,6 +349,7 @@ export default function SettingsPage() {
             <ChangePassword />
             <TwoFactorSettings />
             <PrivacySettings />
+            <BaixarDados />
             <DeleteAccount />
           </div>
         )}
@@ -370,7 +372,7 @@ function VersionInfo() {
   const site = process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA?.slice(0, 7);
   return (
     <div className="mt-10 pt-4 border-t border-[var(--th-line)]">
-      <p className="text-[12px] text-[#6f6680] select-text">
+      <p className="text-[12px] text-[#8a8095] select-text">
         {app ? <>Nexus Link para PC · versão <span className="text-[#a99cb8] font-semibold">{app}</span></> : 'Nexus no navegador'}
         {pending && pending !== app && <span className="text-amber-400"> · versão {pending} baixada, entra ao reiniciar o Nexus</span>}
         {site && <> · site {site}</>}

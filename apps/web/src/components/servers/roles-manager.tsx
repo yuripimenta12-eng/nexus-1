@@ -168,7 +168,7 @@ export function RolesManager({ serverId, notify }: { serverId: string; notify: (
             <b className="text-white text-sm">Permissões padrão</b>
             <p className="text-[#92879f] text-xs">@everyone · vale para todos os membros do servidor</p>
           </div>
-          <ChevronRight className="w-4 h-4 text-[#5c5468]" />
+          <ChevronRight className="w-4 h-4 text-[#8a8095]" />
         </button>
       )}
 
@@ -181,7 +181,7 @@ export function RolesManager({ serverId, notify }: { serverId: string; notify: (
             onChange={e => setSearch(e.target.value)}
             placeholder="Buscar cargos"
             className="w-full bg-[var(--th-rail)] border border-[var(--th-line)] rounded-xl pl-9 pr-3 py-2.5 text-sm text-white
-                       placeholder:text-[#5c5468] focus:outline-none focus:border-accent"
+                       placeholder:text-[#8a8095] focus:outline-none focus:border-accent"
           />
         </div>
         <button
@@ -223,7 +223,7 @@ export function RolesManager({ serverId, notify }: { serverId: string; notify: (
             <span className="flex items-center gap-1.5 text-[#92879f] text-xs">
               {r._count?.assignments ?? 0} <Users className="w-3.5 h-3.5" />
             </span>
-            <Pencil className="w-3.5 h-3.5 text-[#5c5468]" />
+            <Pencil className="w-3.5 h-3.5 text-[#8a8095]" />
           </button>
         ))}
       </div>
@@ -413,7 +413,7 @@ function RoleEditor({ serverId, role, notify, onBack }: {
                 onChange={e => setPermSearch(e.target.value)}
                 placeholder="Buscar permissões"
                 className="w-full bg-[var(--th-rail)] border border-[var(--th-line)] rounded-xl pl-9 pr-3 py-2 text-sm text-white
-                           placeholder:text-[#5c5468] focus:outline-none focus:border-accent"
+                           placeholder:text-[#8a8095] focus:outline-none focus:border-accent"
               />
             </div>
             <button
@@ -594,7 +594,7 @@ function RoleMembers({ serverId, roleId, roleColor, notify }: {
                   {getInitials(m.user.profile?.displayName || m.user.username)}
                 </span>
                 <span className="text-white text-sm truncate">{m.user.profile?.displayName || m.user.username}</span>
-                <Plus className="w-4 h-4 text-[#5c5468] ml-auto" />
+                <Plus className="w-4 h-4 text-[#8a8095] ml-auto" />
               </button>
             );
           })}

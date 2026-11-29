@@ -329,7 +329,7 @@ export function PainelPlacar({ serverId }: { serverId: string }) {
             <motion.div key={c.chave} title={`${c.nome} · ${c.meta}`} className="flex flex-col items-center text-center"
               whileHover={{ y: -3, scale: 1.06 }} transition={{ type: 'spring', stiffness: 400, damping: 15 }}>
               <Hexagono chave={c.chave} emoji={c.emoji} ativo={ativo} tamanho={52} />
-              <b className={cn('text-[9.5px] leading-tight mt-1', ativo ? 'text-white' : 'text-[#5c5468]')}>{c.nome}</b>
+              <b className={cn('text-[9.5px] leading-tight mt-1', ativo ? 'text-white' : 'text-[#8a8095]')}>{c.nome}</b>
               <small className={cn('text-[8.5px] leading-tight', ativo ? 'text-[#a99cb8]' : 'text-[#4a4354]')}>{c.meta}</small>
             </motion.div>
           );
@@ -348,7 +348,7 @@ function LinhaPlacar({ pos, linha, tipo, max, souEu, indice }: { pos: number; li
       transition={{ delay: indice * 0.04 }}
       className={cn('flex items-center gap-2 px-2 py-2 rounded-xl', souEu && 'bg-white/[0.04] border border-[var(--th-line-2)]')}
     >
-      <span className={cn('w-4 text-center text-[13px] font-black tabular-nums', primeiro ? '' : 'text-[#5c5468]')}
+      <span className={cn('w-4 text-center text-[13px] font-black tabular-nums', primeiro ? '' : 'text-[#8a8095]')}
         style={primeiro ? { color: LIMA } : undefined}>{pos}</span>
       <div className="relative shrink-0">
         <Moldura id={linha.moldura} espessura={2} />

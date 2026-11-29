@@ -28,7 +28,7 @@ const CORES_NOME = [
 const MOLDURA_DO_PLANO: Record<string, Plano> = { 'm-mais': 'mais', 'm-pro': 'pro', 'm-pro-eletrica': 'pro' };
 const NIVEL: Record<Plano, number> = { gratis: 0, mais: 1, pro: 2 };
 
-const campo = 'w-full bg-[var(--th-panel-2)] border border-[var(--th-line-2)] rounded-lg px-3 py-2 text-[13px] text-white placeholder:text-[#5c5468] outline-none focus:border-[#7a2cff]';
+const campo = 'w-full bg-[var(--th-panel-2)] border border-[var(--th-line-2)] rounded-lg px-3 py-2 text-[13px] text-white placeholder:text-[#8a8095] outline-none focus:border-[#7a2cff]';
 
 export function EditorPerfilGamer() {
   const { user, setUser } = useAuthStore();

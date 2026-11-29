@@ -338,7 +338,7 @@ export default function DmPage() {
           onClick={() => router.back()}
           aria-label="Voltar"
           className="[@media(hover:none)]:!p-2.5"
-          style={{ background: 'none', border: 'none', color: '#4a4560', cursor: 'pointer', display: 'flex', padding: 4 }}
+          style={{ background: 'none', border: 'none', color: '#8a8095', cursor: 'pointer', display: 'flex', padding: 4 }}
         >
           <ArrowLeft style={{ width: 18, height: 18 }} />
         </button>
@@ -356,7 +356,7 @@ export default function DmPage() {
             </div>
             <div style={{ minWidth: 0 }}>
               <p style={{ margin: 0, fontWeight: 800, fontSize: 14, color: '#ede8f8', lineHeight: 1.2 }} className="truncate">{name}</p>
-              <p style={{ margin: 0, fontSize: 11, color: '#4a4560', lineHeight: 1 }} className="truncate">@{partner.username}</p>
+              <p style={{ margin: 0, fontSize: 11, color: '#8a8095', lineHeight: 1 }} className="truncate">@{partner.username}</p>
             </div>
           </>
         )}
@@ -439,7 +439,7 @@ export default function DmPage() {
         }}
       >
         {loadingMore && (
-          <p style={{ color: '#4a4560', fontSize: 12, textAlign: 'center', margin: '8px 0' }}>Carregando mais…</p>
+          <p style={{ color: '#8a8095', fontSize: 12, textAlign: 'center', margin: '8px 0' }}>Carregando mais…</p>
         )}
 
         {messages.length === 0 && !historyLoaded && <MessageSkeleton />}
@@ -464,7 +464,7 @@ export default function DmPage() {
             {/* Date divider */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '16px 0 8px' }}>
               <div style={{ flex: 1, height: 1, background: '#1e1630' }} />
-              <span style={{ color: '#4a4560', fontSize: 11, fontWeight: 700 }}>{date}</span>
+              <span style={{ color: '#8a8095', fontSize: 11, fontWeight: 700 }}>{date}</span>
               <div style={{ flex: 1, height: 1, background: '#1e1630' }} />
             </div>
 
@@ -594,7 +594,7 @@ export default function DmPage() {
                           })}
                         </div>
                       )}
-                      <p style={{ margin: '2px 4px 0', fontSize: 10, color: '#4a4560', textAlign: isMe ? 'right' : 'left' }}>
+                      <p style={{ margin: '2px 4px 0', fontSize: 10, color: '#8a8095', textAlign: isMe ? 'right' : 'left' }}>
                         {formatTime(msg.createdAt)}
                       </p>
                     </div>

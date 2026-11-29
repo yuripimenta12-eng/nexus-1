@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
+import { Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { Providers } from '@/components/providers';
 import { PwaRegister } from '@/components/pwa-register';
 
+// next/font baixa as fontes no build e serve do próprio site (o navegador não fala com o Google)
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-mono' });
 
 export const metadata: Metadata = {
   title: 'Nexus — Comunicação em tempo real',
@@ -28,7 +30,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className="dark" suppressHydrationWarning>
-      <body className={`${inter.variable} font-sans bg-background text-white antialiased`}>
+      <body className={`${inter.variable} ${mono.variable} font-sans bg-background text-white antialiased`}>
         <PwaRegister />
         <Providers>{children}</Providers>
       </body>

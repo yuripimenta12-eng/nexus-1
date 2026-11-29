@@ -55,7 +55,7 @@ export function DepoimentoForm() {
       <textarea
         value={texto} onChange={(e) => setTexto(e.target.value.slice(0, 280))} rows={3} maxLength={280}
         placeholder="Conte como é usar o Nexus com a sua turma…" aria-label="Seu comentário"
-        className="mt-2 w-full resize-none rounded-xl border border-[var(--th-line-2)] bg-black/30 px-3 py-2.5 text-sm text-white placeholder:text-[#6f6680]"
+        className="mt-2 w-full resize-none rounded-xl border border-[var(--th-line-2)] bg-black/30 px-3 py-2.5 text-sm text-white placeholder:text-[#8a8095]"
       />
       <div className="mt-2 flex items-center justify-between gap-3">
         <span className="text-xs text-[#8a8095] tabular-nums">{tamanho}/280</span>

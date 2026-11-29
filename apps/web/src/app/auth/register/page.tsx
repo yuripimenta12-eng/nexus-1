@@ -34,7 +34,7 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 const FIELD_STYLE = 'w-full rounded-xl border border-[#332441] bg-[#0d0913] text-white text-sm ' +
-  'py-3 pl-10 pr-4 outline-none placeholder:text-[#5c5468] focus:border-accent transition-colors';
+  'py-3 pl-10 pr-4 outline-none placeholder:text-[#8a8095] focus:border-accent transition-colors';
 
 export default function RegisterPage() {
   const router = useRouter();

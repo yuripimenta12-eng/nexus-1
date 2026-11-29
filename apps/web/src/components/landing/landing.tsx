@@ -263,7 +263,7 @@ export default function Landing() {
             </Aparecer>
             <Aparecer de="direita" atraso={0.1} className="md:order-1">
               <h3 className="text-3xl font-black tracking-tight sm:text-4xl">Live de tela a 60 quadros</h3>
-              <p className="mt-3 text-white/70">Mostre o jogo para a call com fluidez de verdade, com o som junto. Grátis em 480p, e até 1080p 60fps no Nexus Pro.</p>
+              <p className="mt-3 text-white/70">Mostre o jogo para a call com fluidez de verdade (no Windows, com o som do jogo junto). Grátis em 480p, e até 1080p 60fps no Nexus Pro.</p>
             </Aparecer>
           </div>
 
@@ -350,7 +350,7 @@ export default function Landing() {
               <Image src="/mascote-aparencia.webp" alt="Mascote do Nexus mostrando as opções de aparência" width={780} height={634} sizes="224px" className="h-auto w-full" />
             </div>
             <div>
-              <h2 className="text-3xl font-black tracking-tight sm:text-5xl">Grátis para sempre. Turbinado se quiser.</h2>
+              <h2 className="text-3xl font-black tracking-tight sm:text-5xl">Grátis para usar. Turbinado se quiser.</h2>
               <p className="mt-3 text-white/60">O Grátis já tem tudo para a call. Os planos aumentam a qualidade da live e deixam o perfil com a sua cara.</p>
             </div>
           </Aparecer>
@@ -404,7 +404,7 @@ export default function Landing() {
 
         <MascoteGuia />
 
-        <footer className="border-t border-white/10 px-4 py-8 text-center text-xs text-white/40">
+        <footer className="border-t border-white/10 px-4 py-8 text-center text-xs text-white/60">
           <p className="flex items-center justify-center gap-1.5"><Lock className="size-3" /> Nexus Link · nexuslink.art</p>
           <p className="mt-2 flex justify-center gap-4">
             <a href="/termos" className="hover:text-white">Termos de Uso</a>

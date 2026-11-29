@@ -1,5 +1,6 @@
 'use client';
 
+import { useEsc } from '@/lib/use-esc';
 import { createPortal } from 'react-dom';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -295,6 +296,7 @@ function MemberProfileCard({ member, members, serverId, onClose, onChanged }: {
     ['OWNER', 'ADMIN', 'MODERATOR'].includes(myRole) &&
     ROLE_RANK[member.role] > ROLE_RANK[myRole];
   const topColor = corSegura(nameColorOf(member), '#7a2cff');
+  useEsc(true, onClose);
 
   // Perfil público completo (banner, bio, frase, desde quando está no Nexus)
   const [pub, setPub] = useState<PerfilCompleto | null>(null);

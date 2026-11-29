@@ -1,4 +1,5 @@
 'use client';
+import { useEsc } from '@/lib/use-esc';
 import { useEffect, useRef, useState } from 'react';
 import { KeyRound, Loader2, ShieldCheck, X } from 'lucide-react';
 import { useAuthStore } from '@/stores/auth.store';
@@ -11,6 +12,7 @@ export function TwoFactorStep({ ticket, onDone, onCancel }: { ticket: string; on
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
+  useEsc(!busy, onCancel);
 
   useEffect(() => { inputRef.current?.focus(); }, [recovery]);
 

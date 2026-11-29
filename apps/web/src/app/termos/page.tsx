@@ -8,7 +8,7 @@ export default function Termos() {
   return (
     <PaginaLegal titulo="Termos de Uso">
       <p>
-        Estes Termos explicam as regras para usar o <strong>Nexus</strong> (site nexuslink.art e app de PC), um serviço de
+        Estes Termos explicam as regras para usar o <strong>Nexus</strong> (site nexuslink.art e os apps para Windows e Mac), um serviço de
         chamadas de voz, vídeo, transmissão de tela, mensagens e comunidades. O Nexus é mantido por {RESPONSAVEL}, pessoa
         física, de {CIDADE_UF} (&quot;nós&quot;). Ao criar uma conta ou usar o Nexus, você concorda com estes Termos e com a{' '}
         <Link href="/privacidade">Política de Privacidade</Link>.
@@ -78,10 +78,11 @@ export default function Termos() {
         ou por engano? Escreva em até 7 dias que devolvemos.
       </p>
 
-      <h2>9. App de PC</h2>
+      <h2>9. Apps para Windows e Mac</h2>
       <ul>
-        <li>O app de PC se atualiza sozinho (a partir da versão 1.5.0).</li>
-        <li>Para mostrar &quot;Jogando&quot; no seu perfil, o app verifica quais jogos estão abertos no computador. Só o nome do jogo reconhecido é enviado. Para desligar, use a opção &quot;Mostrar o jogo que estou jogando&quot; no menu do ícone do Nexus, perto do relógio do Windows.</li>
+        <li>No Windows, o app se atualiza sozinho (a partir da versão 1.5.0). No Mac, o app avisa quando sai uma versão nova, e você baixa e instala por cima da antiga.</li>
+        <li>No Mac, o som do computador não vai junto na transmissão de tela (só a imagem).</li>
+        <li>Para mostrar &quot;Jogando&quot; no seu perfil, o app verifica quais jogos estão abertos no computador. Só o nome do jogo reconhecido é enviado. Para desligar, use a opção &quot;Mostrar o jogo que estou jogando&quot; no menu do ícone do Nexus (perto do relógio no Windows, ou na barra de cima no Mac).</li>
       </ul>
 
       <h2>10. Funcionamento do serviço</h2>

@@ -85,7 +85,7 @@ export default function TemplatePage() {
               {creating && <Loader2 className="w-4 h-4 animate-spin" />}
               Criar servidor com este modelo
             </button>
-            <p className="text-[#5c5468] text-[11px] text-center mt-3">
+            <p className="text-[#8a8095] text-[11px] text-center mt-3">
               Usado {tpl.uses} vez{tpl.uses !== 1 ? 'es' : ''} · copia canais, cargos e configurações (sem mensagens nem membros)
             </p>
           </>

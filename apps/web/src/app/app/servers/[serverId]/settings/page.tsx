@@ -255,7 +255,7 @@ export default function ServerSettingsPage() {
             >
               <X className="w-5 h-5" />
             </button>
-            <span className="hidden md:block text-[9px] font-extrabold text-[#5c5468] tracking-wider">ESC</span>
+            <span className="hidden md:block text-[9px] font-extrabold text-[#8a8095] tracking-wider">ESC</span>
           </div>
         </div>
       </div>
@@ -344,7 +344,7 @@ export default function ServerSettingsPage() {
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Buscar membro..."
                 className="bg-[var(--th-rail)] border border-[var(--th-line)] rounded-xl pl-9 pr-3 py-2 text-sm text-white
-                           placeholder:text-[#5c5468] focus:outline-none focus:border-accent w-56"
+                           placeholder:text-[#8a8095] focus:outline-none focus:border-accent w-56"
               />
             </div>
           </div>
@@ -474,7 +474,7 @@ export default function ServerSettingsPage() {
           </div>
 
           {!canModerate && !loading && (
-            <p className="text-[#5c5468] text-xs mt-3">
+            <p className="text-[#8a8095] text-xs mt-3">
               Só o dono, admins e moderadores podem gerenciar membros.
             </p>
           )}
@@ -859,7 +859,7 @@ function BansSection({ serverId, notify }: { serverId: string; notify: (m: strin
             onChange={e => setBanSearch(e.target.value)}
             placeholder="Procurar banimentos por ID ou nome de usuário"
             className="w-full bg-[var(--th-rail)] border border-[var(--th-line)] rounded-xl pl-9 pr-3 py-2.5 text-sm text-white
-                       placeholder:text-[#5c5468] focus:outline-none focus:border-accent"
+                       placeholder:text-[#8a8095] focus:outline-none focus:border-accent"
           />
         </div>
       </div>
@@ -870,7 +870,7 @@ function BansSection({ serverId, notify }: { serverId: string; notify: (m: strin
           <div className="text-center py-14">
             <p className="text-4xl mb-3">🔨</p>
             <p className="text-[#a99cb8] text-sm font-black uppercase tracking-wider">Sem banimentos</p>
-            <p className="text-[#5c5468] text-xs mt-1">
+            <p className="text-[#8a8095] text-xs mt-1">
               {banSearch
                 ? 'Nenhum banimento corresponde à busca.'
                 : 'Você ainda não baniu ninguém... mas se e quando precisar, não hesite!'}
@@ -1163,7 +1163,7 @@ function ComingSoon({ section }: { section: string }) {
       <h2 className="text-xl font-bold text-white">{titles[section] || section}</h2>
       <div className="mt-4 rounded-2xl border border-dashed border-[var(--th-line-2)] bg-[var(--th-panel)] p-10 text-center">
         <p className="text-[#a99cb8] text-sm font-medium">Em breve ✨</p>
-        <p className="text-[#5c5468] text-xs mt-1">Esta seção está em desenvolvimento.</p>
+        <p className="text-[#8a8095] text-xs mt-1">Esta seção está em desenvolvimento.</p>
       </div>
     </div>
   );
