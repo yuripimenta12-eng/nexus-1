@@ -1432,3 +1432,14 @@ html.nx-leve .nx-holo-brilho { display: none; }
   animation: nx-cabine 5.5s ease-in-out infinite;
 }
 html.nx-leve .nx-borda-gira, html.nx-leve .nx-cabine-brilho { animation: none; }
+
+/* Abertura de baú: "..." animado e reflexo passando no selo de raridade */
+.nx-pontinhos::after { content: ''; display: inline-block; width: 1.2em; text-align: left; animation: nx-pontinhos 1.2s steps(4) infinite; }
+@keyframes nx-pontinhos { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75%, 100% { content: '...'; } }
+.nx-reflexo::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.55) 50%, transparent 70%);
+  transform: translateX(-120%); animation: nx-reflexo 2.4s ease-in-out 0.8s infinite;
+}
+@keyframes nx-reflexo { 0% { transform: translateX(-120%); } 45%, 100% { transform: translateX(120%); } }
+html.nx-leve .nx-reflexo::after, html.nx-leve .nx-pontinhos::after { animation: none; }
