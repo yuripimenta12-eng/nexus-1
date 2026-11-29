@@ -1265,7 +1265,8 @@ html.nx-leve .nx-liquido { animation: none; }
   pointer-events: none;
   z-index: 0;
 }
-.nx-plastico > * { position: relative; z-index: 1; }
+.nx-plastico > :not(.absolute):not(.fixed) { position: relative; z-index: 1; }
+.nx-plastico > .absolute { z-index: 1; }
 .nx-plastico-ativo {
   color: #fff;
   border-color: #a978ff;
@@ -1357,3 +1358,67 @@ html.nx-leve .nx-liquido { animation: none; }
 }
 .nx-plastico-perigo:hover { background-image: linear-gradient(180deg, #ff6b80, #ea2d47); }
 .nx-plastico-perigo::before { background: linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0) 85%); }
+
+/* Tela antes de entrar na chamada */
+.nx-lobby {
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(122,44,255,0.22), transparent 60%),
+    linear-gradient(180deg, var(--th-panel), var(--th-panel));
+  border: 1px solid rgba(160, 100, 255, 0.28);
+  box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.03) inset, 0 0 60px rgba(122,44,255,0.12);
+}
+@keyframes nx-onda {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+.nx-onda { animation: nx-onda 1.6s ease-out infinite; }
+html.nx-leve .nx-onda { animation: none; opacity: 0; }
+
+/* Cartas holográficas da loja (épicas, lendárias e Prisma) */
+.nx-holo {
+  transform: perspective(900px) rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg));
+  transition: transform 0.25s ease-out;
+  will-change: transform;
+}
+.nx-holo-brilho {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.22), transparent 45%),
+    linear-gradient(115deg, transparent 18%, rgba(255,60,170,0.35) 32%, rgba(80,220,255,0.35) 44%, rgba(255,240,90,0.3) 56%, rgba(160,90,255,0.35) 68%, transparent 82%);
+  background-size: 100% 100%, 260% 260%;
+  background-position: center, var(--mx, 50%) var(--my, 50%);
+}
+.group:hover .nx-holo-brilho { opacity: 0.45; }
+html.nx-leve .nx-holo { transform: none; }
+html.nx-leve .nx-holo-brilho { display: none; }
+
+/* Botões principais (gradiente laranja/roxo): mesmo relevo de plástico em todo o Nexus */
+.nx-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(122,44,255,0.3), inset 0 1.5px 0 rgba(255,255,255,0.32), inset 0 -3px 8px rgba(40,6,90,0.45);
+}
+.nx-btn::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 1px;
+  width: 84%;
+  height: 42%;
+  transform: translateX(-50%);
+  border-radius: 999px 999px 40% 40%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.3), rgba(255,255,255,0) 85%);
+  filter: blur(1.2px);
+  pointer-events: none;
+  z-index: 0;
+}
+.nx-btn > :not(.absolute):not(.fixed) { position: relative; z-index: 1; }
+.nx-btn > .absolute { z-index: 1; }
+.nx-btn:disabled { box-shadow: none; }

@@ -190,7 +190,7 @@ export function PrimeirosPassos({ server, userId, userName }: { server: Servidor
 
                 <div className="flex justify-end mt-5">
                   <button onClick={() => setAberto(false)}
-                    className="h-10 px-6 rounded-[12px] text-sm font-black text-white bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] hover:brightness-110 active:scale-[0.98] transition">
+                    className="h-10 px-6 rounded-[12px] text-sm font-black text-white nx-btn bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] hover:brightness-110 active:scale-[0.98] transition">
                     Bora!
                   </button>
                 </div>

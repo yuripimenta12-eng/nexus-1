@@ -1,9 +1,10 @@
 'use client';
 
+import { EmptyState } from '@/components/ui/empty-state';
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import { Search, MessageSquare, UserPlus, X, Users, Check, UserMinus, Clock } from 'lucide-react';
+import { Search, MessageSquare, UserPlus, X, Check, UserMinus } from 'lucide-react';
 import { useAuthStore } from '@/stores/auth.store';
 import { useSocketStore } from '@/stores/socket.store';
 import { getSocket } from '@/lib/socket';
@@ -307,12 +308,8 @@ export default function MePage() {
 
             {/* Lista de amigos: online primeiro */}
             {friends.length === 0 && (
-              <div style={{ textAlign: 'center', padding: '36px 20px' }}>
-                <Users style={{ width: 40, height: 40, color: '#2a1f40', margin: '0 auto 12px' }} />
-                <p style={{ color: '#4a4560', fontSize: 14, margin: 0, lineHeight: 1.6 }}>
-                  Nenhum amigo ainda.<br />Adicione pelo @nome de usuário acima.
-                </p>
-              </div>
+              <EmptyState compacto image="/mascote.webp" title="Ninguém por aqui ainda"
+                text="Chame a galera: adicione pelo @nome de usuário aqui em cima." />
             )}
             {(['ONLINE', 'OFFLINE'] as const).map(grupo => {
               const doGrupo = friends.filter(f =>
@@ -361,10 +358,8 @@ export default function MePage() {
         {tab === 'pedidos' && (
           <div style={{ padding: '14px 8px 0' }}>
             {requests.incoming.length === 0 && requests.outgoing.length === 0 && (
-              <div style={{ textAlign: 'center', padding: '36px 20px' }}>
-                <Clock style={{ width: 40, height: 40, color: '#2a1f40', margin: '0 auto 12px' }} />
-                <p style={{ color: '#4a4560', fontSize: 14, margin: 0 }}>Nenhum pedido pendente.</p>
-              </div>
+              <EmptyState compacto image="/mascote-notif.webp" title="Nenhum pedido pendente"
+                text="Quando alguém te adicionar, o pedido aparece aqui." />
             )}
             {requests.incoming.length > 0 && (
               <>
@@ -484,13 +479,8 @@ export default function MePage() {
               )}
 
               {!loading && conversations.length === 0 && (
-                <div style={{ textAlign: 'center', padding: '40px 20px' }}>
-                  <MessageSquare style={{ width: 40, height: 40, color: '#2a1f40', margin: '0 auto 12px' }} />
-                  <p style={{ color: '#4a4560', fontSize: 14, margin: 0, lineHeight: 1.6 }}>
-                    Nenhuma conversa ainda.<br />
-                    Use a busca acima para encontrar alguém.
-                  </p>
-                </div>
+                <EmptyState compacto image="/mascote-conta.webp" title="Nenhuma conversa ainda"
+                  text="Use a busca aqui em cima e mande o primeiro oi." />
               )}
 
               {!loading && conversations.map(conv => {

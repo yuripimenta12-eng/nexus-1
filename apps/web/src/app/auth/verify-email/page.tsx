@@ -57,7 +57,7 @@ function VerifyEmailInner() {
             </p>
             {!logged && (
               <Link href="/auth/login?email=confirmado"
-                className="inline-block px-6 py-3 rounded-xl font-bold text-white bg-gradient-to-r from-[#ff6a00] to-[#7a2cff]">
+                className="inline-block px-6 py-3 rounded-xl font-bold text-white nx-btn bg-gradient-to-r from-[#ff6a00] to-[#7a2cff]">
                 Entrar no Nexus
               </Link>
             )}
@@ -69,7 +69,7 @@ function VerifyEmailInner() {
             <h1 className="text-white text-xl font-bold mb-1">Não deu para confirmar</h1>
             <p className="text-[#afa4bb] text-sm mb-6">{message}</p>
             <Link href={logged ? '/app' : '/auth/login'}
-              className="inline-block px-6 py-3 rounded-xl font-bold text-white bg-gradient-to-r from-[#ff6a00] to-[#7a2cff]">
+              className="inline-block px-6 py-3 rounded-xl font-bold text-white nx-btn bg-gradient-to-r from-[#ff6a00] to-[#7a2cff]">
               {logged ? 'Voltar ao Nexus' : 'Ir para o login'}
             </Link>
           </>

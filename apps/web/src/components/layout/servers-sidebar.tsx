@@ -152,7 +152,7 @@ export function ServersSidebar() {
       {/* Criar servidor */}
       <button
         onClick={() => setShowCreateModal(true)}
-        className="w-[46px] h-[46px] rounded-2xl border border-[var(--th-line-2)] bg-[#171121]
+        className="w-[46px] h-[46px] nx-plastico rounded-2xl border border-[var(--th-line-2)] bg-[#171121]
                    transition-all duration-200 flex items-center justify-center
                    text-success hover:border-success hover:-translate-y-0.5"
         title="Criar ou entrar num servidor"
@@ -163,7 +163,7 @@ export function ServersSidebar() {
       {/* Planos do Nexus e o link de indicação */}
       <button
         onClick={() => router.push('/app/planos')}
-        className="w-[46px] h-[46px] rounded-2xl border border-[var(--th-line-2)] bg-[#171121]
+        className="w-[46px] h-[46px] nx-plastico rounded-2xl border border-[var(--th-line-2)] bg-[#171121]
                    transition-all duration-200 flex items-center justify-center
                    text-[#c8f53b] hover:border-[#c8f53b] hover:-translate-y-0.5"
         title="Planos e indicações"
@@ -175,7 +175,7 @@ export function ServersSidebar() {
       {/* Nex: presença, roleta e missões (bolinha = tem prêmio para pegar) */}
       <button
         onClick={() => abrirNex()}
-        className="relative w-[46px] min-h-[46px] py-1.5 rounded-2xl border border-[var(--th-line-2)] bg-[#171121]
+        className="relative w-[46px] min-h-[46px] py-1.5 nx-plastico rounded-2xl border border-[var(--th-line-2)] bg-[#171121]
                    transition-all duration-200 flex flex-col items-center justify-center gap-0.5
                    hover:border-[#ff8a3d] hover:-translate-y-0.5"
         title={nex ? `${nex.saldo.toLocaleString('pt-BR')} Nex · Presença, roleta e missões` : 'Recompensas Nex'}
@@ -189,7 +189,7 @@ export function ServersSidebar() {
       {/* Loja Nexus: molduras, ícones e placas com Nex */}
       <button
         onClick={() => router.push('/app/loja')}
-        className="w-[46px] h-[46px] rounded-2xl border border-[var(--th-line-2)] bg-[#171121]
+        className="w-[46px] h-[46px] nx-plastico rounded-2xl border border-[var(--th-line-2)] bg-[#171121]
                    transition-all duration-200 flex items-center justify-center
                    text-[#c9a6ff] hover:border-[#c9a6ff] hover:-translate-y-0.5"
         title="Loja Nexus"
@@ -201,7 +201,7 @@ export function ServersSidebar() {
       {/* Em breve: votar no que vem por aí */}
       <button
         onClick={() => router.push('/app/em-breve')}
-        className="w-[46px] h-[46px] rounded-2xl border border-[var(--th-line-2)] bg-[#171121]
+        className="w-[46px] h-[46px] nx-plastico rounded-2xl border border-[var(--th-line-2)] bg-[#171121]
                    transition-all duration-200 flex items-center justify-center
                    text-[#ffb070] hover:border-[#ffb070] hover:-translate-y-0.5"
         title="Em breve: vote no que vem por aí"
@@ -214,7 +214,7 @@ export function ServersSidebar() {
       {(user as any)?.isAdmin && (
         <button
           onClick={() => router.push('/app/admin')}
-          className="w-[46px] h-[46px] rounded-2xl border border-[var(--th-line-2)] bg-[#171121]
+          className="w-[46px] h-[46px] nx-plastico rounded-2xl border border-[var(--th-line-2)] bg-[#171121]
                      transition-all duration-200 flex items-center justify-center
                      text-[#ffb84d] hover:border-orange hover:-translate-y-0.5"
           title="Painel do dono"
@@ -397,7 +397,7 @@ function ServerIcon({
       <motion.div
         animate={{ scaleY: isActive ? 1 : 0 }}
         initial={false}
-        className="absolute -left-[15px] top-1/2 -translate-y-1/2 w-1 h-7 bg-orange rounded-r-md"
+        className="absolute -left-[15px] top-1/2 -translate-y-1/2 w-1 h-8 rounded-r-md bg-gradient-to-b from-[#ffb070] via-[#ff6a00] to-[#7a2cff] shadow-[0_0_12px_rgba(255,106,0,0.75)]"
       />
       {/* Ao passar o mouse: um tracinho menor (como no Discord) */}
       {!isActive && (
@@ -409,10 +409,10 @@ function ServerIcon({
         onClick={onClick}
         title={label}
         className={cn(
-          'w-[46px] h-[46px] flex items-center justify-center overflow-hidden rounded-2xl border',
+          'nx-plastico w-[46px] h-[46px] flex items-center justify-center overflow-hidden rounded-2xl border',
           'transition-all duration-200 cursor-pointer font-extrabold',
           isActive
-            ? 'border-[#8b48ff] text-white bg-gradient-to-br from-[#26143c] to-[#1b1028] -translate-y-0.5 shadow-[0_6px_22px_rgba(122,44,255,0.35)]'
+            ? 'nx-plastico-ativo -translate-y-0.5'
             : 'border-[var(--th-line-2)] bg-[#171121] text-[#cfc6dd] hover:border-[#8b48ff] hover:text-white hover:-translate-y-0.5',
           muted && !isActive && 'opacity-55 hover:opacity-100',
         )}
@@ -428,10 +428,11 @@ function ServerIcon({
 
       {/* Tooltip */}
       {tip && <div className="fixed -translate-y-1/2 z-[100] pointer-events-none [@media(hover:none)]:hidden" style={{ left: tip.x, top: tip.y }}>
-        <div className="relative bg-[#1b1524] border border-[#3a2d4d] rounded-lg px-3 py-1.5 shadow-xl whitespace-nowrap">
-          <span className="absolute -left-[5px] top-1/2 -translate-y-1/2 w-2.5 h-2.5 rotate-45 bg-[#1b1524] border-l border-b border-[#3a2d4d]" />
+        <motion.div initial={{ opacity: 0, x: -6, scale: 0.96 }} animate={{ opacity: 1, x: 0, scale: 1 }} transition={{ duration: 0.14 }}
+          className="relative bg-[#1b1524] border border-[#5a3d82] rounded-lg px-3 py-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.5),0_0_18px_rgba(122,44,255,0.25)] whitespace-nowrap">
+          <span className="absolute -left-[5px] top-1/2 -translate-y-1/2 w-2.5 h-2.5 rotate-45 bg-[#1b1524] border-l border-b border-[#5a3d82]" />
           <p className="relative text-white text-sm font-semibold">{label}{muted ? ' · silenciado' : ''}</p>
-        </div>
+        </motion.div>
       </div>}
     </div>
   );

@@ -240,7 +240,7 @@ export default function ServerSettingsPage() {
             onClick={copyInvite}
             title="Copiar convite"
             className="ml-auto shrink-0 flex items-center gap-2 px-3 md:px-4 py-2.5 rounded-xl text-sm font-extrabold text-white
-                       bg-gradient-to-r from-orange to-accent shadow-[0_5px_18px_rgba(255,90,0,0.2)]
+                       nx-btn bg-gradient-to-r from-orange to-accent shadow-[0_5px_18px_rgba(255,90,0,0.2)]
                        hover:opacity-90 active:scale-95 transition-all"
           >
             <UserPlus className="w-4 h-4" /> <span className="hidden sm:inline">Convidar</span>

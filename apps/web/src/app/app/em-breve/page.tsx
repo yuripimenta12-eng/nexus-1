@@ -114,7 +114,7 @@ export default function EmBrevePage() {
                           aria-pressed={i.meuVoto === 'quero'}
                           className={cn('h-9 px-3 rounded-[11px] text-xs font-black flex items-center gap-1.5 border transition-all',
                             i.meuVoto === 'quero'
-                              ? 'bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] border-transparent text-white'
+                              ? 'nx-btn bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] border-transparent text-white'
                               : 'bg-[var(--th-panel-2)] border-[var(--th-line-2)] text-[#d1c6da] hover:border-[#8b48ff]')}>
                           <ThumbsUp className="w-3.5 h-3.5" /> Quero <span className="opacity-80">{i.quero}</span>
                         </button>

@@ -125,7 +125,7 @@ export default function LojaPage() {
               <span className="text-xs font-bold text-[#8fd3ff]">Prisma</span>
             </button>
             <button onClick={() => useNex.getState().abrir('presenca')}
-              className="h-10 px-4 rounded-full text-sm font-black text-white bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] hover:brightness-110">
+              className="h-10 px-4 rounded-full text-sm font-black text-white nx-btn bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] hover:brightness-110">
               Ganhar Nex
             </button>
           </div>
@@ -185,7 +185,8 @@ export default function LojaPage() {
                     <CartaoVitrine key={i.id} raridade={i.raridade} nome={i.nome} selo={selo} condicao={condicao}
                       previa={<PreviaItem item={i} nome={nome} avatar={user?.profile?.avatarUrl} />}
                       usando={usando} destacado={provando?.id === i.id} verPrevia={TEM_PREVIA.has(i.tipo)}
-                      onAbrir={() => setVendo(i)} onPassar={() => setProvando(i)}>
+                      onAbrir={() => setVendo(i)} onPassar={() => setProvando(i)}
+                      holo={i.raridade === 'epica' || i.raridade === 'lendaria' || !!i.precoPrisma}>
                       {i.possui && i.tipo === 'tema' ? (
                         <BotaoVitrine variante="primario" onClick={() => setAplicando(i)}><Palette className="w-4 h-4" /> Aplicar</BotaoVitrine>
                       ) : i.possui && usando ? (
@@ -249,12 +250,12 @@ export default function LojaPage() {
                 <span className="w-full h-11 rounded-[13px] text-sm font-black flex items-center justify-center gap-2 bg-black/30 text-[#a99fc0]"><Lock className="w-4 h-4" /> Só com Pro</span>
               ) : it.precoPrisma ? (
                 <button onClick={() => { setVendo(null); setComprando(it); }}
-                  className="w-full h-11 rounded-[13px] text-sm font-black text-white bg-gradient-to-b from-[#5cc8ff] to-[#1c56e0] flex items-center justify-center gap-2 hover:brightness-110">
+                  className="w-full h-11 rounded-[13px] text-sm font-black text-white nx-btn bg-gradient-to-b from-[#5cc8ff] to-[#1c56e0] flex items-center justify-center gap-2 hover:brightness-110">
                   Comprar por <MoedaPrisma className="w-5 h-5" /> {formatarNex(it.precoPrisma)}
                 </button>
               ) : it.preco !== null ? (
                 <button onClick={() => { setVendo(null); setComprando(it); }}
-                  className="w-full h-11 rounded-[13px] text-sm font-black text-white bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] flex items-center justify-center gap-2 hover:brightness-110">
+                  className="w-full h-11 rounded-[13px] text-sm font-black text-white nx-btn bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] flex items-center justify-center gap-2 hover:brightness-110">
                   Comprar por <MoedaNex className="w-5 h-5" /> {formatarNex(it.preco)}
                 </button>
               ) : (
@@ -292,7 +293,7 @@ export default function LojaPage() {
               ) : (
                 <button disabled={ocupado} onClick={() => comprar(comprando)}
                   className={cn('mt-4 w-full h-11 rounded-[13px] text-sm font-black text-white flex items-center justify-center gap-2 disabled:opacity-60',
-                    emPrisma ? 'bg-gradient-to-b from-[#5cc8ff] to-[#1c56e0]' : 'bg-gradient-to-r from-[#ff6a00] to-[#7a2cff]')}>
+                    emPrisma ? 'nx-btn bg-gradient-to-b from-[#5cc8ff] to-[#1c56e0]' : 'nx-btn bg-gradient-to-r from-[#ff6a00] to-[#7a2cff]')}>
                   {ocupado && <Loader2 className="w-4 h-4 animate-spin" />} Confirmar compra
                 </button>
               )}
@@ -340,7 +341,7 @@ function AplicarTema({ tema, onFechar }: { tema: ItemLoja; onFechar: () => void 
                 <div key={s.id} className="flex items-center gap-3 rounded-xl border border-[#2e2340] bg-[#1a1326] p-3">
                   <span className="flex-1 min-w-0 truncate text-sm font-bold text-white">{s.name}</span>
                   <button disabled={ocupado === s.id} onClick={() => aplicar(s.id, !ativo)}
-                    className={cn('h-8 px-3 rounded-[10px] text-xs font-black', ativo ? 'bg-white/10 text-white' : 'bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] text-white')}>
+                    className={cn('h-8 px-3 rounded-[10px] text-xs font-black', ativo ? 'bg-white/10 text-white' : 'nx-btn bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] text-white')}>
                     {ocupado === s.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : ativo ? 'Tirar' : 'Aplicar'}
                   </button>
                 </div>

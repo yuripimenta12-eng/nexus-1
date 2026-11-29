@@ -198,7 +198,7 @@ export function NotificationSettings() {
             if (notifDesktop) showDesktopNotification('Nexus', 'As notificações estão funcionando! 🟠🟣');
           }}
           className="mt-4 h-10 px-4 rounded-xl text-sm font-extrabold flex items-center gap-2 text-white
-                     bg-gradient-to-r from-orange to-accent shadow-[0_5px_18px_rgba(255,90,0,0.25)]
+                     nx-btn bg-gradient-to-r from-orange to-accent shadow-[0_5px_18px_rgba(255,90,0,0.25)]
                      active:scale-95 transition-all"
         >
           <BellRing className="w-4 h-4" /> Testar notificação

@@ -97,7 +97,7 @@ function ResetPasswordInner() {
                   type="submit"
                   disabled={loading}
                   className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-white text-sm font-extrabold
-                             bg-gradient-to-r from-orange to-accent hover:opacity-95 disabled:opacity-50 active:scale-[0.98] transition-all"
+                             nx-btn bg-gradient-to-r from-orange to-accent hover:opacity-95 disabled:opacity-50 active:scale-[0.98] transition-all"
                 >
                   {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                   Salvar nova senha

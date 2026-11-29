@@ -4,6 +4,7 @@
 // vitrine rebaixada com luz roxa, painel de informações e botão em relevo.
 // Só desenha: compra, uso e prévia continuam na página da loja.
 import Link from 'next/link';
+import { useRef } from 'react';
 import { Check, Eye, Lock } from 'lucide-react';
 import { RARIDADE, type Raridade } from '@/lib/itens';
 import { cn } from '@/lib/utils';
@@ -13,7 +14,7 @@ const chanfro = (c: number) =>
   `polygon(${c}px 0, calc(100% - ${c}px) 0, 100% ${c}px, 100% calc(100% - ${c}px), calc(100% - ${c}px) 100%, ${c}px 100%, 0 calc(100% - ${c}px), 0 ${c}px)`;
 
 export function CartaoVitrine({
-  raridade, nome, selo, condicao, previa, usando, destacado, verPrevia, onAbrir, onPassar, children,
+  raridade, nome, selo, condicao, previa, usando, destacado, verPrevia, onAbrir, onPassar, holo, children,
 }: {
   raridade: Raridade;
   nome: string;
@@ -25,18 +26,36 @@ export function CartaoVitrine({
   verPrevia?: boolean; // clique abre a janela grande
   onAbrir?: () => void;
   onPassar?: () => void;
+  holo?: boolean; // itens especiais: inclina com o mouse e brilha em arco-íris
   children: React.ReactNode; // o botão (BotaoVitrine)
 }) {
   const r = RARIDADE[raridade];
+  const holoRef = useRef<HTMLDivElement>(null);
+  const mexer = (e: React.MouseEvent) => {
+    const el = holoRef.current;
+    if (!holo || !el) return;
+    const b = el.getBoundingClientRect();
+    const x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
+    el.style.setProperty('--rx', `${(x - 0.5) * 14}deg`);
+    el.style.setProperty('--ry', `${(0.5 - y) * 14}deg`);
+    el.style.setProperty('--mx', `${x * 100}%`);
+    el.style.setProperty('--my', `${y * 100}%`);
+  };
+  const soltar = () => {
+    const el = holoRef.current;
+    if (!el) return;
+    el.style.setProperty('--rx', '0deg');
+    el.style.setProperty('--ry', '0deg');
+  };
   return (
     <div
-      onMouseEnter={onPassar} onFocus={onPassar}
+      onMouseEnter={onPassar} onFocus={onPassar} onMouseMove={mexer} onMouseLeave={soltar}
       onClick={e => { if (verPrevia && !(e.target as HTMLElement).closest('button,a')) onAbrir?.(); }}
       className={cn('group relative transition-transform duration-200 hover:-translate-y-1', verPrevia && 'cursor-pointer')}
       style={{ filter: usando ? 'drop-shadow(0 0 14px rgba(255,138,61,0.45))' : 'drop-shadow(0 12px 18px rgba(0,0,0,0.55))' }}
     >
       {/* Moldura externa chanfrada (o "aro" do card) */}
-      <div className="p-[2px] h-full" style={{
+      <div ref={holoRef} className={cn('p-[2px] h-full', holo && 'nx-holo')} style={{
         clipPath: chanfro(14),
         background: usando
           ? 'linear-gradient(160deg,#ffb070,#ff6a00 35%,#7a2cff 75%,#c9a6ff)'
@@ -49,6 +68,7 @@ export function CartaoVitrine({
           background: 'linear-gradient(180deg,#221934 0%,#171024 55%,#120c1c 100%)',
           boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.10)',
         }}>
+          {holo && <span aria-hidden className="nx-holo-brilho" />}
           {/* Reflexo discreto no alto */}
           <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white/[0.06] to-transparent" />
 

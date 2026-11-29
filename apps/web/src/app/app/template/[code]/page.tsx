@@ -80,7 +80,7 @@ export default function TemplatePage() {
               onClick={create}
               disabled={creating || name.trim().length < 2}
               className="w-full mt-5 flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-extrabold text-white
-                         bg-gradient-to-r from-orange to-accent hover:opacity-90 disabled:opacity-50 active:scale-95 transition-all"
+                         nx-btn bg-gradient-to-r from-orange to-accent hover:opacity-90 disabled:opacity-50 active:scale-95 transition-all"
             >
               {creating && <Loader2 className="w-4 h-4 animate-spin" />}
               Criar servidor com este modelo

@@ -61,7 +61,7 @@ export function TwoFactorStep({ ticket, onDone, onCancel }: { ticket: string; on
         />
         {error && <p className="text-[#ff7b82] text-xs mt-2">{error}</p>}
         <button type="submit" disabled={busy}
-          className="mt-4 w-full py-3 rounded-xl font-bold text-white bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] disabled:opacity-60 flex items-center justify-center gap-2">
+          className="mt-4 w-full py-3 rounded-xl font-bold text-white nx-btn bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] disabled:opacity-60 flex items-center justify-center gap-2">
           {busy && <Loader2 className="w-4 h-4 animate-spin" />} Confirmar
         </button>
         <button type="button" onClick={() => { setRecovery(r => !r); setCode(''); setError(''); }}

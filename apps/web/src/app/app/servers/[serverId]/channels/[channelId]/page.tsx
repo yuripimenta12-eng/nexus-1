@@ -974,7 +974,7 @@ export default function ChannelPage() {
                 className={cn(
                   'w-9 h-9 rounded-[11px] flex items-center justify-center transition-all active:scale-95',
                   content.trim()
-                    ? 'bg-gradient-to-br from-orange to-accent text-white shadow-[0_5px_18px_rgba(255,90,0,0.2)]'
+                    ? 'nx-btn bg-gradient-to-br from-orange to-accent text-white shadow-[0_5px_18px_rgba(255,90,0,0.2)]'
                     : 'text-muted cursor-not-allowed',
                 )}
               >

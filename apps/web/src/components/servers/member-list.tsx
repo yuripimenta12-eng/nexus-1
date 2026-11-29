@@ -406,7 +406,7 @@ function MemberProfileCard({ member, members, serverId, onClose, onChanged }: {
               <button
                 onClick={() => router.push(`/app/dms/${member.userId}`)}
                 className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold
-                           text-white bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] hover:-translate-y-0.5 active:scale-95 transition-all
+                           text-white nx-btn bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] hover:-translate-y-0.5 active:scale-95 transition-all
                            shadow-[0_8px_22px_rgba(122,44,255,0.28)]"
               >
                 <MessageSquare className="w-4 h-4" /> Mensagem

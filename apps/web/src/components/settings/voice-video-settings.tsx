@@ -407,7 +407,7 @@ function MicTest() {
           'h-10 px-4 rounded-xl text-sm font-extrabold flex items-center gap-2 shrink-0 transition-all active:scale-95',
           testing
             ? 'bg-destructive text-white'
-            : 'text-white bg-gradient-to-r from-orange to-accent shadow-[0_5px_18px_rgba(255,90,0,0.25)]',
+            : 'text-white nx-btn bg-gradient-to-r from-orange to-accent shadow-[0_5px_18px_rgba(255,90,0,0.25)]',
         )}
       >
         {testing ? <Square className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}

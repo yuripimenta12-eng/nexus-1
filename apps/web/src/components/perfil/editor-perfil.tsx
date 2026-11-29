@@ -179,7 +179,7 @@ export function EditorPerfilGamer() {
 
         <div className="sticky bottom-3 z-10 flex items-center gap-3 rounded-xl border border-[var(--th-line-2)] bg-[var(--th-panel)]/95 backdrop-blur px-4 py-3">
           <button type="button" onClick={salvar} disabled={salvando || !mudou}
-            className="flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-bold text-white bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] disabled:opacity-40 hover:brightness-110">
+            className="flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-bold text-white nx-btn bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] disabled:opacity-40 hover:brightness-110">
             {salvando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} Salvar perfil
           </button>
           {aviso ? <span className={cn('text-[13px]', aviso.ok ? 'text-success' : 'text-destructive')}>{aviso.texto}</span>

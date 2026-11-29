@@ -48,7 +48,7 @@ export function VerifyEmailGate({ email }: { email: string }) {
           </p>
           <div className="flex flex-col sm:flex-row gap-2">
             <button onClick={check} disabled={!!busy}
-              className="px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] disabled:opacity-60 flex items-center justify-center gap-2">
+              className="px-4 py-2.5 rounded-xl text-sm font-bold text-white nx-btn bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] disabled:opacity-60 flex items-center justify-center gap-2">
               {busy === 'check' && <Loader2 className="w-4 h-4 animate-spin" />} Já confirmei
             </button>
             <button onClick={resend} disabled={!!busy}

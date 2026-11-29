@@ -265,7 +265,7 @@ export function SecaoBaus({ onMudou }: { onMudou: () => void }) {
                   <p className="text-xs text-[#a99fc0] mt-3 flex items-center justify-center gap-1">Saldo: <MoedaNex className="w-4 h-4" /> {formatarNex(res.saldo)}</p>
                   <div className="flex gap-2 mt-4">
                     <button onClick={() => setAbrindo(null)} className="flex-1 h-10 rounded-[12px] text-sm font-black text-white bg-white/10 hover:bg-white/15">Fechar</button>
-                    <button onClick={() => abrir(abrindo)} className="flex-1 h-10 rounded-[12px] text-sm font-black text-white bg-gradient-to-r from-[#ff6a00] to-[#7a2cff]">Abrir outro</button>
+                    <button onClick={() => abrir(abrindo)} className="flex-1 h-10 rounded-[12px] text-sm font-black text-white nx-btn bg-gradient-to-r from-[#ff6a00] to-[#7a2cff]">Abrir outro</button>
                   </div>
                 </motion.div>
               )}

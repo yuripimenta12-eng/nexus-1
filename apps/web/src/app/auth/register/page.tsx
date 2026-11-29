@@ -279,7 +279,7 @@ export default function RegisterPage() {
               type="submit"
               disabled={isLoading}
               className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-white text-sm font-extrabold
-                         tracking-wide bg-gradient-to-r from-orange via-[#ff4458] to-accent
+                         tracking-wide nx-btn bg-gradient-to-r from-orange via-[#ff4458] to-accent
                          hover:opacity-95 disabled:opacity-60 active:scale-[0.98] transition-all
                          shadow-[0_12px_32px_rgba(255,106,0,0.22)]"
             >

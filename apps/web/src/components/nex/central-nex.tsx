@@ -212,7 +212,7 @@ function Presenca({ onGanhou }: { onGanhou: (n: number) => void }) {
       <div className="flex flex-col items-center gap-2 mt-6">
         <button onClick={pegar} disabled={p.pegouHoje || pegando}
           className="h-12 min-w-[240px] px-6 rounded-[14px] text-[15px] font-black text-white flex items-center justify-center gap-2
-                     bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] hover:brightness-110 active:scale-[0.98] transition
+                     nx-btn bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] hover:brightness-110 active:scale-[0.98] transition
                      disabled:opacity-50 disabled:active:scale-100">
           {pegando ? <Loader2 className="w-5 h-5 animate-spin" /> : <MoedaNex className="w-6 h-6" />}
           {p.pegouHoje ? `Volte amanhã: +${proximoValor} Nex` : `Pegar +${proximoValor} Nex`}
@@ -306,7 +306,7 @@ function Roleta({ onGanhou }: { onGanhou: (n: number) => void }) {
 
       <div className="flex flex-col items-center gap-2 mt-5">
         <button onClick={girarAgora} disabled={girando || r.girosRestantes <= 0}
-          className="h-12 min-w-[220px] px-6 rounded-[14px] text-[15px] font-black text-white bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] hover:brightness-110 active:scale-[0.98] transition disabled:opacity-50">
+          className="h-12 min-w-[220px] px-6 rounded-[14px] text-[15px] font-black text-white nx-btn bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] hover:brightness-110 active:scale-[0.98] transition disabled:opacity-50">
           {girando ? 'Girando…' : r.girosRestantes > 0 ? `Girar a roleta${r.giros > 1 ? ` (${r.girosRestantes})` : ''}` : 'Próximo giro amanhã'}
         </button>
         <p className="h-6 text-[15px] font-black text-[#ffb070]" aria-live="polite">{resultado}</p>
@@ -360,7 +360,7 @@ function Missoes({ onGanhou }: { onGanhou: (n: number) => void }) {
                 <span className="flex items-center gap-1 text-[12px] font-black text-[#3ddc84]"><Check className="w-4 h-4" /> Feita</span>
               ) : pronta ? (
                 <button onClick={() => pegar(m)} disabled={resgatando === m.id}
-                  className="h-9 px-3 rounded-[11px] text-[12px] font-black text-white bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] flex items-center gap-1.5 disabled:opacity-60">
+                  className="h-9 px-3 rounded-[11px] text-[12px] font-black text-white nx-btn bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] flex items-center gap-1.5 disabled:opacity-60">
                   {resgatando === m.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <MoedaNex className="w-4 h-4" />} +{m.nex}
                 </button>
               ) : (

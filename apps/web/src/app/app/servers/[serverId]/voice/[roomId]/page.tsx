@@ -1,5 +1,6 @@
 'use client';
 
+import { AnelDeVoz } from '@/components/voice/anel-de-voz';
 import { StardustButton } from '@/components/ui/stardust-button';
 import { memo, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -632,31 +633,51 @@ export default function VoicePage() {
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-sm rounded-3xl border border-[var(--th-line-2)] bg-[var(--th-panel)] p-8 text-center"
+          className="nx-lobby relative w-full max-w-sm rounded-3xl p-8 pt-28 text-center"
         >
-          <div className="w-16 h-16 mx-auto rounded-2xl grid place-items-center bg-[#22142f] text-[#c887ff] mb-4">
-            <Volume2 className="w-7 h-7" />
+          {/* Mascote saindo do topo do cartão */}
+          <div aria-hidden className="absolute left-1/2 -top-24 w-[210px] -translate-x-1/2 pointer-events-none">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/mascote-voz.webp" alt="" draggable={false}
+              className="nx-flutuar w-full select-none drop-shadow-[0_18px_30px_rgba(122,44,255,0.45)]" />
+          </div>
+
+          {/* Ícone com ondas de som saindo */}
+          <div className="relative w-16 h-16 mx-auto mb-4">
+            <span aria-hidden className="nx-onda absolute inset-0 rounded-2xl border-2 border-[#a35cff]" />
+            <span aria-hidden className="nx-onda absolute inset-0 rounded-2xl border-2 border-[#ff8a3d]" style={{ animationDelay: '0.8s' }} />
+            <div className="relative w-16 h-16 rounded-2xl grid place-items-center bg-gradient-to-br from-[#3a1a5c] to-[#22142f] text-[#d6a8ff] border border-[#7842a0]/60 shadow-[0_8px_24px_rgba(122,44,255,0.35)]">
+              <Volume2 className="w-7 h-7" />
+            </div>
           </div>
           <h1 className="text-white text-xl font-bold">{lobbyInfo?.name || 'Sala de Voz'}</h1>
 
           {lobbyInfo && lobbyInfo.people.length > 0 ? (
             <>
-              <p className="text-[#92879f] text-sm mt-1">
+              <p className="inline-flex items-center gap-1.5 mt-2 px-2.5 py-1 rounded-full bg-[#42e6a4]/10 text-[#7ef0c2] text-xs font-bold">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#42e6a4] animate-pulse" />
                 {lobbyInfo.people.length} pessoa{lobbyInfo.people.length !== 1 ? 's' : ''} na sala agora
               </p>
-              <div className="flex justify-center -space-x-2 mt-3">
-                {lobbyInfo.people.slice(0, 6).map(p => (
-                  <div key={p.id} className="ring-2 ring-[var(--th-panel)] rounded-full" title={p.displayName}>
-                    <Avatar src={p.avatarUrl} name={p.displayName} size="sm" />
-                  </div>
+              <div className="flex justify-center -space-x-3 mt-4">
+                {lobbyInfo.people.slice(0, 5).map((p, i) => (
+                  <motion.div key={p.id} title={p.displayName}
+                    initial={{ opacity: 0, y: 8, scale: 0.8 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ delay: 0.15 + i * 0.07, type: 'spring', stiffness: 300, damping: 20 }}
+                    className="relative ring-[3px] ring-[var(--th-panel)] rounded-full">
+                    <Avatar src={p.avatarUrl} name={p.displayName} size="md" />
+                    <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-[#42e6a4] ring-2 ring-[var(--th-panel)]" />
+                  </motion.div>
                 ))}
-                {lobbyInfo.people.length > 6 && (
-                  <span className="w-8 h-8 rounded-full bg-[var(--th-panel-2)] text-[#a99cb8] text-[10px] font-bold
-                                   grid place-items-center ring-2 ring-[var(--th-panel)]">
-                    +{lobbyInfo.people.length - 6}
+                {lobbyInfo.people.length > 5 && (
+                  <span className="w-10 h-10 rounded-full bg-[var(--th-panel-2)] text-[#d1c6da] text-xs font-bold
+                                   grid place-items-center ring-[3px] ring-[var(--th-panel)]">
+                    +{lobbyInfo.people.length - 5}
                   </span>
                 )}
               </div>
+              <p className="text-[#92879f] text-xs mt-2 truncate">
+                {lobbyInfo.people.slice(0, 3).map(p => p.displayName).join(', ')}{lobbyInfo.people.length > 3 ? ' e mais' : ''}
+              </p>
             </>
           ) : (
             <p className="text-[#92879f] text-sm mt-1">A sala está vazia — seja o primeiro!</p>
@@ -1962,7 +1983,7 @@ export default function VoicePage() {
                     className={cn(
                       'w-7 h-7 rounded-lg grid place-items-center transition-all active:scale-95 shrink-0',
                       chatInput.trim()
-                        ? 'bg-gradient-to-br from-orange to-accent text-white'
+                        ? 'nx-btn bg-gradient-to-br from-orange to-accent text-white'
                         : 'text-[#786e83]',
                     )}
                   >
@@ -2406,11 +2427,12 @@ const ParticipantTile = memo(function ParticipantTile({ voiceParticipant, avatar
             {/* Anel: gradiente laranja→roxo pulsando quando fala */}
             <div
               className={cn(
-                'relative rounded-full p-[4px] transition-all duration-300',
+                'relative isolate rounded-full p-[4px] transition-all duration-300',
                 speaking ? 'bg-gradient-to-br from-[#ff6a00] to-[#7a2cff]' : 'bg-white/10',
               )}
               style={speaking ? { animation: 'nx-fala 1.1s ease-out infinite' } : undefined}
             >
+              <span className="absolute inset-0 -z-10"><AnelDeVoz participant={voiceParticipant.participant} ativo={speaking && !micOff} /></span>
               <Moldura id={moldura} espessura={5} />
               {avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
