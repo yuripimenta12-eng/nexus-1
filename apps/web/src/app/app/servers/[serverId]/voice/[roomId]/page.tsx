@@ -1,5 +1,6 @@
 'use client';
 
+import { StardustButton } from '@/components/ui/stardust-button';
 import { memo, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams, useRouter } from 'next/navigation';
@@ -661,14 +662,9 @@ export default function VoicePage() {
             <p className="text-[#92879f] text-sm mt-1">A sala está vazia — seja o primeiro!</p>
           )}
 
-          <button
-            onClick={() => setInLobby(false)}
-            className="w-full mt-6 py-3.5 rounded-2xl text-white text-sm font-extrabold
-                       bg-gradient-to-r from-orange to-accent shadow-[0_10px_30px_rgba(122,44,255,0.25)]
-                       hover:opacity-95 active:scale-[0.98] transition-all"
-          >
+          <StardustButton onClick={() => setInLobby(false)} className="mt-6">
             Entrar na chamada
-          </button>
+          </StardustButton>
           <button
             onClick={() => router.push(`/app/servers/${serverId}`)}
             className="w-full mt-2 py-2.5 rounded-2xl text-[#a99cb8] hover:text-white text-sm font-medium transition-colors"
