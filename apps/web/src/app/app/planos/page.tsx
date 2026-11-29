@@ -18,7 +18,7 @@ import { BotaoMoeda } from '@/components/pagamento/botao-moeda';
 const PARA_SERVIDORES: Cartao[] = [
   {
     id: 'turbo-1', nome: 'Turbo 1', descricao: 'A cara do seu servidor',
-    Icone: Rocket, cores: { base: '#141428', blobA: '#7a2cff', blobB: '#21d4fd', icone: '#b98cff' },
+    Icone: Rocket, cores: { base: '#141428', blobA: '#7a2cff', blobB: '#21d4fd', icone: '#b98cff' }, fundo: '/itens/temas/t-arcade.webp',
     preco: 'Em breve', precoNota: 'Qualquer membro pode turbinar',
     beneficios: [
       { texto: 'Emojis próprios do servidor', emBreve: true },
@@ -28,7 +28,7 @@ const PARA_SERVIDORES: Cartao[] = [
   },
   {
     id: 'turbo-2', nome: 'Turbo 2', descricao: 'Live melhor para todo mundo do servidor',
-    Icone: Rocket, cores: { base: '#1d1028', blobA: '#ff4f79', blobB: '#7a2cff', icone: '#ff8aa8' },
+    Icone: Rocket, cores: { base: '#1d1028', blobA: '#ff4f79', blobB: '#7a2cff', icone: '#ff8aa8' }, fundo: '/itens/temas/t-sakura.webp',
     preco: 'Em breve', precoNota: 'Tudo do Turbo 1', destaque: 'O mais pedido',
     beneficios: [
       { texto: 'Live em 720p 30fps para todos do servidor', emBreve: true },
@@ -37,7 +37,7 @@ const PARA_SERVIDORES: Cartao[] = [
   },
   {
     id: 'turbo-3', nome: 'Turbo 3', descricao: 'Para comunidades grandes',
-    Icone: Rocket, cores: { base: '#24150a', blobA: '#ffc23d', blobB: '#ff6a00', icone: '#ffc23d' },
+    Icone: Rocket, cores: { base: '#0c1a1a', blobA: '#3dffb0', blobB: '#7a2cff', icone: '#7dffcf' }, fundo: '/itens/temas/t-aurora.webp',
     preco: 'Em breve', precoNota: 'Tudo do Turbo 2',
     beneficios: [
       { texto: 'Mais salas', emBreve: true },
@@ -60,41 +60,68 @@ function PainelAfiliado({ meu }: { meu: Meu | null }) {
     try { await navigator.clipboard.writeText(link); toast('Link copiado!', 'success'); }
     catch { toast('Não deu para copiar. Selecione o link e copie.', 'error'); }
   };
+  const dias = meu?.diasPorIndicacao ?? 30;
   const numeros = [
-    { rotulo: 'Entraram pelo seu link', valor: meu?.indicados ?? 0 },
-    { rotulo: 'Ganharam um plano', valor: meu?.convertidos ?? 0 },
-    { rotulo: 'Dias que você ganhou', valor: meu?.diasGanhos ?? 0 },
+    { rotulo: 'Entraram pelo seu link', valor: meu?.indicados ?? 0, cor: '#7dd8ff' },
+    { rotulo: 'Ganharam um plano', valor: meu?.convertidos ?? 0, cor: '#c9a6ff' },
+    { rotulo: 'Dias que você ganhou', valor: meu?.diasGanhos ?? 0, cor: '#c8f53b' },
+  ];
+  const passos = [
+    { n: 1, titulo: 'Mande seu link', texto: 'Para os amigos, no grupo, no perfil.' },
+    { n: 2, titulo: 'Eles entram no Nexus', texto: 'Criam a conta pelo seu link.' },
+    { n: 3, titulo: `Você ganha ${dias} dias`, texto: 'Quando alguém ganhar o primeiro plano pago, vem Nexus+ para você.' },
   ];
   return (
-    <section className="rounded-2xl border border-[var(--th-line-2)] bg-[var(--th-panel)] p-5 sm:p-6">
-      <div className="flex items-center gap-2">
-        <Gift className="size-5 text-[#c8f53b]" />
-        <h2 className="text-lg font-extrabold text-white">Indique e ganhe</h2>
-      </div>
-      <p className="mt-1 text-sm text-[#a99cb8]">
-        Mande o seu link para os amigos. Quando alguém que entrou por ele ganhar o primeiro plano pago,
-        você ganha <b className="text-white">{meu?.diasPorIndicacao ?? 30} dias de Nexus+</b>. Se já tiver plano, os dias somam ao seu.
-      </p>
-      <div className="mt-4 flex flex-col sm:flex-row gap-2">
-        <input
-          readOnly value={link ?? 'Carregando…'} aria-label="Seu link de indicação"
-          onFocus={(e) => e.currentTarget.select()}
-          className="min-w-0 flex-1 rounded-xl border border-[var(--th-line-2)] bg-black/30 px-3 py-2.5 text-sm text-white"
-        />
-        <button
-          type="button" onClick={copiar} disabled={!link}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#c8f53b] px-4 py-2.5 text-sm font-extrabold text-[#18131f] hover:brightness-110 disabled:opacity-40"
-        >
-          <Copy className="size-4" /> Copiar link
-        </button>
-      </div>
-      <div className="mt-4 grid grid-cols-3 gap-2">
-        {numeros.map((n) => (
-          <div key={n.rotulo} className="rounded-xl bg-[var(--th-panel-2)] px-3 py-3">
-            <p className="text-2xl font-extrabold text-white tabular-nums">{n.valor}</p>
-            <p className="text-[11px] text-[#8a8095] leading-tight">{n.rotulo}</p>
+    <section className="relative overflow-hidden rounded-[26px] border border-white/10 bg-[#0c0f12]">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/itens/temas/t-aurora.webp" alt="" aria-hidden draggable={false}
+        className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-45 blur-[3px]" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0b0912] via-[#0b0912]/85 to-[#0b0912]/40" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/mascote-notif.webp" alt="" aria-hidden draggable={false}
+        className="nx-flutuar pointer-events-none absolute -bottom-4 right-2 hidden w-44 drop-shadow-[0_16px_30px_rgba(61,255,176,0.25)] lg:block" />
+
+      <div className="relative p-5 sm:p-7 lg:pr-52">
+        <div className="flex items-center gap-2">
+          <span className="grid size-10 place-items-center rounded-2xl bg-[#c8f53b]/15 ring-1 ring-[#c8f53b]/40"><Gift className="size-5 text-[#c8f53b]" /></span>
+          <div>
+            <h2 className="text-xl font-black text-white">Indique e ganhe</h2>
+            <p className="text-xs text-[#a99cb8]">Cada amigo que virar assinante vale {dias} dias de Nexus+ para você. Se já tiver plano, os dias somam.</p>
           </div>
-        ))}
+        </div>
+
+        <ol className="mt-5 grid gap-2 sm:grid-cols-3">
+          {passos.map(p => (
+            <li key={p.n} className="rounded-2xl border border-white/10 bg-white/[0.04] p-3 backdrop-blur-sm">
+              <span className="grid size-6 place-items-center rounded-full bg-[#c8f53b] text-xs font-black text-[#18131f]">{p.n}</span>
+              <p className="mt-2 text-sm font-bold text-white">{p.titulo}</p>
+              <p className="text-xs text-[#a99cb8]">{p.texto}</p>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+          <input
+            readOnly value={link ?? 'Carregando…'} aria-label="Seu link de indicação"
+            onFocus={(e) => e.currentTarget.select()}
+            className="min-w-0 flex-1 rounded-xl border border-white/15 bg-black/40 px-3 py-2.5 font-mono text-sm text-white backdrop-blur-sm"
+          />
+          <button
+            type="button" onClick={copiar} disabled={!link}
+            className="nx-btn inline-flex items-center justify-center gap-2 rounded-xl bg-[#c8f53b] px-5 py-2.5 text-sm font-extrabold text-[#18131f] hover:brightness-110 disabled:opacity-40"
+          >
+            <Copy className="size-4" /> Copiar link
+          </button>
+        </div>
+
+        <div className="mt-4 grid grid-cols-3 gap-2">
+          {numeros.map((n) => (
+            <div key={n.rotulo} className="rounded-2xl border border-white/10 bg-black/35 px-3 py-3 backdrop-blur-sm">
+              <p className="text-3xl font-black tabular-nums" style={{ color: n.cor, textShadow: `0 0 18px ${n.cor}55` }}>{n.valor}</p>
+              <p className="text-[11px] leading-tight text-[#a99cb8]">{n.rotulo}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -160,15 +187,23 @@ export default function PaginaPlanos() {
   return (
     <div className="h-full overflow-y-auto nx-page-bg">
       <div className="mx-auto w-full max-w-6xl space-y-8 px-4 py-8 sm:px-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-1">
-            <h1 className="flex items-center gap-2 text-3xl font-extrabold tracking-tight text-white">
+        <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[#120a1c] px-6 py-7 sm:px-8">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/itens/temas/t-84.webp" alt="" aria-hidden draggable={false}
+            className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-80 blur-[1px]" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0d0716] via-[#0d0716]/60 to-transparent" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/mascote.webp" alt="" aria-hidden draggable={false}
+            className="nx-flutuar pointer-events-none absolute -bottom-6 right-4 hidden w-40 drop-shadow-[0_18px_30px_rgba(255,106,0,0.35)] md:block" />
+          <div className="relative flex flex-col gap-5 md:pr-44">
+          <div className="space-y-2">
+            <h1 className="flex items-center gap-2 text-3xl font-black tracking-tight text-white sm:text-4xl">
               <Sparkles className="size-7 text-[#c8f53b]" /> Planos do Nexus
             </h1>
-            <p className="text-sm text-[#a99cb8]">
+            <p className="text-sm text-white/75">
               {meu && meu.plano !== 'gratis'
-                ? `Você está no ${NOME_PLANO[meu.plano]}${validade ? ` até ${validade}` : ''}.`
-                : 'Sem taxas escondidas. Escolha o que combina com você.'}
+                ? <>Você está no <b className="text-[#c8f53b]">{NOME_PLANO[meu.plano]}</b>{validade ? ` até ${validade}` : ''}. Obrigado por apoiar o Nexus!</>
+                : 'Sem taxas escondidas e sem renovação automática: você paga só quando quiser.'}
             </p>
           </div>
           <div className="flex items-center gap-0.5 self-start rounded-full border border-[var(--th-line-2)] bg-black/30 p-1" role="tablist">
@@ -184,9 +219,10 @@ export default function PaginaPlanos() {
               </button>
             ))}
           </div>
+          </div>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid items-stretch gap-6 md:grid-cols-3">
           {cartoes.map((c) => (
             <CartaoPlano key={c.id} c={c} atual={meu?.plano}
               onAssinar={pix?.ligado && aba === 'voce' ? (item) => setPedido({ tipo: 'plano', item }) : undefined} />

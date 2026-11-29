@@ -1422,3 +1422,13 @@ html.nx-leve .nx-holo-brilho { display: none; }
 .nx-btn > :not(.absolute):not(.fixed) { position: relative; z-index: 1; }
 .nx-btn > .absolute { z-index: 1; }
 .nx-btn:disabled { box-shadow: none; }
+
+/* Planos: borda que gira no cartão em destaque e brilho passando na cabine */
+@keyframes nx-gira { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.nx-borda-gira { animation: nx-gira 5s linear infinite; }
+@keyframes nx-cabine { 0% { transform: translateX(0) skewX(-18deg); } 100% { transform: translateX(420%) skewX(-18deg); } }
+.nx-cabine-brilho {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+  animation: nx-cabine 5.5s ease-in-out infinite;
+}
+html.nx-leve .nx-borda-gira, html.nx-leve .nx-cabine-brilho { animation: none; }
