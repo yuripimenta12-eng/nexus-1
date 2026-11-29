@@ -1,4 +1,5 @@
 'use client';
+import { AwardBadge } from '@/components/ui/award-badge';
 import { useEffect, useState } from 'react';
 import { useAuthStore } from '@/stores/auth.store';
 import { User, Bell, Shield, Palette, Mic, LogOut, Check, X, Loader2, Gamepad2 } from 'lucide-react';
@@ -368,10 +369,13 @@ function VersionInfo() {
   }, []);
   const site = process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA?.slice(0, 7);
   return (
-    <p className="mt-10 pt-4 border-t border-[var(--th-line)] text-[12px] text-[#6f6680] select-text">
-      {app ? <>Nexus Link para PC · versão <span className="text-[#a99cb8] font-semibold">{app}</span></> : 'Nexus no navegador'}
-      {pending && pending !== app && <span className="text-amber-400"> · versão {pending} baixada, entra ao reiniciar o Nexus</span>}
-      {site && <> · site {site}</>}
-    </p>
+    <div className="mt-10 pt-4 border-t border-[var(--th-line)]">
+      <p className="text-[12px] text-[#6f6680] select-text">
+        {app ? <>Nexus Link para PC · versão <span className="text-[#a99cb8] font-semibold">{app}</span></> : 'Nexus no navegador'}
+        {pending && pending !== app && <span className="text-amber-400"> · versão {pending} baixada, entra ao reiniciar o Nexus</span>}
+        {site && <> · site {site}</>}
+      </p>
+      <div className="mt-4"><AwardBadge topo="PRODUCT BY BRAZIL" titulo="Developed by GV.Desing" /></div>
+    </div>
   );
 }
