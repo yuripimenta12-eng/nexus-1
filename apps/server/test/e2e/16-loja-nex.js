@@ -71,12 +71,12 @@ function socket(token, ua) {
     check('sem Nex e sem itens', r.data?.saldo === 0 && !r.data.itens.some(i => i.possui));
 
     console.log('● Comprar');
-    r = await call('POST', '/loja/comprar/m-neon-roxo', null, t);
+    r = await call('POST', '/loja/comprar/m-neon-laranja', null, t);
     check('sem Nex não compra', r.status === 400, `status ${r.status}`);
     await prisma.carteira.upsert({ where: { userId: U.id }, create: { userId: U.id, saldo: 1500 }, update: { saldo: 1500 } });
-    r = await call('POST', '/loja/comprar/m-neon-roxo', null, t);
+    r = await call('POST', '/loja/comprar/m-neon-laranja', null, t);
     check('compra a moldura comum (1.000)', (r.status === 200 || r.status === 201) && r.data?.saldo === 500, JSON.stringify(r.data));
-    r = await call('POST', '/loja/comprar/m-neon-roxo', null, t);
+    r = await call('POST', '/loja/comprar/m-neon-laranja', null, t);
     check('não compra o mesmo item duas vezes', r.status === 409, `status ${r.status}`);
     r = await call('POST', '/loja/comprar/i-controle', null, t);
     check('compra um ícone (500) e o saldo zera', r.data?.saldo === 0, JSON.stringify(r.data));
@@ -94,15 +94,15 @@ function socket(token, ua) {
     check('extrato registra as compras como saída', mov.filter(m => m.valor < 0).length === 3);
 
     console.log('● Equipar');
-    r = await call('PUT', '/loja/equipar', { tipo: 'moldura', itemId: 'm-neon-roxo' }, t);
-    check('equipa a moldura que tem', r.status === 200 && r.data?.itemId === 'm-neon-roxo', JSON.stringify(r.data));
+    r = await call('PUT', '/loja/equipar', { tipo: 'moldura', itemId: 'm-neon-laranja' }, t);
+    check('equipa a moldura que tem', r.status === 200 && r.data?.itemId === 'm-neon-laranja', JSON.stringify(r.data));
     r = await call('PUT', '/loja/equipar', { tipo: 'moldura', itemId: 'm-galaxia' }, t);
     check('não equipa o que não tem', r.status === 403, `status ${r.status}`);
-    r = await call('PUT', '/loja/equipar', { tipo: 'placa', itemId: 'm-neon-roxo' }, t);
+    r = await call('PUT', '/loja/equipar', { tipo: 'placa', itemId: 'm-neon-laranja' }, t);
     check('não põe moldura no lugar da placa', r.status === 400, `status ${r.status}`);
     r = await call('PUT', '/loja/equipar', { tipo: 'icone', itemId: 'i-controle' }, t);
     r = await call('GET', `/users/${U.id}/profile`, null, tv);
-    check('os outros veem a moldura e o ícone', r.data?.profile?.moldura === 'm-neon-roxo' && r.data?.profile?.icone === 'i-controle', JSON.stringify(r.data?.profile));
+    check('os outros veem a moldura e o ícone', r.data?.profile?.moldura === 'm-neon-laranja' && r.data?.profile?.icone === 'i-controle', JSON.stringify(r.data?.profile));
     r = await call('PATCH', '/users/@me/profile', { moldura: 'm-aurora' }, t);
     check('não dá para pôr item pelo perfil (sem comprar)', r.status === 400, `status ${r.status}`);
     r = await call('PUT', '/loja/equipar', { tipo: 'moldura', itemId: null }, t);
