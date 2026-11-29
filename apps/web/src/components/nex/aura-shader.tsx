@@ -19,7 +19,7 @@ export const CORES_SHADER: Record<TipoShader, string[]> = {
   'fogo-hd': ['#b3122e', '#ff6a00', '#ffe08a'],
   'energia-hd': ['#3b1aa8', '#9a5cff', '#e9dcff'],
   dragao: ['#5a1fd6', '#b45cff', '#f3dcff'],
-  vanguarda: ['#ff2d3d', '#40f0ff', '#e8fbff'],
+  vanguarda: ['#ff1a2e', '#ff6070', '#ffe0e4'],
   rubi: ['#ff1f45', '#ffd27a', '#fff4e0'],
   imperial: ['#9a4dff', '#ffcf5a', '#fff2cc'],
 };
@@ -182,35 +182,80 @@ void main(){
   float mascara = smoothstep(0.98, 1.02, foto) * borda;
   gl_FragColor = vec4((cE * energia + cF * fogo) * mascara, clamp(max(energia, fogo), 0.0, 1.0) * mascara);
 }`,
-  // Vanguarda (armadura sci-fi): dados correndo nas faixas de neon azul, lâminas vermelhas
-  // batendo como coração (tum-tum) e uma varredura de radar dando a volta.
+  // Vanguarda (armadura sci-fi, a mais imponente): plasma vermelho girando atrás da armadura,
+  // relâmpagos vermelhos saindo para fora, onda de choque a cada batida das lâminas, arcos
+  // elétricos por cima da armadura e uma faixa de aura dando a volta. "fora" = onde não tem
+  // arte: é ali que o fundo aparece, então parece que ele está atrás da moldura.
   vanguarda: `
 void main(){
   vec2 au = auDe(); vec4 A = arteEm(au);
   vec2 v = au - centroArte();
-  float u = atan(v.y, v.x) / 6.2831853 + 0.5;
-  float ciano = mCiano(A), verm = mVermelho(A);
-  // brilho das lâminas vazando um pouco para fora delas
-  float halo = 0.0, haloC = 0.0;
+  float rr = length(v), th = atan(v.y, v.x), u = th / 6.2831853 + 0.5;
+  vec2 d = v / max(rr, 0.0001);
+  float fora = 1.0 - smoothstep(0.1, 0.6, A.a);
+
+  // batida dupla das lâminas (tum-tum) a cada 2,4 s: comanda tudo
+  float b = fract(uT / 2.4);
+  float bat = exp(-b * 10.0) + 0.6 * exp(-max(b - 0.16, 0.0) * 10.0) * step(0.16, b);
+
+  // 1. plasma vermelho girando em volta, atrás da armadura
+  float gira = th + uT * 0.45;
+  float pl = fbm(vec3(cos(gira) * 2.2, sin(gira) * 2.2, rr * 9.0 - uT * 1.4));
+  float pl2 = fbm(vec3(d * 5.0 + 3.0, rr * 14.0 - uT * 2.2));
+  float plasma = clamp((pl * 1.3 + pl2 * 0.6 - (rr - 0.44) * 7.0 - 0.55 + bat * 0.15) * 1.6, 0.0, 0.9)
+               * smoothstep(0.36, 0.44, rr);
+
+  // 2. onda de choque saindo a cada batida
+  float onda = exp(-pow((rr - (0.43 + b * 0.2)) * 45.0, 2.0)) * pow(1.0 - b, 2.0) * 1.2;
+
+  // 3. relâmpagos: três raios que aparecem, piscam e trocam de lugar
+  float raio = 0.0;
+  for (int k = 0; k < 3; k++) {
+    float fk = float(k);
+    float janela = floor(uT * 2.2 + fk * 0.37);
+    float vivo = step(0.4, h(vec3(janela, fk, 9.0)));
+    float a0 = h(vec3(janela, fk, 1.0)) * 6.2831853;
+    float desvio = (fbm(vec3(rr * 16.0, janela + fk * 5.0, 2.0)) - 0.5) * 0.4
+                 + (fbm(vec3(rr * 45.0, janela, fk)) - 0.5) * 0.14;
+    float da = th - a0 - desvio;
+    float dist = abs(atan(sin(da), cos(da))) * rr;
+    float linha = 0.0032 / (dist + 0.0032) + exp(-dist * 120.0) * 0.5;
+    float pisca = fract(uT * 2.2 + fk * 0.37);
+    raio += linha * vivo * smoothstep(0.42, 0.46, rr) * smoothstep(0.74, 0.58, rr) * 1.4
+          * smoothstep(0.0, 0.04, pisca) * smoothstep(0.5, 0.12, pisca);
+  }
+
+  // 4. arcos elétricos correndo por cima da armadura
+  float n = fbm(vec3(au * 14.0, uT * 1.6));
+  float arco = pow(1.0 - abs(n * 2.0 - 1.0), 14.0) * A.a * (0.35 + bat);
+
+  // lâminas vermelhas batendo, com o brilho vazando
+  float halo = 0.0;
   for (int i = 0; i < 6; i++) {
     float a = float(i) * 1.0471976;
-    vec4 B = arteEm(au + vec2(cos(a), sin(a)) * 0.032);
-    halo += mVermelho(B);
-    haloC += mCiano(B);
+    halo += mVermelho(arteEm(au + vec2(cos(a), sin(a)) * 0.035));
   }
-  halo /= 6.0; haloC /= 6.0;
-  float fluxo = smoothstep(0.55, 0.95, 0.5 + 0.5 * sin((u * 36.0 - uT * 2.4) * 6.2831853));
-  float dados = ciano * (0.25 + 1.8 * fluxo) + haloC * fluxo * 0.6;
-  float b = fract(uT / 1.6);
-  float batida = exp(-b * 12.0) + 0.65 * exp(-max(b - 0.2, 0.0) * 12.0) * step(0.2, b);
-  float laminas = verm * (0.12 + 0.95 * batida) + halo * batida * 0.75;
-  float ang = fract(u - uT / 3.0);
-  float varre = (exp(-ang * 40.0) + exp(-(1.0 - ang) * 5.0) * 0.4) * A.a * 0.9;
-  // faíscas azuis soltando-se da armadura
-  float rr = length(v);
-  float fa = particulas(au, 26.0, 3.0, 0.9) * smoothstep(0.36, 0.44, rr) * smoothstep(0.6, 0.47, rr) * 1.3;
-  vec3 cor = uC1 * (dados + fa) + uC0 * laminas + uC2 * varre;
-  sairFrente(cor, max(max(dados, laminas), max(varre, fa)));
+  halo /= 6.0;
+  float laminas = mVermelho(A) * (0.15 + 1.0 * bat) + halo * bat * 0.9;
+
+  // 5. aura passando: faixa de luz dando a volta a cada 2 s
+  float ang = fract(u - uT / 2.0);
+  float varre = (exp(-ang * 35.0) + exp(-(1.0 - ang) * 4.0) * 0.35) * (A.a * 0.7 + plasma * 0.6);
+
+  // as faixas de neon levam energia vermelha
+  float fluxo = smoothstep(0.5, 0.95, 0.5 + 0.5 * sin((u * 30.0 - uT * 3.0) * 6.2831853));
+  float dados = mCiano(A) * (0.3 + 1.4 * fluxo);
+
+  vec3 escuro = vec3(0.45, 0.0, 0.06);
+  vec3 cPl = mix(escuro, uC0, smoothstep(0.1, 0.6, plasma));
+  cPl = mix(cPl, uC1, smoothstep(0.75, 1.0, plasma) * 0.6);
+  vec3 eletrico = mix(uC1, uC2, 0.6);
+  vec3 cor = cPl * plasma * fora
+           + uC0 * (onda * fora + laminas + varre * 0.8)
+           + eletrico * (raio * fora + arco)
+           + mix(uC0, uC2, 0.35) * dados;
+  float alfa = max(max(plasma * fora, onda * fora), max(max(laminas, varre), max(raio * fora + arco, dados)));
+  sairFrente(cor, alfa);
 }`,
   // Rubi: as pedras brilham por dentro (respirando), reflexos correm pelas facetas, estrelinhas
   // piscam nas pedras, uma faixa de luz passa pelo ouro e fagulhas vermelhas sobem em volta.
