@@ -202,11 +202,11 @@ void main(){
   float gira = th + uT * 0.45;
   float pl = fbm(vec3(cos(gira) * 2.2, sin(gira) * 2.2, rr * 9.0 - uT * 1.4));
   float pl2 = fbm(vec3(d * 5.0 + 3.0, rr * 14.0 - uT * 2.2));
-  float plasma = clamp((pl * 1.3 + pl2 * 0.6 - (rr - 0.44) * 7.0 - 0.55 + bat * 0.15) * 1.6, 0.0, 0.9)
+  float plasma = clamp((pl * 1.3 + pl2 * 0.6 - (rr - 0.44) * 11.0 - 0.72 + bat * 0.12) * 1.4, 0.0, 0.5)
                * smoothstep(0.36, 0.44, rr);
 
   // 2. onda de choque saindo a cada batida
-  float onda = exp(-pow((rr - (0.43 + b * 0.2)) * 45.0, 2.0)) * pow(1.0 - b, 2.0) * 1.2;
+  float onda = exp(-pow((rr - (0.43 + b * 0.14)) * 50.0, 2.0)) * pow(1.0 - b, 2.0) * 0.55;
 
   // 3. relâmpagos: três raios que aparecem, piscam e trocam de lugar
   float raio = 0.0;
@@ -240,7 +240,7 @@ void main(){
 
   // 5. aura passando: faixa de luz dando a volta a cada 2 s
   float ang = fract(u - uT / 2.0);
-  float varre = (exp(-ang * 35.0) + exp(-(1.0 - ang) * 4.0) * 0.35) * (A.a * 0.7 + plasma * 0.6);
+  float varre = (exp(-ang * 35.0) + exp(-(1.0 - ang) * 4.0) * 0.35) * (A.a * 0.7 + plasma * 0.25);
 
   // as faixas de neon levam energia vermelha
   float fluxo = smoothstep(0.5, 0.95, 0.5 + 0.5 * sin((u * 30.0 - uT * 3.0) * 6.2831853));
