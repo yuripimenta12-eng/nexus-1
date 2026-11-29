@@ -60,8 +60,8 @@ export function enviarPiscada(alvo: string): boolean {
   const agora = Date.now();
   if (agora - useReacoes.getState().ultimaPiscadaEnviada < ESPERA_PISCADA_MS) return false;
   useReacoes.setState({ ultimaPiscadaEnviada: agora });
+  // Sem som para quem pisca: tocado aqui, o microfone pega e a sala toda ouve. Só o alvo ouve.
   tremer(alvo);
-  try { playPiscada(); } catch { /* sem áudio liberado */ } // quem pisca ouve o mesmo som que o outro vai ouvir
   room.localParticipant.publishData(enc({ alvo }), { reliable: true, topic: TOPICO_PISCADA }).catch(() => {});
   return true;
 }
