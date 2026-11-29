@@ -198,14 +198,14 @@ export function ServersSidebar() {
         <Store className="w-5 h-5" />
       </button>
 
-      {/* Em breve: votar no que vem por aí */}
+      {/* Novidades: o que já tem e o que vem por aí (votação) */}
       <button
         onClick={() => router.push('/app/em-breve')}
         className="w-[46px] h-[46px] nx-plastico rounded-2xl border border-[var(--th-line-2)] bg-[#171121]
                    transition-all duration-200 flex items-center justify-center
                    text-[#ffb070] hover:border-[#ffb070] hover:-translate-y-0.5"
-        title="Em breve: vote no que vem por aí"
-        aria-label="Em breve: vote no que vem por aí"
+        title="Novidades"
+        aria-label="Novidades"
       >
         <Lightbulb className="w-5 h-5" />
       </button>
