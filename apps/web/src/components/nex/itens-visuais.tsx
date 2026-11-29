@@ -2,9 +2,10 @@
 
 // Como os itens da loja aparecem: moldura em volta da foto, ícone ao lado do
 // nome e placa atrás do nome. Item desconhecido simplesmente não aparece.
-import { MOLDURAS, MOLDURA_ARTE, MOLDURA_FX, MOLDURA_AURA, ICONES, PLACAS, PLACAS_ARTE, arteDoIcone, type FxMoldura } from '@/lib/itens';
+import { MOLDURAS, MOLDURA_ARTE, MOLDURA_FX, MOLDURA_AURA, MOLDURA_SHADER, ICONES, PLACAS, PLACAS_ARTE, arteDoIcone, type FxMoldura } from '@/lib/itens';
 import { useState } from 'react';
 import { AuraMoldura } from './aura-moldura';
+import { AuraShader } from './aura-shader';
 import { cn } from '@/lib/utils';
 
 /** Anel por cima da foto. O pai precisa ser "relative" e do tamanho da foto. */
@@ -16,9 +17,14 @@ export function Moldura({ id, espessura: base = 3 }: { id?: string | null; espes
   const arte = MOLDURA_ARTE[id!];
   // Fotos pequenas (lista de membros) ficam paradas, como no Discord
   // Foto grande + moldura especial: aura em canvas no lugar dos efeitos simples
-  const aura = base >= 4 ? MOLDURA_AURA[id!] : undefined;
-  const fx: FxMoldura[] = aura ? [] : base >= 3 ? MOLDURA_FX[id!] ?? [] : [];
-  const auraEl = aura && <AuraMoldura tipo={aura.tipo} cores={aura.cores} escala={MOLDURA_ARTE[id!]?.escala} />;
+  const shader = base >= 4 ? MOLDURA_SHADER[id!] : undefined;
+  const aura = base >= 4 && !shader ? MOLDURA_AURA[id!] : undefined;
+  const fx: FxMoldura[] = aura || shader ? [] : base >= 3 ? MOLDURA_FX[id!] ?? [] : [];
+  const arteM = MOLDURA_ARTE[id!];
+  const auraEl = shader
+    ? <AuraShader tipo={shader.tipo} cores={shader.cores} escala={arteM?.escala}
+        arte={arteM ? { url: `/itens/molduras/${id}.webp`, x: arteM.x, y: arteM.y, escala: arteM.escala } : undefined} />
+    : aura && <AuraMoldura tipo={aura.tipo} cores={aura.cores} escala={arteM?.escala} />;
   const pronta = carregou === id;
   if (arte) {
     // Arte 3D: a foto fica no furo do meio (medido em lib/itens.ts)

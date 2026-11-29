@@ -219,6 +219,12 @@ export const MOLDURA_AURA: Record<string, { tipo: TipoAura; cores?: string[] }> 
   'm-galaxia': { tipo: 'galaxia' },
 };
 
+// Auras em shader (WebGL, components/nex/aura-shader.tsx): alta definição, nas fotos grandes.
+// Têm prioridade sobre MOLDURA_AURA e MOLDURA_FX. Os tipos que seguem a arte usam a própria imagem.
+export const MOLDURA_SHADER: Record<string, { tipo: import('@/components/nex/aura-shader').TipoShader; cores?: string[] }> = {
+  'm-dragao': { tipo: 'dragao' },
+};
+
 // Efeitos de perfil: partículas desenhadas por cima do cartão (components/nex/efeito-perfil.tsx)
 // energia e natal: usados em volta dos baús (não são itens à venda)
 export type TipoEfeito = 'faiscas' | 'neve' | 'coracoes' | 'brasas' | 'nevoa' | 'raios' | 'estrelas' | 'aurora' | 'energia' | 'natal';

@@ -1,0 +1,287 @@
+'use client';
+
+// Auras de moldura em shader (WebGL): fogo, energia etc. em alta definição.
+// Os navegadores aguentam poucos contextos WebGL por página (~16), então existe UM só,
+// escondido: ele desenha a aura de cada foto e o resultado é copiado (drawImage) para o
+// canvas 2D daquela foto. Usa o mesmo relógio único das auras em canvas (assinar).
+// Shaders escritos aqui, do zero (sem código do Shadertoy, que em geral não permite uso comercial).
+import { useEffect, useRef } from 'react';
+import { menosMovimento } from '@/lib/movimento';
+import { assinar } from './aura-moldura';
+
+export type TipoShader = 'fogo-hd' | 'energia-hd' | 'dragao';
+
+// Efeitos que leem a arte da moldura (textura) para seguir o desenho: ficam NA FRENTE dela, em modo "tela"
+export const SHADER_NA_ARTE = new Set<TipoShader>(['dragao']);
+
+// Cores padrão de cada efeito: escura → média → clara
+export const CORES_SHADER: Record<TipoShader, string[]> = {
+  'fogo-hd': ['#b3122e', '#ff6a00', '#ffe08a'],
+  'energia-hd': ['#3b1aa8', '#9a5cff', '#e9dcff'],
+  dragao: ['#5a1fd6', '#b45cff', '#f3dcff'],
+};
+
+const MAX = 512; // lado máximo desenhado (px); fotos maiores são esticadas pelo drawImage
+
+const VERT = 'attribute vec2 aPos; void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }';
+
+// Ruído próprio (valor 3D com hash) e fbm. q: coordenada em "raios da foto" (1 = borda da foto).
+const COMUM = `
+precision highp float;
+uniform float uLado, uT, uK;
+uniform vec3 uC0, uC1, uC2;
+uniform sampler2D uTex;
+uniform vec3 uArte; // posição da arte da moldura em "fotos": x, y (canto) e escala
+float h(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float n3(vec3 x){
+  vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h(i), h(i + vec3(1,0,0)), f.x), mix(h(i + vec3(0,1,0)), h(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(h(i + vec3(0,0,1)), h(i + vec3(1,0,1)), f.x), mix(h(i + vec3(0,1,1)), h(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+float fbm(vec3 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { v += a * n3(p); p *= 2.03; a *= 0.5; } return v; }
+// p: -1..1 no canvas (que tem 3x o lado da foto: a borda da foto fica em 1/3)
+vec2 coord(){ return (gl_FragCoord.xy / uLado - 0.5) * 2.0; }
+// Fim comum: buraco da foto limpo, some antes da borda do canvas, cor pré-multiplicada
+void sair(vec3 cor, float alfa){
+  vec2 p = coord();
+  float foto = length(p * 3.0);
+  alfa *= smoothstep(0.97, 1.01, foto) * smoothstep(1.0, 0.82, length(p));
+  alfa = clamp(alfa, 0.0, 1.0);
+  gl_FragColor = vec4(cor * alfa, alfa);
+}
+`;
+
+const FRAG: Record<TipoShader, string> = {
+  // Línguas de fogo saindo da moldura para fora, girando devagar
+  'fogo-hd': `
+void main(){
+  vec2 q = coord() * 3.0 / uK;
+  float r = length(q), a = atan(q.y, q.x);
+  vec2 d = vec2(cos(a), sin(a));
+  // as línguas sobem para fora; o ruído rápido rasga as pontas
+  float n1 = fbm(vec3(d * 2.2, r * 1.6 - uT * 1.7));
+  float n2 = fbm(vec3(d * 5.0 + 7.0, r * 3.2 - uT * 2.9));
+  // a arte da moldura vai até ~1,45: as chamas nascem atrás dela e passam para fora
+  float chama = n1 * 1.35 + n2 * 0.65 - (r - 1.38) * 2.3 - 0.62;
+  chama *= smoothstep(1.1, 1.35, r);
+  float v = clamp(chama * 1.6, 0.0, 1.0);
+  vec3 cor = mix(uC0, uC1, smoothstep(0.08, 0.5, v));
+  cor = mix(cor, uC2, smoothstep(0.55, 1.0, v));
+  // brilho quente colado na moldura
+  float base = exp(-pow((r - 1.45) * 4.0, 2.0)) * 0.4;
+  sair(cor + uC1 * base, smoothstep(0.05, 0.4, v) + base);
+}`,
+  // Anel de energia com faixas girando e arcos elétricos correndo em volta
+  'energia-hd': `
+void main(){
+  vec2 q = coord() * 3.0 / uK;
+  float r = length(q), a = atan(q.y, q.x);
+  vec2 d = vec2(cos(a), sin(a));
+  float giro = a + fbm(vec3(q * 1.3, uT * 0.35)) * 2.6 + uT * 0.7;
+  float faixas = 0.5 + 0.5 * sin(giro * 5.0);
+  float anel = exp(-pow((r - 1.5) * 3.6, 2.0));
+  float arco = 1.0 - abs(fbm(vec3(d * 3.2, uT * 1.4 + r * 2.2)) * 2.0 - 1.0);
+  arco = pow(arco, 10.0) * smoothstep(2.1, 1.5, r) * smoothstep(1.3, 1.45, r);
+  float brilho = anel * (0.3 + 0.7 * faixas) + arco * 1.4 + exp(-pow((r - 1.42) * 8.0, 2.0)) * 0.5;
+  vec3 cor = mix(uC0, uC1, faixas);
+  cor = mix(cor, uC2, clamp(arco * 1.6, 0.0, 1.0));
+  sair(cor, brilho);
+}`,
+  // Dragão Ametista: pulsos de energia correndo pelo corpo (só onde a arte tem desenho)
+  // e baforadas de fogo saindo da boca a cada ~4,5 s. Medidas em coordenadas da arte (0..1).
+  dragao: `
+void main(){
+  vec2 cu = gl_FragCoord.xy / uLado; cu.y = 1.0 - cu.y;
+  vec2 P = cu * 3.0 - 1.0;                 // em fotos: 0..1 é a foto
+  vec2 au = (P - uArte.xy) / uArte.z;      // na arte: 0..1
+  bool dentro = au.x >= 0.0 && au.x <= 1.0 && au.y >= 0.0 && au.y <= 1.0;
+  vec4 arte = dentro ? texture2D(uTex, au) : vec4(0.0);
+
+  // energia: dois pulsos dando a volta no corpo + veias que tremem
+  vec2 v = au - vec2(0.4895, 0.508);
+  float th = atan(v.y, v.x), rr = length(v);
+  float s = fract(th / 6.2831853 * 2.0 - uT * 0.2);
+  float pulso = exp(-pow((s - 0.5) * 8.0, 2.0));
+  float n = fbm(vec3(au * 10.0, uT * 0.9));
+  float veia = pow(1.0 - abs(n * 2.0 - 1.0), 8.0);
+  float corpo = smoothstep(0.45, 0.85, arte.a) * smoothstep(0.3, 0.34, rr);
+  float energia = corpo * (pulso * (0.35 + 1.1 * veia) + veia * 0.22);
+  vec3 cE = mix(uC1, uC2, clamp(pulso * veia * 2.2, 0.0, 1.0));
+
+  // fogo: cone saindo da boca, para a direita e um pouco para baixo
+  vec2 dir = normalize(vec2(1.0, 0.3));
+  vec2 m = au - vec2(0.9, 0.272);
+  float ao = dot(m, dir), lado = dot(m, vec2(-dir.y, dir.x));
+  float ciclo = fract(uT / 4.5);
+  float sopro = smoothstep(0.0, 0.07, ciclo) * smoothstep(0.62, 0.44, ciclo);
+  float alcance = 0.06 + 0.46 * sopro;     // parado, só uma chaminha na boca
+  // o cone abre e ondula; o ruído rápido rasga as bordas em línguas
+  float onda = (fbm(vec3(ao * 6.0 - uT * 4.0, 3.0, uT)) - 0.5) * ao * 0.9;
+  float fn = fbm(vec3(ao * 11.0 - uT * 8.0, (lado + onda) * 13.0, uT * 1.4));
+  float larg = 0.016 + ao * 0.62;
+  float dist = abs(lado + onda) / larg;    // 0 = meio do cone, 1 = borda
+  float cone = smoothstep(1.0, 0.1, dist + (fn - 0.5) * 1.5)
+             * smoothstep(-0.01, 0.02, ao) * smoothstep(alcance, alcance * 0.25, ao + (fn - 0.5) * 0.12);
+  float fogo = clamp(cone * pow(fn, 1.5) * 3.2, 0.0, 1.0);
+  // faíscas soltas na ponta da baforada
+  float fa = pow(n3(vec3(au * 70.0 - vec2(uT * 6.0, uT * 1.8), uT)), 18.0) * 3.0;
+  fogo = max(fogo, fa * smoothstep(alcance * 1.25, alcance * 0.5, ao) * step(0.03, ao) * smoothstep(1.6, 0.6, dist) * sopro);
+  // temperatura: quente na boca, esfria (fica vermelho) na ponta
+  float quente = fogo * (1.0 - 0.7 * clamp(ao / max(alcance, 0.01), 0.0, 1.0));
+  vec3 cF = mix(vec3(0.7, 0.1, 0.06), vec3(1.0, 0.45, 0.08), smoothstep(0.05, 0.4, quente));
+  cF = mix(cF, vec3(1.0, 0.78, 0.3), smoothstep(0.4, 0.75, quente));
+  cF = mix(cF, vec3(1.0, 0.96, 0.85), smoothstep(0.8, 1.0, quente));
+
+  float foto = length(P - 0.5) * 2.0;      // nada por cima da foto
+  float borda = smoothstep(1.0, 0.85, length(cu - 0.5) * 2.0);
+  float mascara = smoothstep(0.98, 1.02, foto) * borda;
+  gl_FragColor = vec4((cE * energia + cF * fogo) * mascara, clamp(max(energia, fogo), 0.0, 1.0) * mascara);
+}`,
+};
+
+// ---------- o WebGL único ----------
+let gl: WebGLRenderingContext | null = null;
+let tela: HTMLCanvasElement | null = null;
+let semWebgl = false;
+type Prog = { p: WebGLProgram; pos: number; u: Record<string, WebGLUniformLocation | null> };
+const progs = new Map<TipoShader, Prog | null>();
+
+function iniciar() {
+  if (gl || semWebgl) return gl;
+  tela = document.createElement('canvas');
+  tela.width = tela.height = MAX;
+  gl = tela.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false, preserveDrawingBuffer: false }) as WebGLRenderingContext | null;
+  if (!gl) { semWebgl = true; return null; }
+  // Placa de vídeo reiniciou: recria tudo no próximo quadro
+  tela.addEventListener('webglcontextlost', (e) => { e.preventDefault(); gl = null; tela = null; progs.clear(); texturas.clear(); });
+  const b = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  return gl;
+}
+
+function compilar(g: WebGLRenderingContext, tipo: number, src: string) {
+  const s = g.createShader(tipo)!;
+  g.shaderSource(s, src);
+  g.compileShader(s);
+  if (!g.getShaderParameter(s, g.COMPILE_STATUS)) { console.warn('[aura-shader]', g.getShaderInfoLog(s)); return null; }
+  return s;
+}
+
+function programa(g: WebGLRenderingContext, tipo: TipoShader): Prog | null {
+  if (progs.has(tipo)) return progs.get(tipo)!;
+  const v = compilar(g, g.VERTEX_SHADER, VERT), f = compilar(g, g.FRAGMENT_SHADER, COMUM + FRAG[tipo]);
+  let pr: Prog | null = null;
+  if (v && f) {
+    const p = g.createProgram()!;
+    g.attachShader(p, v); g.attachShader(p, f); g.linkProgram(p);
+    if (g.getProgramParameter(p, g.LINK_STATUS)) {
+      const u: Prog['u'] = {};
+      for (const n of ['uLado', 'uT', 'uK', 'uC0', 'uC1', 'uC2', 'uTex', 'uArte']) u[n] = g.getUniformLocation(p, n);
+      pr = { p, pos: g.getAttribLocation(p, 'aPos'), u };
+    }
+  }
+  progs.set(tipo, pr);
+  return pr;
+}
+
+// Arte da moldura como textura (carrega uma vez por endereço; enquanto carrega, o efeito espera)
+const texturas = new Map<string, WebGLTexture | null>();
+function textura(g: WebGLRenderingContext, url: string) {
+  if (texturas.has(url)) return texturas.get(url)!;
+  texturas.set(url, null);
+  const img = new Image();
+  img.onload = () => {
+    if (gl !== g) return; // o WebGL foi recriado no meio do caminho
+    const tx = g.createTexture();
+    g.bindTexture(g.TEXTURE_2D, tx);
+    g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, false);
+    g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, img);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+    texturas.set(url, tx);
+  };
+  img.src = url;
+  return null;
+}
+
+export type ArteShader = { url: string; x: number; y: number; escala: number };
+
+const rgb = (hex: string): [number, number, number] => {
+  const h = hex.replace('#', '');
+  const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+};
+
+/** Desenha um quadro do efeito no canvas 2D. false = sem WebGL (quem chamou pode cair para outra aura). */
+export function desenharShader(tipo: TipoShader, ctx: CanvasRenderingContext2D, t: number, k: number, cores: string[], arte?: ArteShader) {
+  const g = iniciar();
+  const pr = g && programa(g, tipo);
+  if (!g || !pr || !tela) return false;
+  const tx = arte ? textura(g, arte.url) : null;
+  if (arte && !tx) return true; // a arte ainda está carregando
+  const alvo = ctx.canvas;
+  const s = Math.max(1, Math.min(MAX, alvo.width));
+  g.viewport(0, 0, s, s);
+  g.useProgram(pr.p);
+  g.enableVertexAttribArray(pr.pos);
+  g.vertexAttribPointer(pr.pos, 2, g.FLOAT, false, 0, 0);
+  g.uniform1f(pr.u.uLado, s);
+  g.uniform1f(pr.u.uT, t);
+  g.uniform1f(pr.u.uK, k);
+  const [c0, c1, c2] = [0, 1, 2].map(i => rgb(cores[i] ?? cores[cores.length - 1]));
+  g.uniform3f(pr.u.uC0, ...c0); g.uniform3f(pr.u.uC1, ...c1); g.uniform3f(pr.u.uC2, ...c2);
+  if (arte && tx) {
+    g.activeTexture(g.TEXTURE0);
+    g.bindTexture(g.TEXTURE_2D, tx);
+    g.uniform1i(pr.u.uTex, 0);
+    g.uniform3f(pr.u.uArte, arte.x, arte.y, arte.escala);
+  }
+  g.clearColor(0, 0, 0, 0);
+  g.clear(g.COLOR_BUFFER_BIT);
+  g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, alvo.width, alvo.height);
+  // O WebGL desenha no canto de baixo do seu canvas (origem embaixo): copia só esse pedaço
+  ctx.drawImage(tela, 0, MAX - s, s, s, 0, 0, alvo.width, alvo.height);
+  return true;
+}
+
+/** Mesmo encaixe da AuraMoldura: canvas 3× a foto, centrado nela (o pai é o quadrado da foto).
+ *  Fica ATRÁS da arte da moldura (z-0): o efeito sai de trás dela. */
+export function AuraShader({ tipo, cores, escala = 1.45, arte }: { tipo: TipoShader; cores?: string[]; escala?: number; arte?: ArteShader }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const chaveCores = (cores ?? CORES_SHADER[tipo]).join(',');
+  useEffect(() => {
+    const cv = ref.current, ctx = cv?.getContext('2d');
+    if (!cv || !ctx) return;
+    const lista = chaveCores.split(','), k = escala / 1.45;
+    const arteOk = arte && SHADER_NA_ARTE.has(tipo) ? arte : undefined;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const medir = () => { const lado = cv.getBoundingClientRect().width; cv.width = cv.height = Math.max(1, Math.min(MAX, Math.round(lado * dpr))); };
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(cv);
+    const inicio = performance.now();
+    if (menosMovimento()) {
+      // parado: tenta de novo até a arte carregar
+      const id = window.setInterval(() => desenharShader(tipo, ctx, 2, k, lista, arteOk), 300);
+      return () => { window.clearInterval(id); ro.disconnect(); };
+    }
+    let sair: (() => void) | null = null;
+    const passo = (agora: number) => { desenharShader(tipo, ctx, (agora - inicio) / 1000, k, lista, arteOk); };
+    // Só anima o que está na tela
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !sair) sair = assinar(passo);
+      else if (!e.isIntersecting && sair) { sair(); sair = null; }
+    });
+    io.observe(cv);
+    return () => { sair?.(); io.disconnect(); ro.disconnect(); };
+  }, [tipo, chaveCores, escala, arte?.url, arte?.x, arte?.y, arte?.escala]);
+  // Efeito que segue a arte vai na frente dela, somando luz (modo "tela"); os outros saem de trás
+  const frente = SHADER_NA_ARTE.has(tipo);
+  return <canvas ref={ref} aria-hidden className={`pointer-events-none absolute ${frente ? 'z-[2]' : 'z-0'}`}
+    style={{ left: '-100%', top: '-100%', width: '300%', height: '300%', mixBlendMode: frente ? 'screen' : undefined }} />;
+}

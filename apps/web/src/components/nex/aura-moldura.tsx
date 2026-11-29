@@ -386,7 +386,7 @@ function tique(agora: number) {
   assinantes.forEach(f => f(agora));
   rafGlobal = assinantes.size ? requestAnimationFrame(tique) : 0;
 }
-function assinar(f: (agora: number) => void) {
+export function assinar(f: (agora: number) => void) {
   assinantes.add(f);
   if (!rafGlobal) rafGlobal = requestAnimationFrame(tique);
   return () => { assinantes.delete(f); };
