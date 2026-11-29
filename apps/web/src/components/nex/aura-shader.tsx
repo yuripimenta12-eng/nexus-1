@@ -9,16 +9,19 @@ import { useEffect, useRef } from 'react';
 import { menosMovimento } from '@/lib/movimento';
 import { assinar } from './aura-moldura';
 
-export type TipoShader = 'fogo-hd' | 'energia-hd' | 'dragao';
+export type TipoShader = 'fogo-hd' | 'energia-hd' | 'dragao' | 'vanguarda' | 'rubi' | 'imperial';
 
 // Efeitos que leem a arte da moldura (textura) para seguir o desenho: ficam NA FRENTE dela, em modo "tela"
-export const SHADER_NA_ARTE = new Set<TipoShader>(['dragao']);
+export const SHADER_NA_ARTE = new Set<TipoShader>(['dragao', 'vanguarda', 'rubi', 'imperial']);
 
 // Cores padrão de cada efeito: escura → média → clara
 export const CORES_SHADER: Record<TipoShader, string[]> = {
   'fogo-hd': ['#b3122e', '#ff6a00', '#ffe08a'],
   'energia-hd': ['#3b1aa8', '#9a5cff', '#e9dcff'],
   dragao: ['#5a1fd6', '#b45cff', '#f3dcff'],
+  vanguarda: ['#ff2d3d', '#40f0ff', '#e8fbff'],
+  rubi: ['#ff1f45', '#ffd27a', '#fff4e0'],
+  imperial: ['#9a4dff', '#ffcf5a', '#fff2cc'],
 };
 
 const MAX = 512; // lado máximo desenhado (px); fotos maiores são esticadas pelo drawImage
@@ -39,6 +42,48 @@ float n3(vec3 x){
              mix(mix(h(i + vec3(0,0,1)), h(i + vec3(1,0,1)), f.x), mix(h(i + vec3(0,1,1)), h(i + vec3(1,1,1)), f.x), f.y), f.z);
 }
 float fbm(vec3 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { v += a * n3(p); p *= 2.03; a *= 0.5; } return v; }
+// ---- efeitos que seguem a arte da moldura ----
+vec2 cuDe(){ vec2 cu = gl_FragCoord.xy / uLado; cu.y = 1.0 - cu.y; return cu; }   // 0..1, y para baixo
+vec2 auDe(){ return ((cuDe() * 3.0 - 1.0) - uArte.xy) / uArte.z; }              // na arte: 0..1
+vec4 arteEm(vec2 au){ return (au.x >= 0.0 && au.x <= 1.0 && au.y >= 0.0 && au.y <= 1.0) ? texture2D(uTex, au) : vec4(0.0); }
+vec2 centroArte(){ return (0.5 - uArte.xy) / uArte.z; }                         // centro da foto na arte
+// Separa as partes da arte pela cor
+float mVermelho(vec4 A){ return smoothstep(0.16, 0.38, A.r - max(A.g, A.b)) * A.a; }
+float mCiano(vec4 A){ return smoothstep(0.08, 0.28, min(A.g, A.b) - A.r) * A.a; }
+float mOuro(vec4 A){ return smoothstep(0.1, 0.28, min(A.r, A.g) - A.b) * smoothstep(0.45, 0.65, A.r) * A.a; }
+float mRoxo(vec4 A){ return smoothstep(0.05, 0.2, min(A.r, A.b) - A.g) * smoothstep(0.35, 0.55, A.b) * A.a; }
+// Saída na frente da arte: nada em cima da foto e some antes da borda do canvas
+void sairFrente(vec3 cor, float alfa){
+  vec2 cu = cuDe();
+  float m = smoothstep(0.98, 1.02, length((cu * 3.0 - 1.0) - 0.5) * 2.0) * smoothstep(1.0, 0.85, length(cu - 0.5) * 2.0);
+  gl_FragColor = vec4(cor * m, clamp(alfa, 0.0, 1.0) * m);
+}
+// Faixa de luz atravessando a moldura na diagonal a cada "periodo" segundos
+float faixaLuz(vec2 au, float periodo){
+  float f = fract(uT / periodo), d = (au.x + au.y) * 0.5;
+  return exp(-pow((d - (f * 1.8 - 0.4)) * 12.0, 2.0));
+}
+// Estrelinhas de 4 pontas que acendem e apagam só em cima de uma parte da arte (0 vermelho, 1 ouro, 2 roxo)
+float cintila(vec2 au, float N, float sem, int qual){
+  vec2 g = au * N, id = floor(g), f = fract(g) - 0.5;
+  float r1 = h(vec3(id, sem)), r2 = h(vec3(id, sem + 3.1)), r3 = h(vec3(id, sem + 7.7));
+  vec2 pos = (vec2(r1, r2) - 0.5) * 0.5, d = f - pos;
+  float vida = fract(uT * 0.3 + r3 * 5.0);
+  float pisca = smoothstep(0.0, 0.12, vida) * smoothstep(0.35, 0.12, vida);
+  float forma = exp(-length(d) * 16.0) * 0.8 + exp(-abs(d.x) * 55.0 - abs(d.y) * 7.0) + exp(-abs(d.y) * 55.0 - abs(d.x) * 7.0);
+  vec4 A = arteEm((id + 0.5 + pos) / N);
+  float m = qual == 0 ? mVermelho(A) : (qual == 1 ? mOuro(A) : mRoxo(A));
+  return forma * pisca * m;
+}
+// Partículas soltas (fagulhas, poeira): bolinhas de luz numa grade que anda (vel > 0 sobe)
+float particulas(vec2 au, float N, float sem, float vel){
+  vec2 g = au * N + vec2(0.0, uT * vel), id = floor(g), f = fract(g) - 0.5;
+  float r1 = h(vec3(id, sem)), r2 = h(vec3(id, sem + 2.3)), r3 = h(vec3(id, sem + 5.9));
+  vec2 pos = (vec2(r1, r2) - 0.5) * 0.6;
+  float d = length(f - pos);
+  float pisca = 0.55 + 0.45 * sin(uT * 3.0 + r1 * 30.0);
+  return step(0.7, r3) * exp(-d * d * 220.0) * pisca;
+}
 // p: -1..1 no canvas (que tem 3x o lado da foto: a borda da foto fica em 1/3)
 vec2 coord(){ return (gl_FragCoord.xy / uLado - 0.5) * 2.0; }
 // Fim comum: buraco da foto limpo, some antes da borda do canvas, cor pré-multiplicada
@@ -136,6 +181,74 @@ void main(){
   float borda = smoothstep(1.0, 0.85, length(cu - 0.5) * 2.0);
   float mascara = smoothstep(0.98, 1.02, foto) * borda;
   gl_FragColor = vec4((cE * energia + cF * fogo) * mascara, clamp(max(energia, fogo), 0.0, 1.0) * mascara);
+}`,
+  // Vanguarda (armadura sci-fi): dados correndo nas faixas de neon azul, lâminas vermelhas
+  // batendo como coração (tum-tum) e uma varredura de radar dando a volta.
+  vanguarda: `
+void main(){
+  vec2 au = auDe(); vec4 A = arteEm(au);
+  vec2 v = au - centroArte();
+  float u = atan(v.y, v.x) / 6.2831853 + 0.5;
+  float ciano = mCiano(A), verm = mVermelho(A);
+  // brilho das lâminas vazando um pouco para fora delas
+  float halo = 0.0, haloC = 0.0;
+  for (int i = 0; i < 6; i++) {
+    float a = float(i) * 1.0471976;
+    vec4 B = arteEm(au + vec2(cos(a), sin(a)) * 0.032);
+    halo += mVermelho(B);
+    haloC += mCiano(B);
+  }
+  halo /= 6.0; haloC /= 6.0;
+  float fluxo = smoothstep(0.55, 0.95, 0.5 + 0.5 * sin((u * 36.0 - uT * 2.4) * 6.2831853));
+  float dados = ciano * (0.25 + 1.8 * fluxo) + haloC * fluxo * 0.6;
+  float b = fract(uT / 1.6);
+  float batida = exp(-b * 12.0) + 0.65 * exp(-max(b - 0.2, 0.0) * 12.0) * step(0.2, b);
+  float laminas = verm * (0.12 + 0.95 * batida) + halo * batida * 0.75;
+  float ang = fract(u - uT / 3.0);
+  float varre = (exp(-ang * 40.0) + exp(-(1.0 - ang) * 5.0) * 0.4) * A.a * 0.9;
+  // faíscas azuis soltando-se da armadura
+  float rr = length(v);
+  float fa = particulas(au, 26.0, 3.0, 0.9) * smoothstep(0.36, 0.44, rr) * smoothstep(0.6, 0.47, rr) * 1.3;
+  vec3 cor = uC1 * (dados + fa) + uC0 * laminas + uC2 * varre;
+  sairFrente(cor, max(max(dados, laminas), max(varre, fa)));
+}`,
+  // Rubi: as pedras brilham por dentro (respirando), reflexos correm pelas facetas, estrelinhas
+  // piscam nas pedras, uma faixa de luz passa pelo ouro e fagulhas vermelhas sobem em volta.
+  rubi: `
+void main(){
+  vec2 au = auDe(); vec4 A = arteEm(au);
+  float pedra = mVermelho(A), ouro = mOuro(A);
+  float resp = 0.5 + 0.5 * sin(uT * 1.5);
+  float facetas = pow(n3(vec3(au * 26.0, uT * 0.8)), 3.0);
+  float rubiL = pedra * (0.1 + 0.2 * resp + facetas * 0.9);
+  float ouroL = ouro * faixaLuz(au, 4.0) * 1.1;
+  float est = cintila(au, 9.0, 1.0, 0) * 1.4 + cintila(au, 14.0, 5.0, 1) * 0.8;
+  float rr = length(au - centroArte());
+  float fag = particulas(au, 22.0, 2.0, 0.6) * smoothstep(0.36, 0.44, rr) * smoothstep(0.6, 0.48, rr) * 1.3;
+  vec3 cor = uC0 * (rubiL + fag) + uC1 * ouroL + uC2 * est;
+  sairFrente(cor, max(max(rubiL, ouroL), max(est, fag)));
+}`,
+  // Imperial: energia roxa correndo pela treliça de cristal, a joia da coroa irradiando raios,
+  // o ouro reluzindo e uma poeira dourada flutuando em volta.
+  imperial: `
+void main(){
+  vec2 au = auDe(); vec4 A = arteEm(au);
+  float roxo = mRoxo(A), ouro = mOuro(A);
+  vec2 v = au - centroArte();
+  float u = atan(v.y, v.x) / 6.2831853 + 0.5, rr = length(v);
+  float n = fbm(vec3(au * 12.0, uT * 0.8));
+  float veia = pow(1.0 - abs(n * 2.0 - 1.0), 9.0);
+  float pulso = exp(-pow((fract(u * 3.0 - uT * 0.25) - 0.5) * 6.0, 2.0));
+  float energia = roxo * (0.12 + veia * 0.9 + pulso * 0.55);
+  vec2 dj = au - vec2(0.5, 0.11);
+  float rj = length(dj), aj = atan(dj.y, dj.x);
+  float raios = pow(0.5 + 0.5 * sin(aj * 12.0 + uT * 1.2), 6.0) * exp(-rj * 8.0) * (0.55 + 0.45 * sin(uT * 2.0));
+  float nucleo = exp(-rj * 40.0) * (0.75 + 0.25 * sin(uT * 3.0));
+  float coroa = raios * 1.5 + nucleo * 1.2;
+  float ouroL = ouro * faixaLuz(au, 5.0) + cintila(au, 12.0, 9.0, 1) * 1.1;
+  float poeira = particulas(au, 24.0, 4.0, -0.35) * smoothstep(0.38, 0.46, rr) * smoothstep(0.62, 0.5, rr) * 1.2;
+  vec3 cor = uC0 * energia + mix(uC1, uC2, 0.5) * coroa + uC1 * (ouroL + poeira);
+  sairFrente(cor, max(max(energia, coroa), max(ouroL, poeira)));
 }`,
 };
 

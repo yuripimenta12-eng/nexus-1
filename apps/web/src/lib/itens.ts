@@ -223,6 +223,9 @@ export const MOLDURA_AURA: Record<string, { tipo: TipoAura; cores?: string[] }> 
 // Têm prioridade sobre MOLDURA_AURA e MOLDURA_FX. Os tipos que seguem a arte usam a própria imagem.
 export const MOLDURA_SHADER: Record<string, { tipo: import('@/components/nex/aura-shader').TipoShader; cores?: string[] }> = {
   'm-dragao': { tipo: 'dragao' },
+  'm-vanguarda': { tipo: 'vanguarda' },
+  'm-rubi': { tipo: 'rubi' },
+  'm-imperial': { tipo: 'imperial' },
 };
 
 // Efeitos de perfil: partículas desenhadas por cima do cartão (components/nex/efeito-perfil.tsx)
