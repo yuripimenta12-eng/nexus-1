@@ -3,6 +3,7 @@
 // Efeito de perfil (loja Nex): partículas num canvas por cima do cartão do perfil.
 // O pai precisa ser "relative". Para quando sai da tela; com "reduzir animações"
 // do sistema desenha um quadro parado.
+import { CenaShader, type TipoCena } from './aura-shader';
 import { menosMovimento } from '@/lib/movimento';
 import { useEffect, useMemo, useRef } from 'react';
 import { EFEITOS, type TipoEfeito } from '@/lib/itens';
@@ -233,6 +234,9 @@ function criarMotor(tipo: TipoEfeito, cores: string[]): Motor {
   }
 }
 
+// Efeitos refeitos em shader (alta definição): os outros continuam em canvas 2D
+const EM_SHADER: Partial<Record<TipoEfeito, TipoCena>> = { nevoa: 'ef-nevoa', raios: 'ef-raios', estrelas: 'ef-estrelas', aurora: 'ef-aurora', neve: 'ef-neve' };
+
 /** id = efeito da loja; ou tipo + cores direto (baús). */
 export function EfeitoPerfil({ id, tipo, cores, className }: { id?: string | null; tipo?: TipoEfeito; cores?: string[]; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -284,5 +288,7 @@ export function EfeitoPerfil({ id, tipo, cores, className }: { id?: string | nul
   }, [ef]);
 
   if (!ef) return null;
+  const shader = EM_SHADER[ef.tipo];
+  if (shader) return <CenaShader tipo={shader} cores={ef.cores} className={cn('z-[2]', className)} />;
   return <canvas ref={ref} aria-hidden className={cn('pointer-events-none absolute inset-0 w-full h-full z-[2]', className)} />;
 }

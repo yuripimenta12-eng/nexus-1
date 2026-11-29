@@ -9,7 +9,8 @@ import { useEffect, useRef } from 'react';
 import { menosMovimento } from '@/lib/movimento';
 import { assinar } from './aura-moldura';
 
-export type TipoCena = 'bau-estreia' | 'bau-aco' | 'bau-neon' | 'bau-som' | 'bau-natal' | 'bau-joias' | 'bau-real' | 'bau-cosmico';
+export type TipoCena = 'bau-estreia' | 'bau-aco' | 'bau-neon' | 'bau-som' | 'bau-natal' | 'bau-joias' | 'bau-real' | 'bau-cosmico'
+  | 'ef-nevoa' | 'ef-raios' | 'ef-estrelas' | 'ef-aurora' | 'ef-neve';
 export type TipoShader = 'fogo-hd' | 'energia-hd' | 'dragao' | 'vanguarda' | 'rubi' | 'imperial' | TipoCena;
 
 // Efeitos que leem a arte da moldura (textura) para seguir o desenho: ficam NA FRENTE dela, em modo "tela"
@@ -31,6 +32,11 @@ export const CORES_SHADER: Record<TipoShader, string[]> = {
   'bau-joias': ['#ff1f45', '#ff8cc6', '#fff0f4'],
   'bau-real': ['#ffb81f', '#fff0a8', '#b366ff'],
   'bau-cosmico': ['#7a2cff', '#3ee0ff', '#ff9ad8'],
+  'ef-nevoa': ['#7a2cff', '#b366ff', '#3b1a73'],
+  'ef-raios': ['#7fb2ff', '#c8e2ff', '#5b6bff'],
+  'ef-estrelas': ['#ffffff', '#ffe28a', '#9fd8ff'],
+  'ef-aurora': ['#3dffb0', '#7a2cff', '#00d4ff'],
+  'ef-neve': ['#ffffff', '#d8f1ff', '#9fd8ff'],
 };
 
 const MAX = 512; // lado máximo desenhado (px); fotos maiores são esticadas pelo drawImage
@@ -113,6 +119,8 @@ void sairCena(vec3 cor, float a){
   a = clamp(a, 0.0, 1.0) * borda;
   gl_FragColor = vec4(cor * a, a);
 }
+// Efeito de perfil por cima do cartão: sem borda apagando; "meio" deixa o centro mais limpo para ler
+void sairEfeito(vec3 cor, float a){ a = clamp(a, 0.0, 1.0); gl_FragColor = vec4(cor * a, a); }
 // p: -1..1 no canvas (que tem 3x o lado da foto: a borda da foto fica em 1/3)
 vec2 coord(){ return (gl_FragCoord.xy / uLado - 0.5) * 2.0; }
 // Fim comum: buraco da foto limpo, some antes da borda do canvas, cor pré-multiplicada
@@ -436,6 +444,94 @@ void main(){
   vec3 cor = mix(uC0, uC1, neb2) * nuvem + vec3(1.0) * estrelas + uC2 * cadente * 1.5 + uC0 * exp(-r * 3.0) * 0.35;
   sairCena(cor, nuvem + estrelas + cadente + exp(-r * 3.0) * 0.3);
 }`,
+  // ---------- efeitos de perfil (por cima do cartão) ----------
+  // Névoa: bancos de névoa que se dobram devagar, mais densos em cima e embaixo do cartão
+  'ef-nevoa': `
+void main(){
+  vec2 u = cenaUV(); vec2 p = vec2(u.x * uRes.x / uRes.y, u.y);
+  vec2 w = vec2(fbm(vec3(p * 1.6, uT * 0.08)), fbm(vec3(p * 1.6 + 5.0, uT * 0.08)));
+  float n = fbm(vec3(p * 2.2 + w * 1.6 + vec2(uT * 0.05, 0.0), uT * 0.06));
+  float borda = 0.35 + 0.65 * max(smoothstep(0.45, 0.0, u.y), smoothstep(0.55, 1.0, u.y));
+  float nevoa = smoothstep(0.28, 0.75, n) * borda;
+  float brilho = pow(smoothstep(0.55, 0.9, n), 2.0) * borda * 0.6;
+  vec3 cor = mix(uC0, uC1, smoothstep(0.4, 0.8, n)) * nevoa * 0.9 + uC1 * brilho;
+  sairEfeito(cor, nevoa * 0.7 + brilho);
+}`,
+  // Tempestade: nuvem carregada no alto, relâmpagos ramificados caindo com clarão, faíscas no chão
+  'ef-raios': `
+void main(){
+  vec2 u = cenaUV(); float asp = uRes.x / uRes.y; vec2 p = vec2(u.x * asp, u.y);
+  float nuvem = smoothstep(0.45, 0.9, fbm(vec3(p * vec2(2.5, 4.0) + vec2(uT * 0.04, 0.0), uT * 0.1))) * smoothstep(0.55, 1.0, u.y) * 0.55;
+  float raio = 0.0, clarao = 0.0;
+  for (int k = 0; k < 2; k++) {
+    float fk = float(k);
+    float per = 1.1 + fk * 0.55;
+    float id = floor((uT + fk * 0.6) / per), t = fract((uT + fk * 0.6) / per) * per;
+    float vivo = step(0.15, h(vec3(id, fk, 3.0)));
+    float x0 = (0.15 + 0.7 * h(vec3(id, fk, 1.0))) * asp;
+    float x = x0 + (fbm(vec3(p.y * 5.0, id, fk)) - 0.5) * 0.5 + (fbm(vec3(p.y * 18.0, id + 3.0, fk)) - 0.5) * 0.12;
+    float fundo = 0.15 + 0.35 * h(vec3(id, fk, 2.0));
+    float d = abs(p.x - x);
+    float galhoX = x + (p.y - 0.6) * (h(vec3(id, fk, 4.0)) - 0.5) * 1.6 + (fbm(vec3(p.y * 14.0, id, 7.0)) - 0.5) * 0.1;
+    float dg = abs(p.x - galhoX) + step(0.62, p.y) * 9.0 + step(p.y, 0.32) * 9.0;
+    float vis = vivo * smoothstep(0.0, 0.02, t) * smoothstep(0.45, 0.15, t) * (0.65 + 0.35 * step(0.5, fract(t * 22.0)));
+    float corpo = step(fundo, p.y);
+    raio += (0.0045 / (d + 0.0045) + exp(-d * 60.0) * 0.7) * corpo * vis + 0.0028 / (dg + 0.0028) * vis * 0.7;
+    clarao += vivo * exp(-t * 14.0) * 0.28;
+  }
+  vec3 cor = uC2 * nuvem * (1.0 + clarao * 3.0) + mix(uC0, uC1, 0.6) * raio + uC0 * clarao;
+  sairEfeito(cor, nuvem + raio + clarao);
+}`,
+  // Chuva de estrelas: céu de estrelas piscando e várias estrelas cadentes com cauda longa
+  'ef-estrelas': `
+void main(){
+  vec2 u = cenaUV(); float asp = uRes.x / uRes.y; vec2 p = vec2(u.x * asp, u.y);
+  float ceu = pontos(p, 22.0, 2.0, vec2(0.0), 600.0) * 1.2 + pontos(p, 11.0, 5.0, vec2(0.0), 250.0) * 0.9;
+  float cad = 0.0;
+  for (int k = 0; k < 3; k++) {
+    float fk = float(k), per = 1.3 + fk * 0.55;
+    float id = floor((uT + fk) / per), c = fract((uT + fk) / per);
+    vec2 ini = vec2((0.3 + 1.0 * h(vec3(id, fk, 1.0))) * asp, 1.05 - 0.3 * h(vec3(id, fk, 2.0)));
+    vec2 dir = normalize(vec2(-1.0, -0.62));
+    vec2 cab = ini + dir * c * 1.3;
+    vec2 dv = p - cab;
+    float ao = dot(dv, dir), lado = abs(dv.x * dir.y - dv.y * dir.x);
+    float cauda = exp(-lado * 320.0) * smoothstep(-0.38, 0.0, ao) * step(ao, 0.004) * (1.0 + ao * 2.4);
+    cad += (cauda + exp(-length(dv) * 90.0) * 1.2) * smoothstep(0.0, 0.08, c) * smoothstep(0.85, 0.55, c);
+  }
+  vec3 cor = mix(uC0, uC2, h(vec3(floor(p * 22.0), 1.0))) * ceu + mix(uC1, uC0, 0.4) * cad;
+  sairEfeito(cor, ceu * 0.9 + cad);
+}`,
+  // Aurora: cortinas de luz no alto do cartão, com raios verticais ondulando e trocando de cor
+  'ef-aurora': `
+void main(){
+  vec2 u = cenaUV(); float asp = uRes.x / uRes.y; vec2 p = vec2(u.x * asp, u.y);
+  float a = 0.0; vec3 cor = vec3(0.0);
+  for (int k = 0; k < 3; k++) {
+    float fk = float(k);
+    float base = 0.6 + fk * 0.11 + 0.06 * sin(p.x * 1.8 + uT * 0.45 + fk * 2.0) + 0.03 * sin(p.x * 4.3 - uT * 0.7 + fk);
+    float dy = p.y - base;
+    float faixa = dy > 0.0 ? exp(-dy * (3.0 + fk)) : exp(dy * 22.0);
+    float riscos = 0.45 + 0.55 * fbm(vec3(p.x * 14.0 + fk * 3.0, uT * 0.35, fk));
+    float forca = (faixa * riscos + exp(-abs(dy) * 45.0) * 0.45) * (0.6 + 0.4 * sin(uT * 0.6 + fk * 2.1 + p.x * 0.8)) * 1.05;
+    vec3 c = fk < 0.5 ? uC0 : (fk < 1.5 ? uC2 : uC1);
+    cor += c * forca; a += forca;
+  }
+  float estrelas = pontos(p, 24.0, 3.0, vec2(0.0), 700.0) * 0.7 * smoothstep(0.5, 1.0, u.y);
+  sairEfeito(cor + vec3(1.0) * estrelas, a + estrelas);
+}`,
+  // Nevasca: três camadas de neve com rajadas de vento e névoa branca embaixo
+  'ef-neve': `
+void main(){
+  vec2 u = cenaUV(); float asp = uRes.x / uRes.y; vec2 p = vec2(u.x * asp, u.y);
+  float vento = sin(uT * 0.7) * 0.08 + sin(uT * 1.9) * 0.03;
+  float neve = pontos(p + vec2(sin(p.y * 4.0 + uT) * 0.02, 0.0), 8.0, 1.0, vec2(vento - 0.03, -0.12), 70.0)
+             + pontos(p, 13.0, 4.0, vec2(vento * 1.4 - 0.05, -0.18), 160.0) * 0.85
+             + pontos(p, 22.0, 9.0, vec2(vento * 2.0 - 0.07, -0.26), 360.0) * 0.7;
+  float chao = smoothstep(0.3, 0.0, u.y) * smoothstep(0.35, 0.7, fbm(vec3(p * 3.0 + vec2(uT * 0.1, 0.0), uT * 0.1))) * 0.35;
+  vec3 cor = mix(uC0, uC1, 0.5) * neve + uC1 * chao;
+  sairEfeito(cor, neve + chao);
+}`,
 };
 
 // ---------- o WebGL único ----------
@@ -590,12 +686,13 @@ export function AuraShader({ tipo, cores, escala = 1.45, arte }: { tipo: TipoSha
 }
 
 /** Cena em shader que preenche o pai (que precisa ser "relative"): fundo animado dos baús. */
-export function CenaShader({ tipo, className }: { tipo: TipoCena; className?: string }) {
+export function CenaShader({ tipo, cores: coresProp, className }: { tipo: TipoCena; cores?: string[]; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const chave = (coresProp ?? CORES_SHADER[tipo]).join(',');
   useEffect(() => {
     const cv = ref.current, ctx = cv?.getContext('2d');
     if (!cv || !ctx) return;
-    const cores = CORES_SHADER[tipo];
+    const cores = chave.split(',');
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const medir = () => {
       const r = cv.getBoundingClientRect();
@@ -614,6 +711,6 @@ export function CenaShader({ tipo, className }: { tipo: TipoCena; className?: st
     });
     io.observe(cv);
     return () => { sair?.(); io.disconnect(); ro.disconnect(); };
-  }, [tipo]);
+  }, [tipo, chave]);
   return <canvas ref={ref} aria-hidden className={`pointer-events-none absolute inset-0 h-full w-full ${className ?? ''}`} />;
 }
