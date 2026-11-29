@@ -1510,10 +1510,10 @@ export default function VoicePage() {
               aria-haspopup={!localScreenSharing ? 'menu' : undefined}
               title={localScreenSharing ? 'Parar compartilhamento' : 'Compartilhar tela'}
               className={cn(
-                'h-12 px-4 rounded-[15px] border text-xs font-extrabold flex items-center gap-2 transition-all',
-                'hover:-translate-y-0.5',
+                'nx-plastico h-12 px-4 rounded-[15px] border text-xs font-extrabold flex items-center gap-2 transition-all',
+                'hover:-translate-y-0.5 active:scale-95',
                 localScreenSharing
-                  ? 'bg-[#2a173e] text-[#dcaaff] border-[#8849bf]'
+                  ? 'nx-plastico-ativo'
                   : 'bg-[var(--th-panel-2)] text-[#d1c6da] border-[var(--th-line-2)] hover:border-[#7842a0] hover:bg-[#21152c]',
               )}
             >
@@ -2532,12 +2532,12 @@ function ControlButton({
       title={title}
       aria-label={title}
       className={cn(
-        'min-w-[44px] h-11 sm:min-w-[48px] sm:h-12 rounded-[14px] sm:rounded-[15px] border flex items-center justify-center transition-all',
+        'nx-plastico min-w-[44px] h-11 sm:min-w-[48px] sm:h-12 rounded-[14px] sm:rounded-[15px] border flex items-center justify-center transition-all',
         'hover:-translate-y-0.5 active:scale-95',
         danger
           ? 'bg-destructive/10 text-destructive border-destructive/40 hover:bg-destructive hover:text-white hover:border-destructive'
           : active
-            ? 'bg-[#2a173e] text-[#dcaaff] border-[#8849bf]'
+            ? 'nx-plastico-ativo'
             : 'bg-[var(--th-panel-2)] text-[#d1c6da] border-[var(--th-line-2)] hover:border-[#7842a0] hover:bg-[#21152c]',
       )}
     >
