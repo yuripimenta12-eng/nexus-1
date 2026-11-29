@@ -22,7 +22,7 @@ export function Moldura({ id, espessura: base = 3 }: { id?: string | null; espes
   const fx: FxMoldura[] = aura || shader ? [] : base >= 3 ? MOLDURA_FX[id!] ?? [] : [];
   const arteM = MOLDURA_ARTE[id!];
   const auraEl = shader
-    ? <AuraShader tipo={shader.tipo} cores={shader.cores} escala={arteM?.escala}
+    ? <AuraShader tipo={shader.tipo} cores={shader.cores} kit={shader.kit} escala={arteM?.escala}
         arte={arteM ? { url: `/itens/molduras/${id}.webp`, x: arteM.x, y: arteM.y, escala: arteM.escala } : undefined} />
     : aura && <AuraMoldura tipo={aura.tipo} cores={aura.cores} escala={arteM?.escala} />;
   const pronta = carregou === id;

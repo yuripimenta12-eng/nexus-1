@@ -221,11 +221,50 @@ export const MOLDURA_AURA: Record<string, { tipo: TipoAura; cores?: string[] }> 
 
 // Auras em shader (WebGL, components/nex/aura-shader.tsx): alta definição, nas fotos grandes.
 // Têm prioridade sobre MOLDURA_AURA e MOLDURA_FX. Os tipos que seguem a arte usam a própria imagem.
-export const MOLDURA_SHADER: Record<string, { tipo: import('@/components/nex/aura-shader').TipoShader; cores?: string[] }> = {
+export const MOLDURA_SHADER: Record<string, { tipo: import('@/components/nex/aura-shader').TipoShader; cores?: string[]; kit?: import('@/components/nex/aura-shader').KitShader }> = {
   'm-dragao': { tipo: 'dragao' },
   'm-vanguarda': { tipo: 'vanguarda' },
   'm-rubi': { tipo: 'rubi' },
   'm-imperial': { tipo: 'imperial' },
+  // Kit: cada uma com a sua combinação (alvo = cor da arte que recebe a energia; alvo2 = cor que brilha)
+  'm-neon-laranja': { tipo: 'kit', cores: ['#ff6a00', '#ffd27a', '#fff1c2'], kit: { alvo: '#ff8a1a', energia: 0.8, aura: 0.6, part: 'brasas', partForca: 0.8 } },
+  'm-limao': { tipo: 'kit', cores: ['#3dff5a', '#e8ff7a', '#ffffff'], kit: { alvo: '#5dff3a', alvo2: '#ffd23d', energia: 0.9, brilho: 0.7, part: 'poeira', partForca: 0.7 } },
+  'm-por-do-sol': { tipo: 'kit', cores: ['#ff4f9a', '#ffb04d', '#fff0f5'], kit: { alvo: '#ff5aa0', alvo2: '#ffb347', energia: 0.7, brilho: 0.8, aura: 0.5, part: 'poeira', partForca: 0.5 } },
+  'm-oceano': { tipo: 'kit', cores: ['#19c2ff', '#bff6ff', '#ffffff'], kit: { alvo: '#3ee0ff', energia: 0.8, aura: 0.4, part: 'bolhas', partForca: 1.0 } },
+  'm-brasil': { tipo: 'kit', cores: ['#1fbf4a', '#ffd23d', '#2f6bff'], kit: { alvo: '#2ecc40', alvo2: '#ffd23d', energia: 0.6, brilho: 0.9, part: 'pixels', partForca: 0.8 } },
+  'm-glitch': { tipo: 'kit', cores: ['#ff3df0', '#3ee0ff', '#ffffff'], kit: { alvo: '#ff3df0', alvo2: '#3ee0ff', energia: 0.6, brilho: 0.5, glitch: 1.0, part: 'pixels', partForca: 0.6 } },
+  'm-aurora': { tipo: 'kit', cores: ['#7a5cff', '#5dffd0', '#ffffff'], kit: { alvo: '#9a7bff', alvo2: '#7dffe0', energia: 0.8, brilho: 0.8, aura: 0.6, cintila: 1.0, orbitas: 3 } },
+  'm-coroa': { tipo: 'kit', cores: ['#9a4dff', '#ffd25a', '#fff4cc'], kit: { alvo: '#9a4dff', alvo2: '#ffc23d', energia: 0.6, brilho: 1.0, aura: 0.5, cintila: 1.0, part: 'poeira', partForca: 0.8 } },
+  'm-cristal-plasma': { tipo: 'kit', cores: ['#a03dff', '#ff9a3d', '#ffe6ff'], kit: { alvo: '#c04dff', alvo2: '#ff8a2a', energia: 1.0, brilho: 0.6, raios: 0.4 } },
+  'm-eclipse': { tipo: 'kit', cores: ['#ff7a2a', '#ffd08a', '#b366ff'], kit: { alvo: '#9a4dff', energia: 0.5, aura: 1.0, orbitas: 2 } },
+  'm-mais': { tipo: 'kit', cores: ['#9b5cff', '#3ee0ff', '#ffffff'], kit: { alvo: '#9b5cff', energia: 0.7, aura: 0.4, orbitas: 4 } },
+  'm-pro': { tipo: 'kit', cores: ['#ff6a00', '#ffb070', '#d8b0ff'], kit: { alvo: '#9b5cff', alvo2: '#ff8a3d', energia: 0.8, brilho: 0.7, aura: 0.6, onda: 0.8, part: 'brasas', partForca: 0.6 } },
+  'm-bronze': { tipo: 'kit', cores: ['#a0582a', '#ffc08a', '#fff0e0'], kit: { alvo: '#c87a3d', alvo2: '#c87a3d', brilho: 1.0, cintila: 0.5 } },
+  'm-prata': { tipo: 'kit', cores: ['#9fa8c0', '#ffffff', '#c8d8ff'], kit: { alvo: '#d8dce8', alvo2: '#d8dce8', brilho: 1.0, cintila: 0.6 } },
+  'm-ouro': { tipo: 'kit', cores: ['#ffb81f', '#fff0a8', '#ffffff'], kit: { alvo: '#ffc23d', alvo2: '#ffc23d', brilho: 1.0, cintila: 0.8, part: 'poeira', partForca: 0.5 } },
+  'm-borboleta-lunar': { tipo: 'kit', cores: ['#b98cff', '#f0e0ff', '#ffffff'], kit: { alvo: '#c8a0ff', alvo2: '#c8a0ff', energia: 0.6, cintila: 0.9, orbitas: 2, part: 'poeira', partForca: 0.8 } },
+  'm-esmeralda': { tipo: 'kit', cores: ['#1fd06a', '#ffd25a', '#eaffef'], kit: { alvo: '#2ee06a', alvo2: '#ffc23d', energia: 0.7, brilho: 0.8, cintila: 1.0 } },
+  'm-halloween': { tipo: 'kit', cores: ['#9a3dff', '#ff8a2a', '#ffd08a'], kit: { alvo: '#9a3dff', energia: 0.6, aura: 0.7, part: 'poeira', partForca: 0.8 } },
+  'm-squad': { tipo: 'kit', cores: ['#ff5a1a', '#ffc04d', '#fff0c0'], kit: { alvo: '#ff7a1a', energia: 0.7, aura: 0.6, part: 'brasas', partForca: 1.0 } },
+  'm-batida': { tipo: 'kit', cores: ['#9b5cff', '#ff8a3d', '#e6dcff'], kit: { alvo: '#9b5cff', energia: 0.6, aura: 0.5, onda: 2.0, part: 'bolhas', partForca: 0.6 } },
+  'm-brasa': { tipo: 'kit', cores: ['#ff6a1a', '#ffc46b', '#fff1cc'], kit: { alvo: '#ff7a1a', alvo2: '#ff9a3d', brilho: 0.5, aura: 0.7, part: 'brasas', partForca: 0.9 } },
+  'm-insignia-nexus': { tipo: 'kit', cores: ['#9b5cff', '#ffd25a', '#ffffff'], kit: { alvo: '#9b5cff', alvo2: '#ffc23d', energia: 0.7, brilho: 0.9, cintila: 0.7, onda: 0.5 } },
+  'm-relampago-roxo': { tipo: 'kit', cores: ['#9b3dff', '#d8b0ff', '#ffffff'], kit: { alvo: '#9b3dff', energia: 0.9, aura: 0.5, raios: 1.0 } },
+  'm-fitas-douradas': { tipo: 'kit', cores: ['#a04dff', '#ffd25a', '#fff4cc'], kit: { alvo: '#a04dff', alvo2: '#ffc23d', energia: 0.5, brilho: 0.9, cintila: 0.5 } },
+  'm-lotus': { tipo: 'kit', cores: ['#c08cff', '#ffd0ff', '#ffffff'], kit: { alvo: '#d0a0ff', alvo2: '#d0a0ff', energia: 0.6, cintila: 1.0, part: 'petalas', partForca: 0.8 } },
+  'm-coroa-de-cristal': { tipo: 'kit', cores: ['#3d8cff', '#bfe8ff', '#ffffff'], kit: { alvo: '#5aa8ff', alvo2: '#5aa8ff', energia: 0.9, aura: 0.5, cintila: 1.2, part: 'neve', partForca: 0.7 } },
+  'm-paladino': { tipo: 'kit', cores: ['#ffcf5a', '#fff4cc', '#b366ff'], kit: { alvo: '#ffc23d', alvo2: '#ffc23d', brilho: 1.0, aura: 0.6, cintila: 0.8, onda: 0.4, part: 'poeira', partForca: 0.6 } },
+  'm-rainha': { tipo: 'kit', cores: ['#c04dff', '#ffb0d0', '#fff0f6'], kit: { alvo: '#c04dff', alvo2: '#ffb0c8', energia: 0.6, brilho: 0.9, cintila: 1.0, part: 'petalas', partForca: 0.6 } },
+  'm-staff': { tipo: 'kit', cores: ['#9b5cff', '#ffd25a', '#ffffff'], kit: { alvo: '#9b5cff', alvo2: '#ffc23d', energia: 0.8, brilho: 0.9, cintila: 0.6, onda: 0.5 } },
+  'm-moderacao': { tipo: 'kit', cores: ['#9b5cff', '#e8ecff', '#ffffff'], kit: { alvo: '#9b5cff', alvo2: '#d8dce8', energia: 0.7, brilho: 0.8, raios: 0.4 } },
+  'm-dev': { tipo: 'kit', cores: ['#9b5cff', '#3dffb0', '#ffd25a'], kit: { alvo: '#9b5cff', alvo2: '#ffc23d', energia: 0.7, brilho: 0.6, glitch: 0.4, part: 'pixels', partForca: 0.7 } },
+  'm-lideranca': { tipo: 'kit', cores: ['#ffcf5a', '#fff4cc', '#9b5cff'], kit: { alvo: '#ffc23d', alvo2: '#ffc23d', brilho: 1.0, aura: 0.6, cintila: 0.8, orbitas: 3 } },
+  'm-staff-aco': { tipo: 'kit', cores: ['#9b5cff', '#e0e6ff', '#ffffff'], kit: { alvo: '#9b5cff', alvo2: '#d8dce8', energia: 0.7, brilho: 0.9, raios: 0.3 } },
+  'm-staff-raio': { tipo: 'kit', cores: ['#9b3dff', '#ffd25a', '#ffffff'], kit: { alvo: '#9b3dff', alvo2: '#ffc23d', energia: 0.9, brilho: 0.6, raios: 1.0 } },
+  'm-staff-louros': { tipo: 'kit', cores: ['#ffcf5a', '#fff4cc', '#ffffff'], kit: { alvo: '#ffc23d', alvo2: '#ffc23d', brilho: 1.0, aura: 0.5, cintila: 0.9, part: 'poeira', partForca: 0.7 } },
+  'm-pixel': { tipo: 'kit', cores: ['#ff3df0', '#3ee0ff', '#ffd23d'], kit: { alvo: '#3ee0ff', energia: 0.5, glitch: 0.5, part: 'pixels', partForca: 1.0 } },
+  'm-cristal': { tipo: 'kit', cores: ['#3dff8a', '#ffd25a', '#c0f0ff'], kit: { alvo: '#3dff8a', alvo2: '#ffc23d', energia: 0.8, brilho: 0.7, aura: 0.5, cintila: 1.0, orbitas: 2 } },
+  'm-guirlanda': { tipo: 'kit', cores: ['#ff3b3b', '#ffd66b', '#ffffff'], kit: { alvo: '#ff2d3d', alvo2: '#ffc23d', energia: 0.5, cintila: 0.8, part: 'neve', partForca: 0.8 } },
 };
 
 // Efeitos de perfil: partículas desenhadas por cima do cartão (components/nex/efeito-perfil.tsx)

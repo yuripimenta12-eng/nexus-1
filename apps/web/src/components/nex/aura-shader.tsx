@@ -12,10 +12,20 @@ import { assinar } from './aura-moldura';
 export type TipoCena = 'bau-estreia' | 'bau-aco' | 'bau-neon' | 'bau-som' | 'bau-natal' | 'bau-joias' | 'bau-real' | 'bau-cosmico'
   | 'ef-nevoa' | 'ef-raios' | 'ef-estrelas' | 'ef-aurora' | 'ef-neve'
   | 't-neblina' | 't-arcade' | 't-sakura' | 't-mar' | 't-aurora' | 't-84';
-export type TipoShader = 'fogo-hd' | 'energia-hd' | 'dragao' | 'vanguarda' | 'rubi' | 'imperial' | TipoCena;
+export type TipoShader = 'fogo-hd' | 'energia-hd' | 'dragao' | 'vanguarda' | 'rubi' | 'imperial' | 'kit' | TipoCena;
+
+// Kit de efeitos (shader "kit"): blocos ligados por moldura em lib/itens.ts (MOLDURA_SHADER).
+// alvo/alvo2: a cor da parte da arte que recebe a energia / o brilho. Forças de 0 a ~1,5.
+export type KitShader = {
+  alvo: string; alvo2?: string;
+  energia?: number; brilho?: number; aura?: number; raios?: number;
+  orbitas?: number; onda?: number; glitch?: number; vel?: number;
+  part?: 'brasas' | 'neve' | 'poeira' | 'bolhas' | 'petalas' | 'pixels'; partForca?: number; cintila?: number;
+};
+const TIPO_PART = { brasas: 1, neve: 2, poeira: 3, bolhas: 4, petalas: 5, pixels: 6 } as const;
 
 // Efeitos que leem a arte da moldura (textura) para seguir o desenho: ficam NA FRENTE dela, em modo "tela"
-export const SHADER_NA_ARTE = new Set<TipoShader>(['dragao', 'vanguarda', 'rubi', 'imperial']);
+export const SHADER_NA_ARTE = new Set<TipoShader>(['dragao', 'vanguarda', 'rubi', 'imperial', 'kit']);
 
 // Cores padrão de cada efeito: escura → média → clara
 export const CORES_SHADER: Record<TipoShader, string[]> = {
@@ -25,6 +35,7 @@ export const CORES_SHADER: Record<TipoShader, string[]> = {
   vanguarda: ['#ff1a2e', '#ff6070', '#ffe0e4'],
   rubi: ['#ff1f45', '#ffd27a', '#fff4e0'],
   imperial: ['#9a4dff', '#ffcf5a', '#fff2cc'],
+  kit: ['#9b5cff', '#ffd25a', '#ffffff'],
   'bau-estreia': ['#ff7a1a', '#ffc46b', '#fff1cc'],
   'bau-aco': ['#3b6bff', '#9fd8ff', '#ffffff'],
   'bau-neon': ['#9b3dff', '#ff9a3d', '#ffe6ff'],
@@ -58,6 +69,8 @@ uniform vec2 uRes; // largura e altura desenhadas (as cenas não são quadradas)
 uniform vec3 uC0, uC1, uC2;
 uniform sampler2D uTex;
 uniform vec3 uArte; // posição da arte da moldura em "fotos": x, y (canto) e escala
+uniform vec4 uK1, uK2, uK3; // kit: (energia, brilho, aura, raios) (órbitas, onda, glitch, vel) (partícula, força, cintila, -)
+uniform vec3 uAlvo, uAlvo2;
 float h(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float n3(vec3 x){
   vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -338,6 +351,125 @@ void main(){
   float poeira = particulas(au, 24.0, 4.0, -0.35) * smoothstep(0.38, 0.46, rr) * smoothstep(0.62, 0.5, rr) * 1.2;
   vec3 cor = uC0 * energia + mix(uC1, uC2, 0.5) * coroa + uC1 * (ouroL + poeira);
   sairFrente(cor, max(max(energia, coroa), max(ouroL, poeira)));
+}`,
+  // Kit: energia na cor alvo, brilho e estrelinhas na cor alvo2, aura atrás, relâmpagos,
+  // órbitas, onda na batida, glitch e partículas do tema. Cada moldura liga o que combina com ela.
+  kit: `
+float mCor(vec4 A, vec3 alvo){
+  float l = max(A.r, max(A.g, A.b));
+  vec3 cn = A.rgb / max(l, 0.001), an = alvo / max(max(alvo.r, max(alvo.g, alvo.b)), 0.001);
+  return smoothstep(0.5, 0.15, distance(cn, an)) * smoothstep(0.2, 0.45, l) * A.a;
+}
+float cintilaAlvo(vec2 au, float N, float sem){
+  vec2 g = au * N, id = floor(g), f = fract(g) - 0.5;
+  float r1 = h(vec3(id, sem)), r2 = h(vec3(id, sem + 3.1)), r3 = h(vec3(id, sem + 7.7));
+  vec2 pos = (vec2(r1, r2) - 0.5) * 0.5, d = f - pos;
+  float vida = fract(uT * 0.3 + r3 * 5.0);
+  float pisca = smoothstep(0.0, 0.12, vida) * smoothstep(0.35, 0.12, vida);
+  float forma = exp(-length(d) * 16.0) * 0.8 + exp(-abs(d.x) * 55.0 - abs(d.y) * 7.0) + exp(-abs(d.y) * 55.0 - abs(d.x) * 7.0);
+  return forma * pisca * mCor(arteEm((id + 0.5 + pos) / N), uAlvo2);
+}
+void main(){
+  vec2 au = auDe(); vec4 A = arteEm(au);
+  vec2 c0 = centroArte(), v = au - c0;
+  float rr = length(v), th = atan(v.y, v.x), u = th / 6.2831853 + 0.5;
+  float vel = max(uK2.w, 0.2);
+  float m1 = mCor(A, uAlvo), m2 = mCor(A, uAlvo2);
+  float fora = 1.0 - smoothstep(0.1, 0.6, A.a);
+
+  // energia correndo pela cor alvo
+  float n = fbm(vec3(au * 11.0, uT * 0.8 * vel));
+  float veia = pow(1.0 - abs(n * 2.0 - 1.0), 9.0);
+  float pulso = exp(-pow((fract(u * 2.0 - uT * 0.22 * vel) - 0.5) * 6.0, 2.0));
+  float energia = uK1.x * m1 * (0.1 + veia * 0.9 + pulso * 0.6);
+
+  // brilho passando e estrelinhas na cor alvo2
+  float brilho = uK1.y * m2 * faixaLuz(au, 4.5 / vel) * 1.1;
+  float cint = uK3.z * (cintilaAlvo(au, 12.0, 3.0) + cintilaAlvo(au, 19.0, 8.0) * 0.6) * 1.2;
+
+  // aura atrás da moldura, respirando
+  float aura = uK1.z * 0.7 * fora * exp(-pow((rr - 0.48) * 12.0, 2.0)) * (0.55 + 0.45 * sin(uT * 1.6 * vel))
+             * (0.6 + 0.8 * fbm(vec3(cos(th) * 2.0, sin(th) * 2.0, uT * 0.5)));
+
+  // relâmpagos saindo para fora
+  float raio = 0.0;
+  if (uK1.w > 0.0) {
+    for (int k = 0; k < 2; k++) {
+      float fk = float(k);
+      float janela = floor(uT * 1.8 * vel + fk * 0.5);
+      float vivo = step(0.35, h(vec3(janela, fk, 9.0)));
+      float a0 = h(vec3(janela, fk, 1.0)) * 6.2831853;
+      float desvio = (fbm(vec3(rr * 16.0, janela + fk * 5.0, 2.0)) - 0.5) * 0.4 + (fbm(vec3(rr * 45.0, janela, fk)) - 0.5) * 0.14;
+      float da = th - a0 - desvio;
+      float dist = abs(atan(sin(da), cos(da))) * rr;
+      float pisca = fract(uT * 1.8 * vel + fk * 0.5);
+      raio += (0.0028 / (dist + 0.0028)) * vivo * smoothstep(0.42, 0.46, rr) * smoothstep(0.72, 0.56, rr)
+            * smoothstep(0.0, 0.04, pisca) * smoothstep(0.5, 0.12, pisca);
+    }
+    raio *= uK1.w * fora;
+  }
+
+  // órbitas: esferas de luz dando a volta, com rastro
+  float orb = 0.0;
+  for (int k = 0; k < 6; k++) {
+    if (float(k) >= uK2.x) break;
+    float fk = float(k);
+    float ang = uT * 0.6 * vel + fk * 6.2831853 / max(uK2.x, 1.0);
+    vec2 c = c0 + vec2(cos(ang), sin(ang)) * 0.47;
+    float d = length(au - c);
+    float da = atan(sin(th - ang), cos(th - ang));
+    orb += exp(-d * d * 7000.0) * 1.3 + exp(-d * 55.0) * 0.3
+         + exp(-pow((rr - 0.47) * 70.0, 2.0)) * smoothstep(-0.9, -0.02, da) * step(da, 0.0) * (1.0 + da / 0.9) * 0.5;
+  }
+
+  // onda saindo na batida (uK2.y = batidas por segundo)
+  float onda = 0.0;
+  if (uK2.y > 0.0) {
+    float bt = fract(uT * uK2.y);
+    onda = exp(-pow((rr - (0.46 + bt * 0.14)) * 45.0, 2.0)) * pow(1.0 - bt, 2.0) * fora * 0.9 + m1 * exp(-bt * 6.0) * 0.35;
+  }
+
+  // glitch: faixas da arte deslocadas com cor separada
+  float gl = 0.0; vec3 corGl = vec3(0.0);
+  if (uK2.z > 0.0) {
+    float faixa = step(0.9, h(vec3(floor(au.y * 36.0), floor(uT * 10.0), 1.0)));
+    float desl = (h(vec3(floor(au.y * 36.0), floor(uT * 10.0), 2.0)) - 0.5) * 0.06 * faixa;
+    float aR = arteEm(au + vec2(desl + 0.008, 0.0)).a, aB = arteEm(au - vec2(desl + 0.008, 0.0)).a;
+    gl = uK2.z * (faixa * max(aR, aB) * 0.8 + (aR - A.a) * 0.35 + (aB - A.a) * 0.35);
+    corGl = vec3(1.0, 0.2, 0.9) * aR + vec3(0.2, 0.9, 1.0) * aB;
+  }
+
+  // partículas do tema, na faixa em volta da moldura
+  float part = 0.0; vec3 corP = uC1;
+  float faixaP = smoothstep(0.36, 0.44, rr) * smoothstep(0.64, 0.5, rr);
+  float tp = uK3.x;
+  if (tp > 0.5 && tp < 1.5) part = particulas(au, 22.0, 2.0, 0.6);
+  else if (tp < 2.5 && tp > 1.5) part = particulas(au + vec2(sin(uT + au.y * 6.0) * 0.01, 0.0), 18.0, 5.0, -0.22) * 1.2;
+  else if (tp < 3.5 && tp > 2.5) part = particulas(au, 26.0, 7.0, 0.1);
+  else if (tp < 4.5 && tp > 3.5) {
+    vec2 g = au * 14.0 + vec2(sin(uT + au.y * 8.0) * 0.2, uT * 1.0), id = floor(g), f = fract(g) - 0.5;
+    float r1 = h(vec3(id, 2.0)), r2 = h(vec3(id, 3.0));
+    part = step(0.75, r1) * exp(-pow((length(f - (vec2(r1, r2) - 0.5) * 0.4) - (0.12 + 0.1 * r2)) * 50.0, 2.0)) * 1.1;
+  } else if (tp < 5.5 && tp > 4.5) {
+    vec2 g = au * 9.0 + vec2(sin(uT * 0.6 + au.y * 3.0) * 0.4, -uT * 0.5), id = floor(g), f = fract(g) - 0.5;
+    float r1 = h(vec3(id, 1.0)), r2 = h(vec3(id, 4.0));
+    vec2 d = f - (vec2(r1, r2) - 0.5) * 0.5;
+    float ang = uT * (1.0 + r1) + r2 * 6.28;
+    vec2 q = vec2(d.x * cos(ang) - d.y * sin(ang), d.x * sin(ang) + d.y * cos(ang));
+    part = step(0.6, h(vec3(id, 7.0))) * exp(-(q.x * q.x * 160.0 + q.y * q.y * 600.0)) * 1.1;
+  } else if (tp > 5.5) {
+    vec2 g = au * 30.0 + vec2(0.0, uT * 2.0), id = floor(g), f = fract(g) - 0.5;
+    float r1 = h(vec3(id, 6.0));
+    part = step(0.86, r1) * step(abs(f.x), 0.32) * step(abs(f.y), 0.32) * (0.6 + 0.4 * sin(uT * 4.0 + r1 * 40.0));
+    float qual = h(vec3(id, 9.0));
+    corP = qual < 0.33 ? uC0 : (qual < 0.66 ? uC1 : uC2);
+  }
+  part *= uK3.y * faixaP;
+
+  vec3 cor = mix(uC0, uC2, veia * 0.6) * energia + uC1 * brilho + uC2 * cint + uC0 * aura
+           + mix(uC0, uC2, 0.6) * raio + uC2 * orb + uC0 * onda + corP * part + corGl * gl;
+  float alfa = max(max(max(energia, brilho), max(cint, aura)), max(max(raio, orb), max(max(onda, part), gl)));
+  sairFrente(cor, alfa);
 }`,
   // ---------- cenas dos baús (atrás da arte do baú) ----------
   // Estreia: halo quente, raios de luz lentos e brasas subindo
@@ -690,7 +822,7 @@ function programa(g: WebGLRenderingContext, tipo: TipoShader): Prog | null {
     g.attachShader(p, v); g.attachShader(p, f); g.linkProgram(p);
     if (g.getProgramParameter(p, g.LINK_STATUS)) {
       const u: Prog['u'] = {};
-      for (const n of ['uLado', 'uT', 'uK', 'uC0', 'uC1', 'uC2', 'uTex', 'uArte', 'uRes']) u[n] = g.getUniformLocation(p, n);
+      for (const n of ['uLado', 'uT', 'uK', 'uC0', 'uC1', 'uC2', 'uTex', 'uArte', 'uRes', 'uK1', 'uK2', 'uK3', 'uAlvo', 'uAlvo2']) u[n] = g.getUniformLocation(p, n);
       pr = { p, pos: g.getAttribLocation(p, 'aPos'), u };
     }
   }
@@ -729,7 +861,7 @@ const rgb = (hex: string): [number, number, number] => {
 };
 
 /** Desenha um quadro do efeito no canvas 2D. false = sem WebGL (quem chamou pode cair para outra aura). */
-export function desenharShader(tipo: TipoShader, ctx: CanvasRenderingContext2D, t: number, k: number, cores: string[], arte?: ArteShader) {
+export function desenharShader(tipo: TipoShader, ctx: CanvasRenderingContext2D, t: number, k: number, cores: string[], arte?: ArteShader, kit?: KitShader) {
   const g = iniciar();
   const pr = g && programa(g, tipo);
   if (!g || !pr || !tela) return false;
@@ -756,6 +888,13 @@ export function desenharShader(tipo: TipoShader, ctx: CanvasRenderingContext2D, 
     g.uniform1i(pr.u.uTex, 0);
     g.uniform3f(pr.u.uArte, arte.x, arte.y, arte.escala);
   }
+  if (kit) {
+    g.uniform4f(pr.u.uK1, kit.energia ?? 0, kit.brilho ?? 0, kit.aura ?? 0, kit.raios ?? 0);
+    g.uniform4f(pr.u.uK2, kit.orbitas ?? 0, kit.onda ?? 0, kit.glitch ?? 0, kit.vel ?? 1);
+    g.uniform4f(pr.u.uK3, kit.part ? TIPO_PART[kit.part] : 0, kit.partForca ?? 0, kit.cintila ?? 0, 0);
+    g.uniform3f(pr.u.uAlvo, ...rgb(kit.alvo));
+    g.uniform3f(pr.u.uAlvo2, ...rgb(kit.alvo2 ?? kit.alvo));
+  }
   g.clearColor(0, 0, 0, 0);
   g.clear(g.COLOR_BUFFER_BIT);
   g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
@@ -768,7 +907,8 @@ export function desenharShader(tipo: TipoShader, ctx: CanvasRenderingContext2D, 
 
 /** Mesmo encaixe da AuraMoldura: canvas 3× a foto, centrado nela (o pai é o quadrado da foto).
  *  Fica ATRÁS da arte da moldura (z-0): o efeito sai de trás dela. */
-export function AuraShader({ tipo, cores, escala = 1.45, arte }: { tipo: TipoShader; cores?: string[]; escala?: number; arte?: ArteShader }) {
+export function AuraShader({ tipo, cores, escala = 1.45, arte, kit }: { tipo: TipoShader; cores?: string[]; escala?: number; arte?: ArteShader; kit?: KitShader }) {
+  const chaveKit = kit ? JSON.stringify(kit) : '';
   const ref = useRef<HTMLCanvasElement>(null);
   const chaveCores = (cores ?? CORES_SHADER[tipo]).join(',');
   useEffect(() => {
@@ -776,19 +916,30 @@ export function AuraShader({ tipo, cores, escala = 1.45, arte }: { tipo: TipoSha
     if (!cv || !ctx) return;
     const lista = chaveCores.split(','), k = escala / 1.45;
     const arteOk = arte && SHADER_NA_ARTE.has(tipo) ? arte : undefined;
+    const kitOk: KitShader | undefined = chaveKit ? JSON.parse(chaveKit) : undefined;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const medir = () => { const lado = cv.getBoundingClientRect().width; cv.width = cv.height = Math.max(1, Math.min(MAX, Math.round(lado * dpr))); };
+    // Fotos pequenas/médias (cartas da loja): resolução 1x e 30 quadros por segundo, para não pesar
+    let leve = false;
+    const medir = () => {
+      const lado = cv.getBoundingClientRect().width;
+      leve = lado < 260;
+      cv.width = cv.height = Math.max(1, Math.min(MAX, Math.round(lado * (leve ? 1 : dpr))));
+    };
     medir();
     const ro = new ResizeObserver(medir);
     ro.observe(cv);
     const inicio = performance.now();
     if (menosMovimento()) {
       // parado: tenta de novo até a arte carregar
-      const id = window.setInterval(() => desenharShader(tipo, ctx, 2, k, lista, arteOk), 300);
+      const id = window.setInterval(() => desenharShader(tipo, ctx, 2, k, lista, arteOk, kitOk), 300);
       return () => { window.clearInterval(id); ro.disconnect(); };
     }
     let sair: (() => void) | null = null;
-    const passo = (agora: number) => { desenharShader(tipo, ctx, (agora - inicio) / 1000, k, lista, arteOk); };
+    let quadro = 0;
+    const passo = (agora: number) => {
+      if (leve && quadro++ % 2) return;
+      desenharShader(tipo, ctx, (agora - inicio) / 1000, k, lista, arteOk, kitOk);
+    };
     // Só anima o que está na tela
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting && !sair) sair = assinar(passo);
@@ -796,7 +947,7 @@ export function AuraShader({ tipo, cores, escala = 1.45, arte }: { tipo: TipoSha
     });
     io.observe(cv);
     return () => { sair?.(); io.disconnect(); ro.disconnect(); };
-  }, [tipo, chaveCores, escala, arte?.url, arte?.x, arte?.y, arte?.escala]);
+  }, [tipo, chaveCores, escala, arte?.url, arte?.x, arte?.y, arte?.escala, chaveKit]);
   // Efeito que segue a arte vai na frente dela, somando luz (modo "tela"); os outros saem de trás
   const frente = SHADER_NA_ARTE.has(tipo);
   return <canvas ref={ref} aria-hidden className={`pointer-events-none absolute ${frente ? 'z-[2]' : 'z-0'}`}
