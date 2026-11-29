@@ -1,8 +1,8 @@
 // Catálogo da loja Nex. O visual de cada item fica no site (apps/web/src/lib/itens.ts),
 // com o mesmo id. Preço null = não vende direto (só baú, evento ou roleta).
-export type TipoItem = 'moldura' | 'icone' | 'placa' | 'som' | 'tema' | 'efeito';
+export type TipoItem = 'moldura' | 'icone' | 'placa' | 'som' | 'tema' | 'efeito' | 'identidade';
 /** Onde cada tipo fica guardado no perfil quando equipado (tema vai no servidor). */
-export const CAMPO_PERFIL = { moldura: 'moldura', icone: 'icone', placa: 'placa', som: 'somEntrada', efeito: 'efeitoPerfil' } as const;
+export const CAMPO_PERFIL = { moldura: 'moldura', icone: 'icone', placa: 'placa', som: 'somEntrada', efeito: 'efeitoPerfil', identidade: 'identidade' } as const;
 export type TipoPerfil = keyof typeof CAMPO_PERFIL;
 export type Raridade = 'comum' | 'rara' | 'epica' | 'lendaria';
 // incluiPlano: vem de graça com o plano (não vende; some se o plano acabar)
@@ -17,6 +17,7 @@ const PRECO = {
   som: { comum: 2000, rara: 3000, epica: 4000, lendaria: 5000 },
   tema: { comum: 4000, rara: 5000, epica: 8000, lendaria: 12000 },
   efeito: { comum: 1500, rara: 3000, epica: 5000, lendaria: 9000 },
+  identidade: { comum: 1500, rara: 3000, epica: 5000, lendaria: 8000 },
 } as const;
 const it = (tipo: TipoItem, id: string, nome: string, raridade: Raridade, extra: Partial<Item> = {}): Item =>
   ({ id, tipo, nome, raridade, preco: PRECO[tipo][raridade], ...extra });
@@ -77,6 +78,15 @@ export const CATALOGO: Item[] = [
   it('icone', 'i-cadeado', 'Escudo', 'rara'),
   it('icone', 'i-velocimetro', 'Turbo', 'epica'),
   // Placas: a faixa de cor atrás do nome
+  // Placas de identificação: faixa atrás da foto e do nome na lista de membros e nas DMs (anima ao passar o mouse)
+  it('identidade', 'n-mare', 'Maré Neon', 'rara'),
+  it('identidade', 'n-vagalume', 'Vaga-lumes', 'rara'),
+  it('identidade', 'n-sakura', 'Pétalas', 'rara'),
+  it('identidade', 'n-chama', 'Chama Viva', 'epica'),
+  it('identidade', 'n-nebulosa', 'Nebulosa', 'epica'),
+  it('identidade', 'n-neon', 'Cidade Neon', 'epica'),
+  it('identidade', 'n-aurora', 'Aurora', 'lendaria'),
+  it('identidade', 'n-holograma', 'Holograma', 'lendaria'),
   it('placa', 'p-violeta', 'Violeta', 'comum'),
   it('placa', 'p-brasa', 'Brasa', 'comum'),
   it('placa', 'p-oceano', 'Oceano', 'comum'),

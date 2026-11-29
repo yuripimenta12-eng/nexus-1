@@ -13,6 +13,7 @@ import { margemFotoCartao } from '@/lib/itens';
 import { EmblemaBeta, SeloBeta } from '@/components/ui/emblema-beta';
 import { SeloStaff } from '@/components/ui/selo-staff';
 import { FaixaConquistas } from '@/components/voice/placar';
+import { PlacaIdentidade } from '@/components/nex/placa-identidade';
 import { EmblemaPlano, SeloPlano } from '@/components/ui/selo-plano';
 import { cn } from '@/lib/utils';
 import { corSegura } from '@/lib/seguro';
@@ -225,10 +226,11 @@ function MemberGroup({ title, count, members, muted, onSelect }: {
               key={m.userId}
               onClick={() => onSelect(m)}
               className={cn(
-                'group w-full text-left flex items-center gap-2.5 px-2 py-1.5 rounded-lg cursor-pointer transition-colors hover:bg-white/5',
+                'group relative isolate w-full text-left flex items-center gap-2.5 px-2 py-1.5 rounded-lg cursor-pointer transition-colors hover:bg-white/5',
                 muted && 'opacity-45 hover:opacity-100',
               )}
             >
+              <PlacaIdentidade id={(m.user.profile as any)?.identidade} />
               <div className="relative shrink-0">
                 <Avatar src={m.user.profile?.avatarUrl} name={name} size="sm" moldura={(m.user.profile as any)?.moldura} />
                 <span

@@ -158,7 +158,7 @@ export function BauArte({ cor, className, aberto, id: bauId }: { cor: string; cl
   );
 }
 
-const TIPO_NOME: Record<TipoItem, string> = { moldura: 'Moldura', icone: 'Ícone', efeito: 'Efeito de perfil', placa: 'Placa', som: 'Som de entrada' } as Record<TipoItem, string>;
+const TIPO_NOME: Record<TipoItem, string> = { moldura: 'Moldura', icone: 'Ícone', efeito: 'Efeito de perfil', placa: 'Placa', som: 'Som de entrada', identidade: 'Placa de identificação' } as Record<TipoItem, string>;
 
 function PremioGrande({ item, nex, nome, avatar }: { item: ItemP | null; nex: number | null; nome: string; avatar?: string | null }) {
   if (!item) return <MoedaNex className="w-28 h-28 drop-shadow-[0_10px_30px_rgba(255,138,61,0.6)]" />;

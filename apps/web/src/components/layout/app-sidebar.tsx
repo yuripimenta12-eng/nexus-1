@@ -1,5 +1,6 @@
 'use client';
 
+import { PlacaIdentidade } from '@/components/nex/placa-identidade';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
@@ -886,10 +887,11 @@ function DMSidebar() {
               key={p.id}
               onClick={() => router.push(`/app/dms/${p.id}`)}
               className={cn(
-                'w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-left transition-colors',
+                'relative isolate w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-left transition-colors',
                 activePartner === p.id ? 'bg-white/10' : 'hover:bg-white/5',
               )}
             >
+              <PlacaIdentidade id={p?.profile?.identidade} />
               <div className="relative shrink-0">
                 <Avatar src={p?.profile?.avatarUrl} name={name} size="sm" moldura={p?.profile?.moldura} />
                 <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[var(--th-side)]"

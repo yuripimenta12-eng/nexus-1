@@ -132,6 +132,7 @@ model Profile {
   placa          String?    @db.VarChar(40)
   somEntrada     String?    @db.VarChar(40)
   efeitoPerfil   String?    @db.VarChar(40)
+  identidade     String?    @db.VarChar(40) // placa de identificação: faixa atrás da foto e do nome nas listas
   // Zoeiras na call: aceita receber? escudo ativo até quando?
   receberZoeiras Boolean    @default(true)
   escudoAte      DateTime?

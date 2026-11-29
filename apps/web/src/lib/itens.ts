@@ -1,6 +1,8 @@
 // Visual dos itens da loja Nex (mesmos ids do catálogo do servidor: src/loja/loja.catalogo.ts).
 export type Raridade = 'comum' | 'rara' | 'epica' | 'lendaria';
-export type TipoItem = 'moldura' | 'icone' | 'placa' | 'som' | 'tema' | 'efeito';
+import type { TipoCena } from '@/components/nex/aura-shader';
+
+export type TipoItem = 'moldura' | 'icone' | 'placa' | 'som' | 'tema' | 'efeito' | 'identidade';
 
 // Temas de servidor: cores da miniatura na loja (as de verdade ficam em globals.css)
 export const TEMAS: Record<string, { fundo: string; lado: string; painel: string; brilho: string }> = {
@@ -306,4 +308,18 @@ export const PLACAS: Record<string, string> = {
   'p-galaxia': 'radial-gradient(circle at 20% 50%,rgba(255,255,255,.35) 0 1px,transparent 2px),linear-gradient(90deg,rgba(29,75,255,.6),rgba(122,44,255,.45),rgba(255,77,216,.3))',
   'p-arco-iris': 'linear-gradient(90deg,rgba(255,59,107,.5),rgba(255,210,59,.45),rgba(59,255,138,.4),rgba(59,196,255,.4),rgba(162,59,255,.45))',
   'p-natal': 'repeating-linear-gradient(135deg,rgba(255,46,59,.55) 0 8px,rgba(255,255,255,.25) 8px 12px,rgba(31,138,59,.5) 12px 20px)',
+};
+
+// Placas de identificação: faixa atrás da foto e do nome na lista de membros e nas DMs.
+// arte: public/itens/identidade/<id>.webp (960x192, enfeite à direita); sem arte, o degradê + a cena desenham tudo.
+// A cena só anima com o mouse em cima da linha (parada no resto do tempo, para a lista não pesar).
+export const IDENTIDADES: Record<string, { arte?: boolean; fundo: string; cena: TipoCena; cores?: string[] }> = {
+  'n-nebulosa': { arte: true, fundo: '#0b0718', cena: 'n-brilho', cores: ['#b366ff', '#ff6ad5', '#cfe3ff'] },
+  'n-neon': { arte: true, fundo: '#120726', cena: 'n-brilho', cores: ['#ff3d9a', '#3ee0ff', '#ffd1f0'] },
+  'n-aurora': { arte: true, fundo: '#04141c', cena: 'n-brilho', cores: ['#3dffb0', '#b366ff', '#e6fff6'] },
+  'n-chama': { fundo: 'linear-gradient(90deg,#140806 0%,#260b06 55%,#3f1206 100%)', cena: 'n-chama' },
+  'n-mare': { fundo: 'linear-gradient(90deg,#03101a 0%,#05202e 60%,#073343 100%)', cena: 'n-mare' },
+  'n-vagalume': { fundo: 'linear-gradient(90deg,#050b07 0%,#0a1a10 60%,#10291b 100%)', cena: 'n-vagalume' },
+  'n-sakura': { fundo: 'linear-gradient(90deg,#1a0b16 0%,#33122a 60%,#4d1a3a 100%)', cena: 'n-sakura' },
+  'n-holograma': { fundo: 'linear-gradient(90deg,#0d0a1a 0%,#1b1334 60%,#271b4b 100%)', cena: 'n-holo' },
 };

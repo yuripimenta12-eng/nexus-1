@@ -11,7 +11,8 @@ import { assinar } from './aura-moldura';
 
 export type TipoCena = 'bau-estreia' | 'bau-aco' | 'bau-neon' | 'bau-som' | 'bau-natal' | 'bau-joias' | 'bau-real' | 'bau-cosmico'
   | 'ef-nevoa' | 'ef-raios' | 'ef-estrelas' | 'ef-aurora' | 'ef-neve'
-  | 't-neblina' | 't-arcade' | 't-sakura' | 't-mar' | 't-aurora' | 't-84';
+  | 't-neblina' | 't-arcade' | 't-sakura' | 't-mar' | 't-aurora' | 't-84'
+  | 'n-chama' | 'n-mare' | 'n-vagalume' | 'n-sakura' | 'n-holo' | 'n-brilho';
 export type TipoShader = 'fogo-hd' | 'energia-hd' | 'dragao' | 'vanguarda' | 'rubi' | 'imperial' | 'kit' | TipoCena;
 
 // Kit de efeitos (shader "kit"): blocos ligados por moldura em lib/itens.ts (MOLDURA_SHADER).
@@ -55,6 +56,12 @@ export const CORES_SHADER: Record<TipoShader, string[]> = {
   't-mar': ['#19c2c2', '#7dfff0', '#b366ff'],
   't-aurora': ['#3dffb0', '#7a2cff', '#00d4ff'],
   't-84': ['#ff6a3d', '#ff3d9a', '#ffd23d'],
+  'n-chama': ['#ff4d00', '#ffb23d', '#fff1b0'],
+  'n-mare': ['#19c2c2', '#3ee0ff', '#d6fffb'],
+  'n-vagalume': ['#c8ff5a', '#fff6a8', '#3f9a62'],
+  'n-sakura': ['#ff8cc6', '#ffd1e6', '#ffb070'],
+  'n-holo': ['#b366ff', '#3ee0ff', '#ffffff'],
+  'n-brilho': ['#b366ff', '#ff6ad5', '#ffffff'],
 };
 
 const MAX = 512; // lado máximo desenhado (px); fotos maiores são esticadas pelo drawImage
@@ -782,6 +789,111 @@ void main(){
   vec3 cor = corSol * sol + uC0 * halo + uC1 * grade + vec3(1.0) * estrelas;
   sairEfeito(cor, sol + halo + grade + estrelas);
 }`,
+  // ---------- placas de identificação (faixa baixa e larga: 1 = altura da faixa) ----------
+  // Chama Viva: fogo subindo pela direita, com brasas voando
+  'n-chama': `
+void main(){
+  vec2 u = cenaUV(); float asp = uRes.x / uRes.y; vec2 p = vec2(u.x * asp, u.y);
+  float dir = smoothstep(0.3, 1.0, u.x);
+  float n = fbm(vec3(p.x * 3.4, p.y * 1.5 - uT * 1.9, uT * 0.3));
+  float linguas = 0.45 + 0.55 * pow(0.5 + 0.5 * sin(p.x * 6.5 + n * 5.0 + uT * 0.6), 1.5);
+  float alt = (0.25 + dir * 0.95) * linguas;
+  float chama = smoothstep(alt, alt - 0.32, u.y + (n - 0.5) * 0.5) * dir;
+  float nucleo = smoothstep(0.5, 1.0, chama) * smoothstep(0.55, 0.0, u.y);
+  float brasas = pontos(p, 4.0, 7.0, vec2(-0.08, 0.45), 70.0) * smoothstep(0.25, 0.9, u.x) * 1.4;
+  vec3 cor = mix(uC0, uC1, nucleo) * chama + uC2 * nucleo * 0.7 + uC1 * brasas;
+  sairEfeito(cor, chama * 0.95 + brasas);
+}`,
+  // Maré Neon: três ondas de luz correndo, com plâncton brilhando
+  'n-mare': `
+void main(){
+  vec2 u = cenaUV(); float asp = uRes.x / uRes.y; vec2 p = vec2(u.x * asp, u.y);
+  float a = 0.0; vec3 cor = vec3(0.0);
+  for (int k = 0; k < 3; k++) {
+    float fk = float(k);
+    float y = 0.22 + fk * 0.24 + 0.1 * sin(p.x * (1.4 + fk * 0.5) - uT * (1.1 + fk * 0.35) + fk * 2.0) + 0.04 * sin(p.x * 4.5 + uT * 1.8);
+    float d = u.y - y;
+    float linha = exp(-abs(d) * 28.0) + (d < 0.0 ? exp(d * 5.0) * 0.14 : 0.0);
+    float f = linha * (0.3 + 0.7 * smoothstep(0.15, 1.0, u.x)) * 0.85;
+    cor += mix(uC0, uC1, fk * 0.5) * f; a += f;
+  }
+  float plancton = pontos(p, 5.0, 3.0, vec2(0.06, 0.02), 90.0) * smoothstep(0.1, 0.9, u.x) * 1.3;
+  sairEfeito(cor + uC2 * plancton, a + plancton);
+}`,
+  // Vaga-lumes: luzinhas passeando e piscando, névoa baixa
+  'n-vagalume': `
+void main(){
+  vec2 u = cenaUV(); float asp = uRes.x / uRes.y; vec2 p = vec2(u.x * asp, u.y);
+  float luz = 0.0;
+  for (int k = 0; k < 14; k++) {
+    float fk = float(k);
+    float r1 = h(vec3(fk, 1.0, 3.0)), r2 = h(vec3(fk, 2.0, 7.0)), r3 = h(vec3(fk, 5.0, 1.0));
+    vec2 c = vec2((0.25 + 0.75 * r1) * asp + sin(uT * (0.25 + r2 * 0.35) + fk) * 0.4, 0.5 + sin(uT * (0.45 + r3 * 0.5) + fk * 1.7) * 0.32);
+    float pisca = smoothstep(0.15, 1.0, sin(uT * (0.9 + r3) + fk * 3.0) * 0.5 + 0.5);
+    float d = length(p - c);
+    luz += (exp(-d * 38.0) * 1.5 + exp(-d * 8.0) * 0.22) * pisca;
+  }
+  float nevoa = fbm(vec3(p * 1.4 + vec2(uT * 0.06, 0.0), uT * 0.05)) * smoothstep(0.65, 0.0, u.y) * 0.3;
+  sairEfeito(uC0 * luz + uC1 * luz * luz * 0.3 + uC2 * nevoa, luz + nevoa);
+}`,
+  // Pétalas: galho de luz rosa à direita e pétalas grandes caindo e girando
+  'n-sakura': `
+float petala(vec2 p, float N, float sem, float vel){
+  vec2 g = p * N + vec2(sin(uT * 0.6 + p.y * 2.0) * 0.4 - uT * 0.25 * N, uT * vel * N), id = floor(g), f = fract(g) - 0.5;
+  float r1 = h(vec3(id, sem)), r2 = h(vec3(id, sem + 1.7)), r3 = h(vec3(id, sem + 4.1));
+  if (r3 < 0.45) return 0.0;
+  vec2 d = f - (vec2(r1, r2) - 0.5) * 0.45;
+  float ang = uT * (0.8 + r1 * 1.6) + r2 * 6.28;
+  vec2 q = vec2(d.x * cos(ang) - d.y * sin(ang), d.x * sin(ang) + d.y * cos(ang));
+  float giro = 0.35 + 0.65 * abs(sin(uT * 1.5 + r3 * 9.0));
+  return exp(-(q.x * q.x * 26.0 / giro + q.y * q.y * 70.0));
+}
+// florzinha de 5 pétalas (d em alturas da faixa, r = tamanho)
+float flor(vec2 d, float r){
+  float a = atan(d.y, d.x), l = length(d) / r;
+  float borda = 0.62 + 0.38 * abs(cos(a * 2.5));
+  return smoothstep(borda, borda - 0.18, l) * (0.65 + 0.35 * smoothstep(0.0, 0.5, l));
+}
+void main(){
+  vec2 u = cenaUV(); float asp = uRes.x / uRes.y; vec2 p = vec2(u.x * asp, u.y);
+  float lado = smoothstep(0.15, 0.95, u.x);
+  float pt = (petala(p, 1.6, 1.0, 0.18) + petala(p, 2.6, 6.0, 0.14) * 0.7) * (0.35 + 0.65 * lado);
+  float luz = exp(-length((u - vec2(0.92, 0.6)) * vec2(asp, 1.0)) * 1.6) * 0.55;
+  // cacho de flores balançando de leve na ponta direita
+  float fl = 0.0;
+  for (int k = 0; k < 6; k++) {
+    float fk = float(k);
+    vec2 c = vec2(asp - 0.18 - fk * 0.26 - h(vec3(fk, 3.0, 1.0)) * 0.1, 0.25 + h(vec3(fk, 7.0, 2.0)) * 0.55 + sin(uT * 0.8 + fk) * 0.02);
+    fl = max(fl, flor(p - c, 0.16 + 0.08 * h(vec3(fk, 9.0, 4.0))));
+  }
+  vec3 cor = mix(uC0, uC1, 0.35) * pt + uC2 * luz + mix(uC0, uC1, 0.55) * fl;
+  sairEfeito(cor, pt * 0.95 + luz + fl * 0.9);
+}`,
+  // Holograma: faixas de arco-íris correndo na diagonal, risco de luz e cintilas
+  'n-holo': `
+void main(){
+  vec2 u = cenaUV(); float asp = uRes.x / uRes.y; vec2 p = vec2(u.x * asp, u.y);
+  float diag = p.x * 0.55 + p.y * 0.9 - uT * 0.4;
+  vec3 iris = 0.5 + 0.5 * cos(6.283 * (diag * 0.45 + vec3(0.0, 0.33, 0.67)));
+  float faixa = 0.25 + 0.75 * pow(0.5 + 0.5 * sin(diag * 3.5), 3.0);
+  float lado = smoothstep(0.1, 1.0, u.x);
+  float risco = exp(-abs(fract((u.x + u.y * 0.12) * 0.7 - uT * 0.22) - 0.5) * 26.0) * 0.8;
+  float glint = pontos(p, 4.0, 2.0, vec2(0.0), 120.0) * 1.3;
+  vec3 cor = mix(uC0, iris, 0.8) * faixa * lado + vec3(1.0) * risco * 0.5 + uC2 * glint;
+  sairEfeito(cor, faixa * lado * 0.85 + risco * 0.4 + glint);
+}`,
+  // Brilho (por cima das placas com arte): luz varrendo e estrelinhas de 4 pontas piscando
+  'n-brilho': `
+void main(){
+  vec2 u = cenaUV(); float asp = uRes.x / uRes.y; vec2 p = vec2(u.x * asp, u.y);
+  float varre = exp(-abs(fract((u.x + u.y * 0.15) * 0.8 - uT * 0.3) - 0.5) * 22.0) * 0.5;
+  vec2 g = p * 2.6, id = floor(g), f = fract(g) - 0.5;
+  float r1 = h(vec3(id, 4.0)), r2 = h(vec3(id, 8.0));
+  float vida = sin(uT * (1.4 + r2) + r1 * 20.0);
+  float cint = step(0.4, r1) * min(estrela4(f - (vec2(r1, r2) - 0.5) * 0.5, 20.0), 1.5) * smoothstep(0.3, 1.0, vida) * smoothstep(0.2, 0.8, u.x);
+  vec3 cor = mix(uC0, uC1, u.x) * varre + mix(uC2, vec3(1.0), 0.5) * cint;
+  sairEfeito(cor, varre + cint);
+}`,
 };
 
 // ---------- o WebGL único ----------
@@ -955,7 +1067,7 @@ export function AuraShader({ tipo, cores, escala = 1.45, arte, kit }: { tipo: Ti
 }
 
 /** Cena em shader que preenche o pai (que precisa ser "relative"): fundo animado dos baús. */
-export function CenaShader({ tipo, cores: coresProp, className }: { tipo: TipoCena; cores?: string[]; className?: string }) {
+export function CenaShader({ tipo, cores: coresProp, className, parado }: { tipo: TipoCena; cores?: string[]; className?: string; parado?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const chave = (coresProp ?? CORES_SHADER[tipo]).join(',');
   useEffect(() => {
@@ -967,11 +1079,13 @@ export function CenaShader({ tipo, cores: coresProp, className }: { tipo: TipoCe
       const r = cv.getBoundingClientRect();
       cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
     };
+    // parado: um quadro só (e de novo quando muda de tamanho, que apaga o canvas)
+    const estatico = parado || menosMovimento();
     medir();
-    const ro = new ResizeObserver(medir);
+    const ro = new ResizeObserver(() => { medir(); if (estatico) desenharShader(tipo, ctx, 3, 1, cores); });
     ro.observe(cv);
     const inicio = performance.now();
-    if (menosMovimento()) { desenharShader(tipo, ctx, 3, 1, cores); return () => ro.disconnect(); }
+    if (estatico) { desenharShader(tipo, ctx, 3, 1, cores); return () => ro.disconnect(); }
     let sair: (() => void) | null = null;
     const passo = (agora: number) => { desenharShader(tipo, ctx, (agora - inicio) / 1000, 1, cores); };
     const io = new IntersectionObserver(([e]) => {
@@ -980,6 +1094,6 @@ export function CenaShader({ tipo, cores: coresProp, className }: { tipo: TipoCe
     });
     io.observe(cv);
     return () => { sair?.(); io.disconnect(); ro.disconnect(); };
-  }, [tipo, chave]);
+  }, [tipo, chave, parado]);
   return <canvas ref={ref} aria-hidden className={`pointer-events-none absolute inset-0 h-full w-full ${className ?? ''}`} />;
 }

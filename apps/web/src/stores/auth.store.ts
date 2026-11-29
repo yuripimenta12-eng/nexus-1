@@ -25,7 +25,7 @@ export interface User {
     status: 'ONLINE' | 'AWAY' | 'BUSY' | 'OFFLINE';
     customStatus: string | null;
     // Loja e perfil gamer (podem não vir em versões antigas do servidor)
-    moldura?: string | null; icone?: string | null; placa?: string | null; efeitoPerfil?: string | null;
+    moldura?: string | null; icone?: string | null; placa?: string | null; efeitoPerfil?: string | null; identidade?: string | null;
     corNome?: string | null; procurandoDuo?: boolean;
     jogos?: { jogo: string; rank?: string; nick?: string }[] | null;
     conexoes?: Partial<Record<string, string>> | null;

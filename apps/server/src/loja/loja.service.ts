@@ -7,7 +7,7 @@ import { BAUS, bauPorId, bauAtivo, sortearPremio, somaPesos } from './loja.baus'
 import { CAIXAS_PRISMA, PACOTES_PRISMA, caixaPorId, precoCaixa } from './loja.prisma';
 import type { Prisma } from '@prisma/client';
 
-const TIPOS: TipoPerfil[] = ['moldura', 'icone', 'placa', 'som', 'efeito'];
+const TIPOS: TipoPerfil[] = ['moldura', 'icone', 'placa', 'som', 'efeito', 'identidade'];
 const valido = (p: { expiraEm: Date | null }) => !p.expiraEm || p.expiraEm.getTime() > Date.now();
 const incluso = (exigido: Plano | undefined, plano: Plano) => !!exigido && planoCobre(plano, exigido);
 
@@ -20,7 +20,7 @@ export class LojaService {
     const [carteira, posses, perfil, user] = await Promise.all([
       this.prisma.carteira.findUnique({ where: { userId }, select: { saldo: true, prismas: true } }),
       this.prisma.itemPosse.findMany({ where: { userId }, select: { itemId: true, expiraEm: true } }),
-      this.prisma.profile.findUnique({ where: { userId }, select: { moldura: true, icone: true, placa: true, somEntrada: true, efeitoPerfil: true } }),
+      this.prisma.profile.findUnique({ where: { userId }, select: { moldura: true, icone: true, placa: true, somEntrada: true, efeitoPerfil: true, identidade: true } }),
       this.prisma.user.findUnique({ where: { id: userId }, select: { plano: true, planoAte: true, isAdmin: true, isStaff: true } }),
     ]);
     const tem = new Map(posses.filter(valido).map(p => [p.itemId, p.expiraEm]));
@@ -31,7 +31,7 @@ export class LojaService {
       plano,
       pacotesPrisma: PACOTES_PRISMA,
       caixasPrisma: CAIXAS_PRISMA.map(c => ({ ...c, precoPraVoce: precoCaixa(c, id => tem.has(id)), temTudo: c.itens.every(id => tem.has(id)) })),
-      equipados: { moldura: perfil?.moldura ?? null, icone: perfil?.icone ?? null, placa: perfil?.placa ?? null, som: perfil?.somEntrada ?? null, efeito: perfil?.efeitoPerfil ?? null },
+      equipados: { moldura: perfil?.moldura ?? null, icone: perfil?.icone ?? null, placa: perfil?.placa ?? null, som: perfil?.somEntrada ?? null, efeito: perfil?.efeitoPerfil ?? null, identidade: perfil?.identidade ?? null },
       itens: CATALOGO.filter(i => !i.soStaff || user?.isAdmin || user?.isStaff)
         .map(i => ({ ...i, possui: tem.has(i.id) || incluso(i.incluiPlano, plano) || !!i.soStaff, expiraEm: tem.get(i.id) ?? null })),
     };

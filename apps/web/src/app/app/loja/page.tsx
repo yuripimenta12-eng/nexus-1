@@ -2,6 +2,7 @@
 
 // Loja Nexus: gasta os Nex ganhos na presença, roleta e missões.
 // Quem decide preço, saldo e posse é o servidor (/loja); aqui só mostra.
+import { PlacaIdentidade } from '@/components/nex/placa-identidade';
 import { CenaShader, type TipoCena } from '@/components/nex/aura-shader';
 import { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -37,6 +38,7 @@ const SECOES = [
   { id: 'moldura', nome: 'Molduras', arte: 'molduras' },
   { id: 'icone', nome: 'Ícones', arte: 'icone' },
   { id: 'placa', nome: 'Placas do nome', arte: 'placa' },
+  { id: 'identidade', nome: 'Placas de identificação', arte: 'placa' },
   { id: 'efeito', nome: 'Efeitos de perfil', arte: 'efeito' },
   { id: 'som', nome: 'Sons de entrada', arte: 'som' },
   { id: 'tema', nome: 'Temas de servidor', arte: 'tema' },
@@ -74,6 +76,7 @@ export default function LojaPage() {
     icone: provando?.tipo === 'icone' ? provando.id : dados?.equipados.icone,
     placa: provando?.tipo === 'placa' ? provando.id : dados?.equipados.placa,
     efeito: provando?.tipo === 'efeito' ? provando.id : dados?.equipados.efeito,
+    identidade: provando?.tipo === 'identidade' ? provando.id : dados?.equipados.identidade,
   };
   const nome = user?.profile?.displayName || user?.username || 'Você';
 
@@ -218,7 +221,8 @@ export default function LojaPage() {
             <div className="mt-3"><CartaoPrevia visual={visual} /></div>
             <div className="mt-5 rounded-xl bg-black/25 p-3 space-y-2">
               <p className="text-[10px] font-black uppercase tracking-wider text-[#8d82a0]">Na lista de membros</p>
-              <div className="flex items-center gap-2.5">
+              <div className="relative isolate flex items-center gap-2.5 rounded-lg px-2 py-1.5">
+                <PlacaIdentidade id={visual.identidade} animada />
                 <Avatar src={user?.profile?.avatarUrl} name={nome} size="sm" moldura={visual.moldura} />
                 <NomeComItens nome={nome} icone={visual.icone} placa={visual.placa} className="text-sm font-bold text-[#e6dff0]" />
               </div>
@@ -455,12 +459,19 @@ function PreviaItem({ item, nome, avatar }: { item: ItemLoja; nome: string; avat
       <EfeitoPerfil id={item.id} />
     </div>
   );
+  if (item.tipo === 'identidade') return (
+    <div className="relative isolate w-[190px] flex items-center gap-2 rounded-lg px-2 py-1.5 shadow-[0_10px_24px_rgba(0,0,0,0.45)]">
+      <PlacaIdentidade id={item.id} animada />
+      <Foto src={avatar} nome={nome} tamanho={30} />
+      <span className="text-white text-[13px] font-bold truncate">{nome}</span>
+    </div>
+  );
   return <NomeComItens nome={nome} placa={item.id} className="text-white text-base font-black max-w-[90%]" />;
 }
 
 type Visual = Partial<Record<TipoItem, string | null | undefined>>;
 // Tipos que abrem a janela grande ao clicar (tema e som têm o próprio jeito)
-const TEM_PREVIA = new Set<TipoItem>(['moldura', 'icone', 'placa', 'efeito']);
+const TEM_PREVIA = new Set<TipoItem>(['moldura', 'icone', 'placa', 'efeito', 'identidade']);
 
 /** Foto redonda de qualquer tamanho, com a moldura por cima. */
 function Foto({ src, nome, tamanho, moldura }: { src?: string | null; nome: string; tamanho: number; moldura?: string | null }) {
@@ -519,6 +530,13 @@ function PreviaGrande({ item, visual, onFechar, children }: { item: ItemLoja; vi
             {item.tipo === 'moldura' ? <Foto src={pf?.avatarUrl} nome={nome} tamanho={132} moldura={item.id} />
               : item.tipo === 'icone' ? <ArteIcone id={item.id} tamanho={120} className="drop-shadow-[0_10px_24px_rgba(0,0,0,0.55)]" />
               : item.tipo === 'placa' ? <NomeComItens nome={nome} placa={item.id} className="text-white text-2xl font-black" />
+              : item.tipo === 'identidade' ? (
+                <div className="relative isolate w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5">
+                  <PlacaIdentidade id={item.id} animada />
+                  <Foto src={pf?.avatarUrl} nome={nome} tamanho={40} moldura={visual.moldura} />
+                  <div className="min-w-0"><p className="text-white font-bold truncate">{nome}</p><p className="text-[11px] text-white/60">Online</p></div>
+                </div>
+              )
               : <div className="relative w-[200px] h-[150px] rounded-2xl overflow-hidden border border-white/10 bg-[#0d0915]"><EfeitoPerfil id={item.id} /></div>}
           </div>
           <p className="mt-4 text-[10px] font-black uppercase tracking-wider" style={{ color: r.cor }}>◆ {r.nome}</p>
@@ -531,6 +549,16 @@ function PreviaGrande({ item, visual, onFechar, children }: { item: ItemLoja; vi
           <div className="absolute inset-0 opacity-60" style={{ background: `radial-gradient(60% 60% at 50% 40%, ${r.cor}33, transparent 70%)` }} />
           <span className="absolute top-4 left-4 text-[11px] font-black px-2.5 py-1 rounded-full bg-black/40 text-white/90">Como fica em você</span>
           <div className="relative w-full max-w-[300px]"><CartaoPrevia visual={visual} tamanhoFoto={80} /></div>
+          {visual.identidade && (
+            <div className="relative w-full max-w-[260px] rounded-[14px] bg-[#1a1326]/95 border border-white/10 p-2 shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
+              <p className="px-1 pb-1 text-[10px] font-black uppercase tracking-wider text-[#8d82a0]">Na lista de membros</p>
+              <div className="relative isolate flex items-center gap-2.5 rounded-lg px-2 py-1.5">
+                <PlacaIdentidade id={visual.identidade} animada />
+                <Foto src={pf?.avatarUrl} nome={nome} tamanho={32} moldura={visual.moldura} />
+                <NomeComItens nome={nome} icone={visual.icone} placa={visual.placa} corNome={corNomeDe(user)} className="text-sm font-bold text-white" />
+              </div>
+            </div>
+          )}
           <div className="relative w-full max-w-[340px] rounded-[14px] bg-[#1a1326]/95 border border-white/10 p-3 flex gap-2.5 shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
             <Foto src={pf?.avatarUrl} nome={nome} tamanho={36} moldura={visual.moldura} />
             <div className="min-w-0">
@@ -553,4 +581,5 @@ const DESCRICAO: Partial<Record<TipoItem, string>> = {
   icone: 'Aparece ao lado do seu nome na lista, no chat e na call.',
   placa: 'Uma faixa colorida atrás do seu nome.',
   efeito: 'Uma animação por cima do seu perfil quando alguém abre ele.',
+  identidade: 'Uma faixa com arte atrás da sua foto e do seu nome na lista de membros e nas conversas. Ganha vida quando passam o mouse.',
 };
