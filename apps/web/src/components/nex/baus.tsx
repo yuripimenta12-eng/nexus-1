@@ -197,6 +197,99 @@ export function BannerEvento({ onAbrir }: { onAbrir: () => void }) {
   );
 }
 
+const ORDEM_RAR: Raridade[] = ['comum', 'rara', 'epica', 'lendaria'];
+// borda 3D do botão: a cor do baú escurecida
+const escurecer = (hex: string, f: number) => {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgb(${Math.round(((n >> 16) & 255) * f)},${Math.round(((n >> 8) & 255) * f)},${Math.round((n & 255) * f)})`;
+};
+
+/** Cartão do baú na loja: vitrine com pedestal de luz, borda que acende onde o mouse está e botão 3D com o preço. */
+function CartaoBau({ b, aberto, onChances, onAbrir }: { b: BauLoja; aberto: boolean; onChances: () => void; onAbrir: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const mover = (e: React.MouseEvent) => {
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    el.style.setProperty('--my', `${e.clientY - r.top}px`);
+  };
+  const sempreItem = b.premios.length > 0 && b.premios.every(p => p.item);
+  const raridades = ORDEM_RAR.filter(r => b.premios.some(p => p.item?.raridade === r));
+  const melhor = raridades[raridades.length - 1];
+  const chip = 'inline-flex items-center gap-1 h-6 px-2.5 rounded-full text-[10px] font-black uppercase tracking-wider border backdrop-blur-md';
+  return (
+    <div ref={ref} onMouseMove={mover} className="nx-bau-card nx-bau-vitrine relative rounded-[22px] p-px" style={{ ['--c' as string]: b.cor }}>
+      <div className="relative h-full rounded-[21px] overflow-hidden flex flex-col"
+        style={{ background: `radial-gradient(120% 65% at 50% 0%, ${b.cor}33, transparent 58%), linear-gradient(180deg,#1a1327 0%,#0f0a17 100%)` }}>
+        <span aria-hidden className="nx-bau-luz" />
+        <span aria-hidden className="absolute inset-x-10 top-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${b.cor}, transparent)` }} />
+
+        <div className="absolute top-3 inset-x-3 z-[3] flex items-center justify-between gap-2">
+          {b.ate
+            ? <span className={chip} style={{ color: '#fff', background: '#ff3b3bd9', borderColor: '#ff8a8a' }}>● Natal · {faltam(b.ate)} dias</span>
+            : sempreItem
+              ? <span className={chip} style={{ color: '#e9ddff', background: 'rgba(20,12,34,0.55)', borderColor: 'rgba(255,255,255,0.14)' }}>✦ Sempre sai item</span>
+              : <span />}
+          {melhor && (
+            <span className={chip} style={{ color: RARIDADE[melhor].cor, background: `${RARIDADE[melhor].cor}1a`, borderColor: `${RARIDADE[melhor].cor}55` }}>
+              Até {RARIDADE[melhor].nome}
+            </span>
+          )}
+        </div>
+
+        {/* palco: cena do baú, facho de luz e pedestal */}
+        <div className="relative h-48">
+          {ARTE_BAUS.has(b.id) ? <CenaShader tipo={b.id as TipoCena} />
+            : ENERGIA[b.id] && <EfeitoPerfil tipo={ENERGIA[b.id].tipo} cores={ENERGIA[b.id].cores} />}
+          <span aria-hidden className="absolute left-1/2 bottom-7 -translate-x-1/2 w-[58%] h-28 opacity-50"
+            style={{ background: `linear-gradient(0deg, ${b.cor}55, transparent)`, clipPath: 'polygon(18% 100%, 82% 100%, 100% 0, 0 0)' }} />
+          <span aria-hidden className="nx-bau-chao absolute left-1/2 bottom-4 w-3/4 h-8 rounded-full blur-xl" style={{ background: b.cor }} />
+          <span aria-hidden className="absolute left-1/2 bottom-5 -translate-x-1/2 w-[66%] h-6 rounded-[50%] border"
+            style={{ borderColor: `${b.cor}88`, background: `radial-gradient(closest-side, ${b.cor}55, ${b.cor}10 70%, transparent)`, boxShadow: `0 0 24px ${b.cor}55, inset 0 0 12px ${b.cor}66` }} />
+          <BauArte id={b.id} cor={b.cor} className="nx-bau-arte relative z-[1] w-full h-full px-10 pt-10 pb-6 drop-shadow-[0_16px_26px_rgba(0,0,0,0.55)]" />
+        </div>
+
+        <span aria-hidden className="mx-4 h-px" style={{ background: `linear-gradient(90deg, transparent, ${b.cor}66, transparent)` }} />
+        <div className="relative px-4 pt-3 pb-4 flex-1 flex flex-col">
+          <b className="text-white text-xl font-black tracking-tight">{b.nome}</b>
+          <small className="mt-0.5 text-[12px] text-[#a99fc0] leading-snug">{b.desc}</small>
+          <button onClick={onChances} aria-expanded={aberto}
+            className="mt-3 self-start inline-flex items-center gap-2 h-7 pl-2 pr-2.5 rounded-full border border-white/10 bg-white/[0.04] text-[11px] font-bold text-[#d9cff0] hover:bg-white/[0.08] hover:text-white transition-colors">
+            <span className="flex -space-x-1">
+              {raridades.map(r => <span key={r} className="w-2.5 h-2.5 rounded-full ring-2 ring-[#140e1f]" style={{ background: RARIDADE[r].cor }} />)}
+              {!raridades.length && <MoedaNex className="w-3.5 h-3.5" />}
+            </span>
+            O que sai e as chances
+            <ChevronDown className={cn('w-3.5 h-3.5 transition-transform', aberto && 'rotate-180')} />
+          </button>
+          {aberto && (
+            <div className="mt-2 grid gap-1">
+              {b.premios.map((p, i) => (
+                <div key={i} className="flex items-center justify-between text-[12px] rounded-lg bg-black/30 border border-white/[0.05] px-2.5 py-1.5">
+                  <span className="flex items-center gap-2 min-w-0">
+                    {p.item ? <span className="w-2 h-2 rounded-full shrink-0" style={{ background: RARIDADE[p.item.raridade].cor, boxShadow: `0 0 6px ${RARIDADE[p.item.raridade].cor}` }} /> : <MoedaNex className="w-3.5 h-3.5" />}
+                    <span className="text-[#e6dff0] truncate">{p.item ? p.item.nome : `${formatarNex(p.nex || 0)} Nex`}</span>
+                  </span>
+                  <span className="text-[#a99fc0] tabular-nums">{p.chance}%</span>
+                </div>
+              ))}
+              <p className="text-[11px] text-[#8d82a0] mt-1">Item que você já tem vira metade do valor em Nex.</p>
+            </div>
+          )}
+          <div className="mt-auto pt-4">
+            <button onClick={onAbrir} className="nx-bau-btn w-full"
+              style={{ ['--c1' as string]: b.cor, ['--c2' as string]: '#7a2cff', ['--c3' as string]: escurecer(b.cor, 0.42) }}>
+              <span>Abrir baú</span>
+              <span className="nx-bau-preco"><MoedaNex className="w-5 h-5" />{formatarNex(b.preco)}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function SecaoBaus({ onMudou }: { onMudou: () => void }) {
   const { user } = useAuthStore();
   const nome = user?.profile?.displayName || user?.username || 'Você';
@@ -229,42 +322,7 @@ export function SecaoBaus({ onMudou }: { onMudou: () => void }) {
     <div className="space-y-3">
       <div className="grid gap-3 grid-cols-1 sm:grid-cols-[repeat(auto-fill,minmax(280px,1fr))]">
         {baus.map(b => (
-          <div key={b.id} className="nx-bau-card relative rounded-2xl border border-white/10 overflow-hidden flex flex-col"
-            style={{ background: `radial-gradient(circle at 50% 30%, ${b.cor}33, transparent 60%), linear-gradient(180deg,#1b1428,#130e1c)` }}>
-            {b.ate && <span className="absolute top-3 left-3 text-[10px] font-black px-2 py-1 rounded-full bg-[#ff3b3b] text-white">Natal · faltam {faltam(b.ate)} dias</span>}
-            <div className="relative h-40 mt-2">
-              <span aria-hidden className="nx-bau-chao absolute left-1/2 bottom-3 w-3/4 h-8 rounded-full blur-xl" style={{ background: b.cor }} />
-              {ARTE_BAUS.has(b.id) ? <CenaShader tipo={b.id as TipoCena} />
-                : ENERGIA[b.id] && <EfeitoPerfil tipo={ENERGIA[b.id].tipo} cores={ENERGIA[b.id].cores} />}
-              <BauArte id={b.id} cor={b.cor} className="nx-bau-arte relative z-[1] w-full h-full px-10 pt-8 pb-4 drop-shadow-[0_14px_24px_rgba(0,0,0,0.5)]" />
-            </div>
-            <div className="px-4 pb-4 flex-1 flex flex-col">
-              <b className="text-white text-lg font-black">{b.nome}</b>
-              <small className="text-[12px] text-[#a99fc0] leading-snug">{b.desc}</small>
-              <button onClick={() => setChances(chances === b.id ? null : b.id)} className="mt-2 flex items-center gap-1 text-[11px] font-bold text-[#c9a6ff] hover:text-white self-start">
-                Ver o que sai e as chances <ChevronDown className={cn('w-3.5 h-3.5 transition-transform', chances === b.id && 'rotate-180')} />
-              </button>
-              {chances === b.id && (
-                <div className="mt-2 grid gap-1">
-                  {b.premios.map((p, i) => (
-                    <div key={i} className="flex items-center justify-between text-[12px] rounded-lg bg-black/25 px-2.5 py-1.5">
-                      <span className="flex items-center gap-2 min-w-0">
-                        {p.item ? <span className="font-black text-[10px] uppercase" style={{ color: RARIDADE[p.item.raridade].cor }}>◆</span> : <MoedaNex className="w-3.5 h-3.5" />}
-                        <span className="text-[#e6dff0] truncate">{p.item ? p.item.nome : `${formatarNex(p.nex || 0)} Nex`}</span>
-                      </span>
-                      <span className="text-[#a99fc0] tabular-nums">{p.chance}%</span>
-                    </div>
-                  ))}
-                  <p className="text-[11px] text-[#8d82a0] mt-1">Item que você já tem vira metade do valor em Nex.</p>
-                </div>
-              )}
-              <button onClick={() => abrir(b)}
-                className="mt-auto pt-0 mt-3 h-11 rounded-[13px] text-sm font-black text-white flex items-center justify-center gap-2 border border-white/10 hover:brightness-110"
-                style={{ background: `linear-gradient(90deg, ${b.cor}cc, #7a2cffcc)` }}>
-                Abrir <MoedaNex className="w-5 h-5" /> {formatarNex(b.preco)}
-              </button>
-            </div>
-          </div>
+          <CartaoBau key={b.id} b={b} aberto={chances === b.id} onChances={() => setChances(chances === b.id ? null : b.id)} onAbrir={() => abrir(b)} />
         ))}
       </div>
       <p className="text-xs text-[#8d82a0]">Baús abrem só com Nex, que você ganha jogando e nunca é vendido por dinheiro. O sorteio é feito no servidor do Nexus.</p>
