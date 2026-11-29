@@ -45,36 +45,56 @@ export function SecaoPrisma({ prismas, pacotes, caixas, info, onMudou }: {
 
   return (
     <div className="mb-6 space-y-6">
-      <div className="relative overflow-hidden rounded-2xl border border-[#1f3d66] p-4 sm:p-5"
-        style={{ background: 'radial-gradient(ellipse at 15% 0%, rgba(63,182,255,0.25), transparent 60%), linear-gradient(135deg,#0c1830,#120d1c)' }}>
-        <div className="flex flex-wrap items-center gap-3">
-          <MoedaPrisma className="w-12 h-12" />
-          <div className="min-w-0 flex-1">
-            <h2 className="text-xl font-black text-white">Prisma</h2>
-            <p className="text-sm text-[#9cc4e8]">A moeda azul, comprada com dinheiro, para molduras, ícones, efeitos e caixas exclusivas. Não vira Nex e não passa para outra pessoa.</p>
-          </div>
-          <div className="text-right">
-            <p className="text-[10px] font-black uppercase tracking-wider text-[#7fa6c9]">Seu saldo</p>
-            <b className="flex items-center gap-1 text-2xl font-black text-white tabular-nums"><MoedaPrisma className="w-6 h-6" />{formatarNex(prismas)}</b>
-          </div>
-        </div>
-        <div className="mt-4 grid gap-3 grid-cols-2 lg:grid-cols-4">
-          {pacotes.map(p => (
-            <div key={p.id} className="rounded-xl border border-[#24476f] bg-[#0b1426]/80 p-3 text-center">
-              <MoedaPrisma className="w-10 h-10 mx-auto" />
-              <b className="block mt-1 text-lg font-black text-white tabular-nums">{formatarNex(p.prismas)} Prisma</b>
-              <span className={p.bonus ? 'text-[11px] font-bold text-[#5cffb0]' : 'text-[11px] text-[#7fa6c9]'}>{p.bonus ? `+${p.bonus} de bônus` : 'Pacote inicial'}</span>
-              <BotaoMoeda style={botaoAzul} moeda={<MoedaPrisma className="w-5 h-5" />}
-                onClick={() => pix?.ligado
-                  ? setPedido({ tipo: 'prisma', item: p.id })
-                  : toast('O pagamento por Pix está sendo ligado e chega logo. Enquanto isso, a equipe do Nexus pode colocar Prisma na sua conta.', 'info')}
-                className="mt-2 w-full h-9 rounded-[10px] text-sm font-black text-white hover:brightness-110 active:translate-y-[2px]">
-                R$ {p.reais.replace('.', ',')}
-              </BotaoMoeda>
+      {/* Capa da loja Prisma: baú de cristal à direita, texto à esquerda, pacotes em vidro por cima */}
+      <div className="relative isolate overflow-hidden rounded-[22px] border border-[#2a5a94] shadow-[0_20px_50px_rgba(10,40,110,0.35)]" style={{ background: '#050a1e' }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/itens/prisma/capa.webp" alt="" aria-hidden draggable={false}
+          className="absolute inset-x-0 top-0 -z-10 h-[260px] sm:h-[300px] w-full object-cover object-[72%_center] sm:object-right select-none" />
+        <div aria-hidden className="absolute inset-0 -z-10" style={{ background: 'linear-gradient(90deg, #050a1e 0%, rgba(5,10,30,0.9) 32%, rgba(5,10,30,0.35) 62%, rgba(5,10,30,0.05) 85%)' }} />
+        <div aria-hidden className="absolute inset-x-0 top-[150px] sm:top-[170px] bottom-0 -z-10" style={{ background: 'linear-gradient(180deg, transparent, #050a1e 130px)' }} />
+
+        <div className="p-5 sm:p-7">
+          <div className="flex items-start gap-4">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/itens/prisma/moeda.webp" alt="" aria-hidden draggable={false}
+              className="nx-bau-arte w-16 h-16 sm:w-20 sm:h-20 shrink-0 object-contain drop-shadow-[0_8px_22px_rgba(63,182,255,0.55)]" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#5cc8ff]">Coleção exclusiva</p>
+              <h2 className="text-3xl sm:text-4xl font-black leading-none bg-gradient-to-r from-white via-[#bfe9ff] to-[#5cc8ff] bg-clip-text text-transparent">Prisma</h2>
+              <p className="mt-2 max-w-md text-sm text-[#a9cdef]">A moeda azul, comprada com dinheiro, para molduras, ícones, efeitos, placas e caixas exclusivas. Não vira Nex e não passa para outra pessoa.</p>
             </div>
-          ))}
+          </div>
+          <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#5cc8ff]/30 bg-[#0b1a38]/70 px-3.5 py-1.5 backdrop-blur-md">
+            <span className="text-[10px] font-black uppercase tracking-wider text-[#7fa6c9]">Seu saldo</span>
+            <b className="flex items-center gap-1 text-lg font-black text-white tabular-nums"><MoedaPrisma className="w-5 h-5" />{formatarNex(prismas)}</b>
+          </div>
+
+          <div className="mt-6 sm:mt-24 grid gap-3 grid-cols-2 lg:grid-cols-4">
+            {pacotes.map((p, n) => (
+              <div key={p.id} className="relative rounded-2xl border border-[#3b6fb0]/50 bg-[#0a1630]/65 p-3 text-center backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                {p.bonus > 0 && <span className="absolute -top-2 right-2 rounded-full bg-[#5cffb0] px-2 py-0.5 text-[10px] font-black text-[#062014]">+{p.bonus}</span>}
+                {/* pilha de moedas cresce com o pacote */}
+                <div className="relative mx-auto h-12" style={{ width: 40 + n * 14 }}>
+                  {Array.from({ length: n + 1 }, (_, k) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img key={k} src="/itens/prisma/moeda.webp" alt="" aria-hidden draggable={false}
+                      className="absolute top-0 w-11 h-11 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.5)]" style={{ left: k * 14, top: k % 2 ? 4 : 0, zIndex: n + 1 - k }} />
+                  ))}
+                </div>
+                <b className="block mt-1 text-lg font-black text-white tabular-nums">{formatarNex(p.prismas)} Prisma</b>
+                <span className={p.bonus ? 'text-[11px] font-bold text-[#5cffb0]' : 'text-[11px] text-[#7fa6c9]'}>{p.bonus ? `+${p.bonus} de bônus` : 'Pacote inicial'}</span>
+                <BotaoMoeda style={botaoAzul} moeda={<MoedaPrisma className="w-5 h-5" />}
+                  onClick={() => pix?.ligado
+                    ? setPedido({ tipo: 'prisma', item: p.id })
+                    : toast('O pagamento por Pix está sendo ligado e chega logo. Enquanto isso, a equipe do Nexus pode colocar Prisma na sua conta.', 'info')}
+                  className="mt-2 w-full h-9 rounded-[10px] text-sm font-black text-white hover:brightness-110 active:translate-y-[2px]">
+                  R$ {p.reais.replace('.', ',')}
+                </BotaoMoeda>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-[11px] text-[#7fa6c9]">{pix?.ligado ? 'Pague com Pix e a Prisma cai na hora.' : 'Pagamento por Pix em breve.'} Comprou, a Prisma é sua; os itens comprados com ela ficam na sua conta.</p>
         </div>
-        <p className="mt-3 text-[11px] text-[#7fa6c9]">{pix?.ligado ? 'Pague com Pix e a Prisma cai na hora.' : 'Pagamento por Pix em breve.'} Comprou, a Prisma é sua; os itens comprados com ela ficam na sua conta.</p>
         {pedido && <PagarPix pedido={pedido} onClose={() => setPedido(null)} onPago={onMudou} />}
       </div>
 
