@@ -1552,8 +1552,8 @@ export default function VoicePage() {
               onClick={handleLeave}
               title="Sair da chamada"
               aria-label="Sair da chamada"
-              className="hidden sm:flex w-[66px] h-12 rounded-[15px] bg-[#ff405b] hover:bg-red-600 text-white
-                         items-center justify-center transition-all active:scale-95 ml-2"
+              className="nx-plastico nx-plastico-perigo hidden sm:flex w-[66px] h-12 rounded-[15px] border text-white
+                         items-center justify-center transition-all hover:-translate-y-0.5 active:scale-95 ml-2"
             >
               <PhoneOff className="w-5 h-5" />
             </button>
@@ -1564,7 +1564,7 @@ export default function VoicePage() {
               onClick={handleLeave}
               title="Sair da chamada"
               aria-label="Sair da chamada"
-              className="sm:hidden shrink-0 w-[56px] h-11 rounded-[14px] bg-[#ff405b] active:bg-red-600 text-white
+              className="nx-plastico nx-plastico-perigo sm:hidden shrink-0 w-[56px] h-11 rounded-[14px] border text-white
                          flex items-center justify-center transition-all active:scale-95"
             >
               <PhoneOff className="w-5 h-5" />

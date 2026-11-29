@@ -1,12 +1,13 @@
 'use client';
 
+import { StardustButton } from '@/components/ui/stardust-button';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Eye, EyeOff, Loader2, LogIn, User, Mail, Download } from 'lucide-react';
+import { Eye, EyeOff, Loader2, User, Mail, Download } from 'lucide-react';
 import { useAuthStore } from '@/stores/auth.store';
 import { DOWNLOAD_MAC, DOWNLOAD_WINDOWS, ehMac, isDesktopApp } from '@/lib/desktop';
 import { TwoFactorStep } from '@/components/auth/two-factor-step';
@@ -513,27 +514,13 @@ export default function LoginPage() {
           )}
 
           {/* Submit */}
-          <button
-            type="submit"
-            disabled={isLoading}
-            style={{
-              width: '100%', border: 'none', borderRadius: 13, padding: '14px', color: '#fff', fontWeight: 900,
-              cursor: isLoading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-              background: 'linear-gradient(110deg,#ff6a00,#ff4458 48%,#7a2cff)',
-              boxShadow: '0 10px 30px rgba(122,44,255,0.17)',
-              fontSize: 15, letterSpacing: 0.5,
-              opacity: isLoading ? 0.65 : 1,
-              transition: 'all 0.2s',
-            }}
-            onMouseEnter={e => { if (!isLoading) { (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(-2px)'; (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 14px 35px rgba(122,44,255,0.27)'; } }}
-            onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.transform = ''; (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 10px 30px rgba(122,44,255,0.17)'; }}
-          >
+          <StardustButton type="submit" disabled={isLoading}>
             {isLoading ? (
               <><Loader2 style={{ width: 16, height: 16, animation: 'spin 1s linear infinite' }} /> CONECTANDO...</>
             ) : (
-              <><LogIn style={{ width: 17, height: 17 }} /> ENTRAR NO NEXUS</>
+              'ENTRAR NO NEXUS'
             )}
-          </button>
+          </StardustButton>
 
           {/* Divider */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '24px 0', fontSize: 11, color: '#675d71' }}>
