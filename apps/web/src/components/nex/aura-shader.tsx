@@ -9,7 +9,8 @@ import { useEffect, useRef } from 'react';
 import { menosMovimento } from '@/lib/movimento';
 import { assinar } from './aura-moldura';
 
-export type TipoShader = 'fogo-hd' | 'energia-hd' | 'dragao' | 'vanguarda' | 'rubi' | 'imperial';
+export type TipoCena = 'bau-estreia' | 'bau-aco' | 'bau-neon' | 'bau-som' | 'bau-natal' | 'bau-joias' | 'bau-real' | 'bau-cosmico';
+export type TipoShader = 'fogo-hd' | 'energia-hd' | 'dragao' | 'vanguarda' | 'rubi' | 'imperial' | TipoCena;
 
 // Efeitos que leem a arte da moldura (textura) para seguir o desenho: ficam NA FRENTE dela, em modo "tela"
 export const SHADER_NA_ARTE = new Set<TipoShader>(['dragao', 'vanguarda', 'rubi', 'imperial']);
@@ -22,6 +23,14 @@ export const CORES_SHADER: Record<TipoShader, string[]> = {
   vanguarda: ['#ff1a2e', '#ff6070', '#ffe0e4'],
   rubi: ['#ff1f45', '#ffd27a', '#fff4e0'],
   imperial: ['#9a4dff', '#ffcf5a', '#fff2cc'],
+  'bau-estreia': ['#ff7a1a', '#ffc46b', '#fff1cc'],
+  'bau-aco': ['#3b6bff', '#9fd8ff', '#ffffff'],
+  'bau-neon': ['#9b3dff', '#ff9a3d', '#ffe6ff'],
+  'bau-som': ['#ff3dc8', '#7a5cff', '#7fd8ff'],
+  'bau-natal': ['#ff3b3b', '#3ddc84', '#ffd66b'],
+  'bau-joias': ['#ff1f45', '#ff8cc6', '#fff0f4'],
+  'bau-real': ['#ffb81f', '#fff0a8', '#b366ff'],
+  'bau-cosmico': ['#7a2cff', '#3ee0ff', '#ff9ad8'],
 };
 
 const MAX = 512; // lado máximo desenhado (px); fotos maiores são esticadas pelo drawImage
@@ -32,6 +41,7 @@ const VERT = 'attribute vec2 aPos; void main(){ gl_Position = vec4(aPos, 0.0, 1.
 const COMUM = `
 precision highp float;
 uniform float uLado, uT, uK;
+uniform vec2 uRes; // largura e altura desenhadas (as cenas não são quadradas)
 uniform vec3 uC0, uC1, uC2;
 uniform sampler2D uTex;
 uniform vec3 uArte; // posição da arte da moldura em "fotos": x, y (canto) e escala
@@ -83,6 +93,25 @@ float particulas(vec2 au, float N, float sem, float vel){
   float d = length(f - pos);
   float pisca = 0.55 + 0.45 * sin(uT * 3.0 + r1 * 30.0);
   return step(0.7, r3) * exp(-d * d * 220.0) * pisca;
+}
+// ---- cenas retangulares (atrás dos baús) ----
+vec2 cenaUV(){ return gl_FragCoord.xy / uRes; }                                   // 0..1, y para cima
+vec2 cenaP(){ vec2 u = cenaUV(); return vec2((u.x - 0.5) * uRes.x / uRes.y, u.y - 0.45); } // baú na origem; 1 = altura
+// bolinhas de luz numa grade que anda (vel em alturas por segundo)
+float pontos(vec2 p, float N, float sem, vec2 vel, float nit){
+  vec2 g = p * N - vel * uT * N, id = floor(g), f = fract(g) - 0.5;
+  float r1 = h(vec3(id, sem)), r2 = h(vec3(id, sem + 2.3)), r3 = h(vec3(id, sem + 5.9));
+  vec2 pos = (vec2(r1, r2) - 0.5) * 0.6;
+  float d = length(f - pos);
+  float pisca = 0.55 + 0.45 * sin(uT * 3.0 + r1 * 30.0);
+  return step(0.62, r3) * exp(-d * d * nit) * pisca;
+}
+float estrela4(vec2 d, float k){ return exp(-length(d) * k) * 0.8 + exp(-abs(d.x) * k * 3.5 - abs(d.y) * k * 0.45) + exp(-abs(d.y) * k * 3.5 - abs(d.x) * k * 0.45); }
+void sairCena(vec3 cor, float a){
+  vec2 u = cenaUV();
+  float borda = smoothstep(0.0, 0.1, u.x) * smoothstep(1.0, 0.9, u.x) * smoothstep(0.0, 0.08, u.y) * smoothstep(1.0, 0.86, u.y);
+  a = clamp(a, 0.0, 1.0) * borda;
+  gl_FragColor = vec4(cor * a, a);
 }
 // p: -1..1 no canvas (que tem 3x o lado da foto: a borda da foto fica em 1/3)
 vec2 coord(){ return (gl_FragCoord.xy / uLado - 0.5) * 2.0; }
@@ -295,6 +324,118 @@ void main(){
   vec3 cor = uC0 * energia + mix(uC1, uC2, 0.5) * coroa + uC1 * (ouroL + poeira);
   sairFrente(cor, max(max(energia, coroa), max(ouroL, poeira)));
 }`,
+  // ---------- cenas dos baús (atrás da arte do baú) ----------
+  // Estreia: halo quente, raios de luz lentos e brasas subindo
+  'bau-estreia': `
+void main(){
+  vec2 p = cenaP(); float r = length(p * vec2(0.8, 1.15)), a = atan(p.y, p.x);
+  float halo = exp(-r * 2.6) * 0.8;
+  float raios = pow(0.5 + 0.5 * sin(a * 9.0 + uT * 0.35), 8.0) * exp(-r * 1.8) * 0.85;
+  float brasas = pontos(p + vec2(sin(p.y * 6.0 + uT) * 0.02, 0.0), 11.0, 1.0, vec2(0.0, 0.16), 90.0) * smoothstep(-0.3, 0.1, p.y);
+  brasas *= 2.0;
+  vec3 cor = uC0 * halo + uC1 * raios + mix(uC1, uC2, 0.5) * brasas;
+  sairCena(cor, halo + raios + brasas);
+}`,
+  // Aço: arcos elétricos frios dando a volta no baú, faíscas caindo e um brilho metálico passando
+  'bau-aco': `
+void main(){
+  vec2 p = cenaP(); float r = length(p * vec2(0.72, 1.3));
+  float halo = exp(-r * 3.0) * 0.35;
+  float faixa = exp(-pow((r - 0.48) * 6.0, 2.0));
+  float n = fbm(vec3(p * 5.0, uT * 2.2));
+  float vivo = step(0.35, h(vec3(floor(uT * 3.0), 1.0, 2.0)));
+  float arco = pow(1.0 - abs(n * 2.0 - 1.0), 18.0) * faixa * (0.4 + 0.9 * vivo);
+  float faisca = pontos(p, 16.0, 3.0, vec2(0.03, -0.5), 260.0) * 1.3;
+  vec2 u = cenaUV();
+  float varre = exp(-pow((u.x + u.y * 0.4 - fract(uT / 3.5) * 1.8 + 0.2) * 9.0, 2.0)) * exp(-r * 2.0) * 0.4;
+  vec3 cor = uC0 * halo + uC2 * arco * 1.3 + uC1 * (faisca + varre);
+  sairCena(cor, halo + arco + faisca + varre);
+}`,
+  // Neon: anéis de neon saindo do baú no ritmo e dois feixes de laser varrendo por trás
+  'bau-neon': `
+void main(){
+  vec2 p = cenaP(); float r = length(p * vec2(0.7, 1.25));
+  float aneis = exp(-pow((fract(r * 2.2 - uT * 0.55) - 0.5) * 12.0, 2.0)) * exp(-r * 1.1) * 1.3;
+  vec2 b = p - vec2(0.0, -0.45); float ang = atan(b.x, b.y);
+  float l1 = exp(-pow((ang - sin(uT * 0.8) * 0.9) * 22.0, 2.0)), l2 = exp(-pow((ang + sin(uT * 0.8 + 1.7) * 0.9) * 22.0, 2.0));
+  float laser = (l1 + l2) * smoothstep(1.3, 0.1, length(b)) * 0.95;
+  float halo = exp(-r * 2.8) * 0.4;
+  vec3 cor = uC0 * (aneis + halo) + uC1 * laser + uC2 * aneis * 0.3;
+  sairCena(cor, aneis + laser + halo);
+}`,
+  // Som: batida de 120 bpm, ondas sonoras, equalizador embaixo e notas (bolhas) subindo
+  'bau-som': `
+void main(){
+  vec2 p = cenaP(), u = cenaUV(); float r = length(p * vec2(0.7, 1.2));
+  float bt = fract(uT * 2.0), batida = exp(-bt * 6.0);
+  float ondas = exp(-pow((fract(r * 1.8 - uT * 0.9) - 0.5) * 10.0, 2.0)) * exp(-r * 1.5) * (0.35 + 0.5 * batida);
+  float coluna = floor(u.x * 28.0);
+  float altura = 0.08 + 0.22 * fbm(vec3(coluna * 0.37, uT * 2.5, 1.0)) * (0.6 + 0.6 * batida);
+  float barra = step(u.y, altura) * step(0.18, fract(u.x * 28.0)) * smoothstep(0.0, 0.05, altura - u.y + 0.05) * 0.55;
+  float notas = pontos(p + vec2(sin(uT + p.y * 4.0) * 0.03, 0.0), 9.0, 7.0, vec2(0.0, 0.12), 70.0) * 1.2;
+  vec3 cor = mix(uC0, uC2, u.x) * barra + uC1 * ondas + mix(uC0, uC1, 0.5) * exp(-r * 3.0) * 0.4 * (0.5 + batida) + uC2 * notas;
+  sairCena(cor, barra + ondas + notas + exp(-r * 3.0) * 0.3);
+}`,
+  // Natal: três camadas de neve e luzinhas coloridas piscando num varal atrás do baú
+  'bau-natal': `
+void main(){
+  vec2 p = cenaP(), u = cenaUV();
+  float neve = pontos(p + vec2(sin(uT * 0.6 + p.y * 3.0) * 0.04, 0.0), 7.0, 1.0, vec2(0.02, -0.09), 60.0)
+             + pontos(p, 12.0, 4.0, vec2(-0.02, -0.14), 140.0) * 0.8 + pontos(p, 20.0, 8.0, vec2(0.0, -0.2), 300.0) * 0.6;
+  float y = 0.78 + 0.05 * sin(u.x * 9.0);
+  float idx = floor(u.x * 16.0);
+  vec2 c = vec2((idx + 0.5) / 16.0, y + 0.05 * sin((idx + 0.5) / 16.0 * 9.0) - 0.05 * sin(u.x * 9.0));
+  float luz = exp(-length((u - vec2(c.x, y)) * vec2(uRes.x / uRes.y, 1.0)) * 45.0) * (0.5 + 0.5 * sin(uT * 3.0 + idx * 2.1));
+  float k = mod(idx, 3.0);
+  vec3 cl = k < 1.0 ? uC0 : (k < 2.0 ? uC1 : uC2);
+  float halo = exp(-length(p * vec2(0.8, 1.2)) * 3.0) * 0.35;
+  vec3 cor = vec3(0.95, 0.98, 1.0) * neve + cl * luz * 1.6 + uC0 * halo;
+  sairCena(cor, neve + luz + halo);
+}`,
+  // Joias: cáusticas de luz (como luz passando por pedra), brilhos de 4 pontas e feixes saindo das facetas
+  'bau-joias': `
+void main(){
+  vec2 p = cenaP(); float r = length(p * vec2(0.75, 1.2)), a = atan(p.y, p.x);
+  float c1 = fbm(vec3(p * 6.0, uT * 0.5)), c2 = fbm(vec3(p * 6.0 + 4.0, uT * 0.5 + 3.0));
+  float caustica = pow(1.0 - abs(c1 - c2) * 3.0, 5.0) * exp(-r * 1.7) * 1.2;
+  float feixes = pow(0.5 + 0.5 * sin(a * 6.0 - uT * 0.6), 14.0) * exp(-r * 1.9) * 0.95;
+  vec2 g = p * 7.0, id = floor(g), f = fract(g) - 0.5;
+  float rr = h(vec3(id, 3.0)), vida = fract(uT * 0.4 + rr * 7.0);
+  float brilho = 1.8 * step(0.55, rr) * estrela4(f - (vec2(h(vec3(id, 1.0)), h(vec3(id, 2.0))) - 0.5) * 0.5, 14.0)
+               * smoothstep(0.0, 0.1, vida) * smoothstep(0.35, 0.1, vida) * smoothstep(0.9, 0.2, r);
+  vec3 cor = mix(uC0, uC1, c1) * caustica + uC0 * feixes + uC2 * brilho * 1.3 + uC0 * exp(-r * 3.0) * 0.3;
+  sairCena(cor, caustica + feixes + brilho + exp(-r * 3.0) * 0.3);
+}`,
+  // Real: raios de luz descendo como de uma coroa, chuva de purpurina dourada e halo
+  'bau-real': `
+void main(){
+  vec2 p = cenaP(); float r = length(p * vec2(0.75, 1.2));
+  vec2 t = p - vec2(0.0, 0.75); float a = atan(t.x, -t.y);
+  float raios = pow(0.5 + 0.5 * sin(a * 14.0 + uT * 0.5), 8.0) * smoothstep(1.3, 0.2, length(t)) * smoothstep(1.4, 0.0, abs(a)) * 0.5;
+  float ouro = pontos(p + vec2(sin(uT * 2.0 + p.y * 9.0) * 0.01, 0.0), 18.0, 2.0, vec2(0.0, -0.11), 220.0) * 1.5
+             + pontos(p, 10.0, 6.0, vec2(0.01, -0.07), 90.0) * 0.8;
+  float halo = exp(-r * 3.0) * 0.45;
+  vec3 cor = uC1 * raios + mix(uC0, uC1, 0.6) * ouro + uC0 * halo + uC2 * exp(-r * 5.0) * 0.15;
+  sairCena(cor, raios + ouro + halo);
+}`,
+  // Cósmico: nebulosa girando, estrelas piscando e estrelas cadentes
+  'bau-cosmico': `
+void main(){
+  vec2 p = cenaP(), u = cenaUV(); float r = length(p), a = atan(p.y, p.x);
+  vec2 q = vec2(cos(a + uT * 0.08 + r * 1.5), sin(a + uT * 0.08 + r * 1.5)) * r;
+  float neb = fbm(vec3(q * 3.0, uT * 0.12));
+  float neb2 = fbm(vec3(q * 5.0 + 9.0, uT * 0.1));
+  float nuvem = smoothstep(0.35, 0.85, neb) * 0.55;
+  float estrelas = pontos(p, 26.0, 5.0, vec2(0.0), 500.0) * 1.4 + pontos(p, 13.0, 9.0, vec2(0.0), 200.0);
+  float ciclo = fract(uT / 2.6), id = floor(uT / 2.6);
+  vec2 ini = vec2(h(vec3(id, 1.0, 1.0)) * 1.4 - 0.2, 0.95);
+  vec2 cad = ini + vec2(-0.55, -0.45) * ciclo;
+  vec2 dv = u - cad; vec2 dir = normalize(vec2(-0.55, -0.45));
+  float ao = dot(dv, dir), lado = abs(dv.x * dir.y - dv.y * dir.x);
+  float cadente = exp(-lado * 260.0) * smoothstep(-0.22, 0.0, ao) * smoothstep(0.01, -0.005, ao) * smoothstep(0.0, 0.1, ciclo) * smoothstep(0.7, 0.4, ciclo);
+  vec3 cor = mix(uC0, uC1, neb2) * nuvem + vec3(1.0) * estrelas + uC2 * cadente * 1.5 + uC0 * exp(-r * 3.0) * 0.35;
+  sairCena(cor, nuvem + estrelas + cadente + exp(-r * 3.0) * 0.3);
+}`,
 };
 
 // ---------- o WebGL único ----------
@@ -335,7 +476,7 @@ function programa(g: WebGLRenderingContext, tipo: TipoShader): Prog | null {
     g.attachShader(p, v); g.attachShader(p, f); g.linkProgram(p);
     if (g.getProgramParameter(p, g.LINK_STATUS)) {
       const u: Prog['u'] = {};
-      for (const n of ['uLado', 'uT', 'uK', 'uC0', 'uC1', 'uC2', 'uTex', 'uArte']) u[n] = g.getUniformLocation(p, n);
+      for (const n of ['uLado', 'uT', 'uK', 'uC0', 'uC1', 'uC2', 'uTex', 'uArte', 'uRes']) u[n] = g.getUniformLocation(p, n);
       pr = { p, pos: g.getAttribLocation(p, 'aPos'), u };
     }
   }
@@ -381,12 +522,16 @@ export function desenharShader(tipo: TipoShader, ctx: CanvasRenderingContext2D, 
   const tx = arte ? textura(g, arte.url) : null;
   if (arte && !tx) return true; // a arte ainda está carregando
   const alvo = ctx.canvas;
-  const s = Math.max(1, Math.min(MAX, alvo.width));
-  g.viewport(0, 0, s, s);
+  // Desenha no tamanho do canvas (até MAX no lado maior); quadrado para as molduras, retângulo para as cenas
+  const k0 = Math.min(1, MAX / Math.max(alvo.width, alvo.height, 1));
+  const w = Math.max(1, Math.round(alvo.width * k0)), hh = Math.max(1, Math.round(alvo.height * k0));
+  const s = w;
+  g.viewport(0, 0, w, hh);
   g.useProgram(pr.p);
   g.enableVertexAttribArray(pr.pos);
   g.vertexAttribPointer(pr.pos, 2, g.FLOAT, false, 0, 0);
   g.uniform1f(pr.u.uLado, s);
+  g.uniform2f(pr.u.uRes, w, hh);
   g.uniform1f(pr.u.uT, t);
   g.uniform1f(pr.u.uK, k);
   const [c0, c1, c2] = [0, 1, 2].map(i => rgb(cores[i] ?? cores[cores.length - 1]));
@@ -403,7 +548,7 @@ export function desenharShader(tipo: TipoShader, ctx: CanvasRenderingContext2D, 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, alvo.width, alvo.height);
   // O WebGL desenha no canto de baixo do seu canvas (origem embaixo): copia só esse pedaço
-  ctx.drawImage(tela, 0, MAX - s, s, s, 0, 0, alvo.width, alvo.height);
+  ctx.drawImage(tela, 0, MAX - hh, w, hh, 0, 0, alvo.width, alvo.height);
   return true;
 }
 
@@ -442,4 +587,33 @@ export function AuraShader({ tipo, cores, escala = 1.45, arte }: { tipo: TipoSha
   const frente = SHADER_NA_ARTE.has(tipo);
   return <canvas ref={ref} aria-hidden className={`pointer-events-none absolute ${frente ? 'z-[2]' : 'z-0'}`}
     style={{ left: '-100%', top: '-100%', width: '300%', height: '300%', mixBlendMode: frente ? 'screen' : undefined }} />;
+}
+
+/** Cena em shader que preenche o pai (que precisa ser "relative"): fundo animado dos baús. */
+export function CenaShader({ tipo, className }: { tipo: TipoCena; className?: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const cv = ref.current, ctx = cv?.getContext('2d');
+    if (!cv || !ctx) return;
+    const cores = CORES_SHADER[tipo];
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const medir = () => {
+      const r = cv.getBoundingClientRect();
+      cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
+    };
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(cv);
+    const inicio = performance.now();
+    if (menosMovimento()) { desenharShader(tipo, ctx, 3, 1, cores); return () => ro.disconnect(); }
+    let sair: (() => void) | null = null;
+    const passo = (agora: number) => { desenharShader(tipo, ctx, (agora - inicio) / 1000, 1, cores); };
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !sair) sair = assinar(passo);
+      else if (!e.isIntersecting && sair) { sair(); sair = null; }
+    });
+    io.observe(cv);
+    return () => { sair?.(); io.disconnect(); ro.disconnect(); };
+  }, [tipo]);
+  return <canvas ref={ref} aria-hidden className={`pointer-events-none absolute inset-0 h-full w-full ${className ?? ''}`} />;
 }

@@ -12,6 +12,7 @@ import { toast } from '@/components/ui/toaster';
 import { useAuthStore } from '@/stores/auth.store';
 import { RARIDADE, ICONES, SONS, SONS_ARTE, arteDoBau, type Raridade, type TipoItem, type TipoEfeito } from '@/lib/itens';
 import { EfeitoPerfil } from '@/components/nex/efeito-perfil';
+import { CenaShader, type TipoCena } from '@/components/nex/aura-shader';
 
 const ARTE_BAUS = new Set(['bau-estreia', 'bau-aco', 'bau-neon', 'bau-som', 'bau-natal', 'bau-joias', 'bau-real', 'bau-cosmico']);
 // Energia em volta de cada baú (no cartão e na hora de abrir); o de Natal tem neve e flocos
@@ -174,7 +175,8 @@ export function SecaoBaus({ onMudou }: { onMudou: () => void }) {
             {b.ate && <span className="absolute top-3 left-3 text-[10px] font-black px-2 py-1 rounded-full bg-[#ff3b3b] text-white">Natal · faltam {faltam(b.ate)} dias</span>}
             <div className="relative h-40 mt-2">
               <span aria-hidden className="nx-bau-chao absolute left-1/2 bottom-3 w-3/4 h-8 rounded-full blur-xl" style={{ background: b.cor }} />
-              {ENERGIA[b.id] && <EfeitoPerfil tipo={ENERGIA[b.id].tipo} cores={ENERGIA[b.id].cores} />}
+              {ARTE_BAUS.has(b.id) ? <CenaShader tipo={b.id as TipoCena} />
+                : ENERGIA[b.id] && <EfeitoPerfil tipo={ENERGIA[b.id].tipo} cores={ENERGIA[b.id].cores} />}
               <BauArte id={b.id} cor={b.cor} className="nx-bau-arte relative z-[1] w-full h-full px-10 pt-8 pb-4 drop-shadow-[0_14px_24px_rgba(0,0,0,0.5)]" />
             </div>
             <div className="px-4 pb-4 flex-1 flex flex-col">
@@ -231,7 +233,8 @@ export function SecaoBaus({ onMudou }: { onMudou: () => void }) {
                     initial={{ opacity: 0, scale: 0.3 }} animate={{ opacity: 1, scale: 1, rotate: 360 }}
                     transition={{ rotate: { duration: 16, repeat: Infinity, ease: 'linear' }, default: { duration: 0.5 } }} />
                 )}
-                {ENERGIA[abrindo.id] && <EfeitoPerfil tipo={ENERGIA[abrindo.id].tipo} cores={ENERGIA[abrindo.id].cores} />}
+                {ARTE_BAUS.has(abrindo.id) ? <CenaShader tipo={abrindo.id as TipoCena} />
+                  : ENERGIA[abrindo.id] && <EfeitoPerfil tipo={ENERGIA[abrindo.id].tipo} cores={ENERGIA[abrindo.id].cores} />}
                 <motion.div className="relative z-[1] h-full"
                   animate={fase === 'tremendo' ? { rotate: [0, -6, 6, -8, 8, -4, 4, 0], scale: [1, 1.04, 1, 1.06, 1] } : { scale: 0.75, y: 30, opacity: 0.6 }}
                   transition={fase === 'tremendo' ? { duration: 0.8, repeat: Infinity } : { duration: 0.4 }}>
