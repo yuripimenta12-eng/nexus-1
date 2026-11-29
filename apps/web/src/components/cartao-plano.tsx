@@ -8,6 +8,9 @@ import { cn } from '@/lib/utils';
 import { BENEFICIOS, PRECO_PLANO, rotuloLivePlano, type Plano } from '@/lib/planos';
 
 type Beneficio = { texto: string; emBreve?: boolean };
+// Arte 3D dos planos (public/itens/planos/icone-<id>.webp e titulo-<id>.webp)
+const ARTE_PLANO = new Set(['gratis', 'mais', 'pro']);
+
 export type Cartao = {
   id: string;
   nome: string;
@@ -106,10 +109,16 @@ export function CartaoPlano({ c, atual, visitante, onAssinar }: { c: Cartao; atu
           <span aria-hidden className="nx-cabine-brilho pointer-events-none absolute inset-y-0 -left-1/2 w-1/2" />
           <div className="relative flex flex-col gap-4">
             <div className="flex items-center gap-2">
-              <span className="grid size-11 place-items-center rounded-2xl border border-white/15 shadow-lg"
-                style={{ background: `linear-gradient(145deg, ${c.cores.blobA}55, ${c.cores.blobB}33)` }}>
-                <c.Icone className="size-5 drop-shadow" style={{ color: c.cores.icone }} />
-              </span>
+              {ARTE_PLANO.has(c.id) ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={`/itens/planos/icone-${c.id}.webp`} alt="" aria-hidden draggable={false}
+                  className="nx-bau-arte size-14 object-contain select-none" style={{ filter: `drop-shadow(0 6px 14px ${c.cores.blobA}88)` }} />
+              ) : (
+                <span className="grid size-11 place-items-center rounded-2xl border border-white/15 shadow-lg"
+                  style={{ background: `linear-gradient(145deg, ${c.cores.blobA}55, ${c.cores.blobB}33)` }}>
+                  <c.Icone className="size-5 drop-shadow" style={{ color: c.cores.icone }} />
+                </span>
+              )}
               {c.destaque && (
                 <span className="rounded-full border border-white/20 bg-black/30 px-2.5 py-0.5 text-[11px] font-bold text-white/85 backdrop-blur-sm">{c.destaque}</span>
               )}
@@ -118,7 +127,15 @@ export function CartaoPlano({ c, atual, visitante, onAssinar }: { c: Cartao; atu
               )}
             </div>
             <div className="space-y-1">
-              <h3 className="text-2xl font-black tracking-tight text-white">{c.nome}</h3>
+              {ARTE_PLANO.has(c.id) ? (
+                <h3>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/itens/planos/titulo-${c.id}.webp`} alt={c.nome} draggable={false}
+                    className="h-12 w-auto max-w-full object-contain object-left select-none drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]" />
+                </h3>
+              ) : (
+                <h3 className="text-2xl font-black tracking-tight text-white">{c.nome}</h3>
+              )}
               <p className="text-sm text-white/70">{c.descricao}</p>
             </div>
             <div>
