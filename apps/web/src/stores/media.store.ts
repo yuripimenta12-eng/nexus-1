@@ -22,6 +22,8 @@ interface MediaSettingsState {
   autoGainControl: boolean;
   // Portão de ruído: silencia o mic quando não há fala (mata chiado/apito constante)
   noiseGate: boolean;
+  // Retorno: ouvir a própria voz no fone durante a call (para não falar alto demais)
+  retorno: boolean;
 
   setAudioInputId: (id: string) => void;
   setAudioOutputId: (id: string) => void;
@@ -33,6 +35,7 @@ interface MediaSettingsState {
   setEchoCancellation: (on: boolean) => void;
   setAutoGainControl: (on: boolean) => void;
   setNoiseGate: (on: boolean) => void;
+  setRetorno: (on: boolean) => void;
 }
 
 export const useMediaStore = create<MediaSettingsState>()(
@@ -48,6 +51,7 @@ export const useMediaStore = create<MediaSettingsState>()(
       echoCancellation: true,
       autoGainControl: true,
       noiseGate: true,
+      retorno: false,
 
       setAudioInputId: (audioInputId) => set({ audioInputId }),
       setAudioOutputId: (audioOutputId) => set({ audioOutputId }),
@@ -66,6 +70,7 @@ export const useMediaStore = create<MediaSettingsState>()(
       },
       setNoiseSuppression: (noiseSuppression) => set({ noiseSuppression }),
       setNoiseGate: (noiseGate) => set({ noiseGate }),
+      setRetorno: (retorno) => set({ retorno }),
       setEchoCancellation: (echoCancellation) => set({ echoCancellation }),
       setAutoGainControl: (autoGainControl) => set({ autoGainControl }),
     }),

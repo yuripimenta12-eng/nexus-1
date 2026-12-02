@@ -39,6 +39,7 @@ import { DockArea, DockItem } from '@/components/voice/dock-hover';
 import { PainelPlacar, registrarEventoPlacar } from '@/components/voice/placar';
 import { Relogio } from '@/components/voice/relogio';
 import { corSegura, capaSegura } from '@/lib/seguro';
+import { Interruptor } from '@/components/ui/interruptor';
 import { HeadphoneOff, MicOff3D } from '@/components/ui/fone-mutado';
 import { VoosDoQuadro, QuadroTremendo, BotaoPiscar, PainelReacoes, AvisoPiscada } from '@/components/voice/reacoes';
 import { Smile } from 'lucide-react';
@@ -2107,6 +2108,15 @@ function QuickAudioPopover({ onClose }: { onClose: () => void }) {
           {isDeafened ? <VolumeX className="w-4 h-4" /> : <Headphones className="w-4 h-4" />}
           {isDeafened ? 'Reativar áudio da chamada' : 'Silenciar toda a chamada'}
         </button>
+
+        {/* Retorno: ouvir a própria voz no fone */}
+        <div className="mt-1 flex items-center gap-2.5 px-2.5 py-2">
+          <span className="min-w-0 flex-1">
+            <b className="block text-white text-xs">Ouvir minha voz</b>
+            <small className="block text-[10px] text-[#92879f] leading-snug">Retorno no fone, para não gritar</small>
+          </span>
+          <Interruptor ligado={ms.retorno} onChange={ms.setRetorno} tamanho="sm" rotulo="Ouvir minha voz (retorno)" />
+        </div>
 
         <div className="h-px bg-[var(--th-line-2)] my-3" />
 

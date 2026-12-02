@@ -207,7 +207,13 @@ export function VoiceVideoSettings() {
       {/* ── Diversão na call ─────────────────────────────── */}
       <section>
         <SectionLabel>Na call</SectionLabel>
-        <div className="rounded-2xl border border-[var(--th-line)] bg-[var(--th-panel)]">
+        <div className="rounded-2xl border border-[var(--th-line)] bg-[var(--th-panel)] divide-y divide-[var(--th-line)]">
+          <ToggleRow
+            label="Ouvir minha voz (retorno)"
+            desc="Você escuta a própria voz no fone enquanto fala, para não gritar. Use com fone de ouvido: na caixa de som pode microfonar"
+            checked={ms.retorno}
+            onChange={ms.setRetorno}
+          />
           <ToggleRow
             label="Receber piscadas"
             desc="Quando alguém pisca para você, a call treme e toca um som curto"

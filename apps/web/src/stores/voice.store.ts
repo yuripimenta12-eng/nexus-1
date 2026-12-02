@@ -125,6 +125,7 @@ interface MicPipeline {
   gain: GainNode;
   processed: MediaStreamTrack;
   ia: GtcrnWorkletNode | null;
+  retorno: GainNode; // cópia da voz tratada para o próprio fone (0 = desligado)
 }
 
 let micPipeline: MicPipeline | null = null;
@@ -246,10 +247,18 @@ async function buildAndPublishMic(room: Room): Promise<void> {
   gain.connect(dst);
   const processed = dst.stream.getAudioTracks()[0];
 
+  // Retorno: a mesma voz que os outros ouvem toca no próprio fone (começa mudo)
+  const retorno = ctx.createGain();
+  retorno.gain.value = 0;
+  gain.connect(retorno);
+  retorno.connect(ctx.destination);
+  if (ms.audioOutputId) (ctx as any).setSinkId?.(ms.audioOutputId)?.catch?.(() => {});
+
   await room.localParticipant.publishTrack(processed, {
     source: Track.Source.Microphone,
   });
-  micPipeline = { ctx, raw, gain, processed, ia };
+  micPipeline = { ctx, raw, gain, processed, ia, retorno };
+  aplicarRetorno();
 }
 
 async function teardownMic(room: Room | null): Promise<void> {
@@ -269,6 +278,14 @@ async function teardownMic(room: Room | null): Promise<void> {
 // Aplica volume final (individual × global) em um elemento <audio>
 // Silenciar tudo (deafen): zera a saída da chamada sem perder os volumes
 let deafened = false;
+
+// Liga/desliga o retorno conforme a opção salva (ensurdecido = não ouve nem a si mesmo)
+function aplicarRetorno() {
+  if (!micPipeline) return;
+  const ligado = useMediaStore.getState().retorno && !deafened;
+  micPipeline.retorno.gain.setTargetAtTime(ligado ? 1 : 0, micPipeline.ctx.currentTime, 0.02);
+}
+useMediaStore.subscribe((s, antes) => { if (s.retorno !== antes.retorno) aplicarRetorno(); });
 // ── Música de uma aba ────────────────────────────────────────────
 // Transmite SÓ o áudio de uma aba do navegador (YouTube, Spotify Web…) —
 // ou, no app de PC, da janela de música — como "áudio de transmissão".
@@ -970,6 +987,7 @@ export const useVoiceStore = create<VoiceStore>((set, get) => ({
     deafened = !deafened;
     set({ isDeafened: deafened });
     get().applyOutputVolume();
+    aplicarRetorno();
     // Avisa a sala e as sidebars (ícone de fone mutado ao lado do nome)
     const { voiceRoomId, serverId } = get() as any;
     if (voiceRoomId && serverId) {
@@ -1032,6 +1050,7 @@ export const useVoiceStore = create<VoiceStore>((set, get) => ({
 
   switchAudioOutput: async (deviceId) => {
     useMediaStore.getState().setAudioOutputId(deviceId);
+    (micPipeline?.ctx as any)?.setSinkId?.(deviceId || '')?.catch?.(() => {});
     const { room } = get();
     // Com webAudioMix o som sai pelo AudioContext — o switchActiveDevice do
     // LiveKit troca o sinkId do contexto E dos elementos (workaround Chrome).
