@@ -1,5 +1,6 @@
 'use client';
 
+import { Interruptor } from '@/components/ui/interruptor';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useConfigUnidos, usePrefereMenosMovimento, type ConfigUnidos } from '../efeitos/config';
@@ -25,9 +26,7 @@ function Chave({ rotulo, dica, ligado, onChange, desativado }: { rotulo: string;
         <span className="block text-[13px] text-white">{rotulo}</span>
         {dica && <span className="block text-[11px] text-[#a99cb8]">{dica}</span>}
       </span>
-      <span className={cn('relative w-10 h-6 rounded-full transition-colors shrink-0', ligado ? 'bg-[#7A2CFF]' : 'bg-white/15')}>
-        <span className={cn('absolute top-1 w-4 h-4 rounded-full bg-white transition-all', ligado ? 'left-5' : 'left-1')} />
-      </span>
+      <Interruptor ligado={ligado} tamanho="sm" />
     </button>
   );
 }

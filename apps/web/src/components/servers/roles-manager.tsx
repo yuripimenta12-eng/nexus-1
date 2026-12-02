@@ -1,5 +1,6 @@
 'use client';
 
+import { Interruptor } from '@/components/ui/interruptor';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ChevronRight, ChevronLeft, Plus, Search, Loader2, Trash2, Users, Check, Pencil, Shield,
@@ -499,20 +500,7 @@ function PermRow({ def, checked, onToggle, highlight }: {
 
 function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <button
-      role="switch"
-      aria-checked={checked}
-      onClick={() => onChange(!checked)}
-      className={cn(
-        'relative w-10 h-6 rounded-full transition-colors shrink-0 mt-0.5',
-        checked ? 'bg-success' : 'bg-[#4a4356]',
-      )}
-    >
-      <span className={cn(
-        'absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all',
-        checked ? 'left-[18px]' : 'left-0.5',
-      )} />
-    </button>
+    <Interruptor ligado={checked} onChange={onChange} tamanho="sm" className="mt-0.5" />
   );
 }
 

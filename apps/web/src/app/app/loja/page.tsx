@@ -2,6 +2,7 @@
 
 // Loja Nexus: gasta os Nex ganhos na presença, roleta e missões.
 // Quem decide preço, saldo e posse é o servidor (/loja); aqui só mostra.
+import { Interruptor } from '@/components/ui/interruptor';
 import { PlacaIdentidade } from '@/components/nex/placa-identidade';
 import { CenaShader, type TipoCena } from '@/components/nex/aura-shader';
 import { useEffect, useMemo, useState } from 'react';
@@ -391,10 +392,7 @@ function SecaoZoeiras({ onMudou }: { onMudou: () => void }) {
           <b className="block text-sm text-white">Receber zoeiras</b>
           <small className="block text-xs text-[#92879f]">A galera pode usar zoeiras em você na call. As pesadas só valem se o dono do servidor liberar.</small>
         </div>
-        <button onClick={alternar} role="switch" aria-checked={dados.receberZoeiras} aria-label="Receber zoeiras"
-          className={cn('w-12 h-7 rounded-full p-1 transition-colors shrink-0', dados.receberZoeiras ? 'bg-[#7a2cff]' : 'bg-[#3a2a4d]')}>
-          <span className={cn('block w-5 h-5 rounded-full bg-white transition-transform', dados.receberZoeiras && 'translate-x-5')} />
-        </button>
+        <Interruptor ligado={dados.receberZoeiras} onChange={() => alternar()} rotulo="Receber zoeiras" />
       </div>
       <div className="grid gap-3 grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(175px,1fr))]">
         {dados.zoeiras.map(z => (

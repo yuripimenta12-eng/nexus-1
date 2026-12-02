@@ -1,5 +1,6 @@
 'use client';
 
+import { Interruptor } from '@/components/ui/interruptor';
 import { sistemaPedeMenosMovimento } from '@/lib/movimento';
 import { useCallback, useEffect, useState } from 'react';
 import { Check, BellRing, Loader2, ShieldOff, Volume2 } from 'lucide-react';
@@ -127,6 +128,8 @@ function ToggleRow({
 }) {
   return (
     <button
+      role="switch"
+      aria-checked={checked}
       onClick={() => onChange(!checked)}
       className="w-full flex items-center gap-4 p-4 text-left hover:bg-white/[0.02] transition-colors"
     >
@@ -134,15 +137,7 @@ function ToggleRow({
         <b className="block text-sm text-[#cfc6dd]">{label}</b>
         <small className="block text-xs text-[#92879f] mt-0.5">{desc}</small>
       </div>
-      <span className={cn(
-        'relative w-11 h-6 rounded-full shrink-0 transition-all duration-200',
-        checked ? 'bg-gradient-to-r from-orange to-accent' : 'bg-[#2a2138]',
-      )}>
-        <span className={cn(
-          'absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all duration-200',
-          checked ? 'left-[22px]' : 'left-0.5',
-        )} />
-      </span>
+      <Interruptor ligado={checked} />
     </button>
   );
 }

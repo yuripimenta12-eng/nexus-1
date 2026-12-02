@@ -1,5 +1,6 @@
 'use client';
 
+import { Interruptor } from '@/components/ui/interruptor';
 import { useCallback, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useParams, useRouter } from 'next/navigation';
@@ -318,19 +319,11 @@ export default function ServerSettingsPage() {
                   quem entrou recentemente no seu servidor.
                 </p>
               </div>
-              <button
-                role="switch"
-                aria-checked={membersInChannels}
-                onClick={() => {
-                  const v = !membersInChannels;
-                  setMembersInChannels(v);
-                  localStorage.setItem(`nexus_members_in_channels:${serverId}`, v ? '1' : '0');
-                  window.dispatchEvent(new Event('nexus:members-page-toggle'));
-                }}
-                className={cn('relative w-10 h-6 rounded-full transition-colors shrink-0', membersInChannels ? 'bg-success' : 'bg-[#4a4356]')}
-              >
-                <span className={cn('absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all', membersInChannels ? 'left-[18px]' : 'left-0.5')} />
-              </button>
+              <Interruptor ligado={membersInChannels} rotulo="Atalho Membros na lista de canais" onChange={v => {
+                setMembersInChannels(v);
+                localStorage.setItem(`nexus_members_in_channels:${serverId}`, v ? '1' : '0');
+                window.dispatchEvent(new Event('nexus:members-page-toggle'));
+              }} />
             </div>
           </div>
           <div className="flex items-center gap-3 mb-3">
@@ -777,10 +770,7 @@ function AccessSection({ serverId, notify }: { serverId: string; notify: (m: str
           <p className="text-white text-sm font-medium">Servidor público</p>
           <p className="text-[#92879f] text-xs mt-0.5">Público: qualquer pessoa pode encontrar. Privado: entra só com convite.</p>
         </div>
-        <button role="switch" aria-checked={isPublic} onClick={() => setIsPublic(v => !v)}
-          className={cn('relative w-10 h-6 rounded-full transition-colors shrink-0', isPublic ? 'bg-success' : 'bg-[#4a4356]')}>
-          <span className={cn('absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all', isPublic ? 'left-[18px]' : 'left-0.5')} />
-        </button>
+        <Interruptor ligado={isPublic} onChange={setIsPublic} rotulo="Servidor público" />
       </div>
       <div className="flex items-start justify-between gap-4 rounded-2xl border border-[var(--th-line)] bg-[var(--th-panel)] p-4">
         <div>
@@ -790,10 +780,7 @@ function AccessSection({ serverId, notify }: { serverId: string; notify: (m: str
             e quem desligou "Receber zoeiras" fica de fora. As leves (tomate, torta, confete...) valem sempre.
           </p>
         </div>
-        <button role="switch" aria-checked={zoeirasPesadas} onClick={() => setZoeirasPesadas(v => !v)} aria-label="Zoeiras pesadas"
-          className={cn('relative w-10 h-6 rounded-full transition-colors shrink-0', zoeirasPesadas ? 'bg-success' : 'bg-[#4a4356]')}>
-          <span className={cn('absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all', zoeirasPesadas ? 'left-[18px]' : 'left-0.5')} />
-        </button>
+        <Interruptor ligado={zoeirasPesadas} onChange={setZoeirasPesadas} rotulo="Zoeiras pesadas" />
       </div>
       <div>
         <label className="block text-[11px] font-extrabold uppercase tracking-wider text-[#cfc5d8] mb-2">Máximo de membros</label>
