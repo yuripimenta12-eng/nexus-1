@@ -1,13 +1,14 @@
 {
   "name": "nexus-desktop",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "description": "Nexus Link para Windows e Mac",
   "author": "Nexus Link",
   "main": "main.js",
   "private": true,
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win nsis",
+    "captura": "%WINDIR%/Microsoft.NET/Framework64/v4.0.30319/csc.exe /nologo /optimize /out:bin\\captura-som.exe nativo\\captura-som.cs",
+    "dist": "npm run captura && electron-builder --win nsis",
     "dist:mac": "electron-builder --mac --publish never"
   },
   "build": {
@@ -29,6 +30,7 @@
     ],
     "win": {
       "target": "nsis",
+      "extraResources": [{ "from": "bin/captura-som.exe", "to": "captura-som.exe" }],
       "icon": "assets/icon-512.png"
     },
     "nsis": {

@@ -90,7 +90,7 @@ interface VoiceStore {
   startScreenShare: (opcaoId?: string) => Promise<void>;
   stopScreenShare: () => Promise<void>;
   localMusicSharing: boolean;
-  startTabMusic: () => Promise<void>;
+  startTabMusic: (fonte?: 'programa') => Promise<void>;
   stopTabMusic: () => Promise<void>;
   setParticipantVolume: (identity: string, volume: number) => void;
   setStreamVolume: (identity: string, volume: number) => void;
@@ -321,7 +321,88 @@ function startMusicMonitor(track: MediaStreamTrack) {
   } catch { /* sem retorno local: os outros continuam ouvindo */ }
 }
 
+// ── Som de um programa aberto no PC (Spotify) ─────────────────────
+// O app de PC (1.7.0+) manda o PCM do Spotify (16 bits, 48 kHz, estéreo). Um AudioWorklet toca
+// esse som num MediaStream, que vai para a call igual à música de aba. O Spotify segue tocando
+// normal para quem transmite (o Windows não desvia o som), então não precisa de retorno.
+let desligarPrograma: (() => void) | null = null;
+const WORKLET_PROGRAMA = `
+class NexusPrograma extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.fila = []; this.pos = 0; this.frames = 0; this.tocando = false;
+    this.port.onmessage = (e) => {
+      this.fila.push(e.data); this.frames += e.data.length / 2;
+      // Mais de ~250 ms guardados: joga fora o mais antigo para o atraso não crescer
+      while (this.frames > 12000 && this.fila.length > 1) {
+        this.frames -= (this.fila[0].length - this.pos) / 2;
+        this.fila.shift(); this.pos = 0;
+      }
+    };
+  }
+  process(_inp, out) {
+    const L = out[0][0], R = out[0][1] || L;
+    // Espera juntar ~50 ms antes de tocar (e de novo depois de cada falta de som)
+    if (!this.tocando) { if (this.frames < 2400) return true; this.tocando = true; }
+    for (let k = 0; k < L.length; k++) {
+      const b = this.fila[0];
+      if (!b) { this.tocando = false; L[k] = 0; R[k] = 0; continue; }
+      L[k] = b[this.pos] / 32768; R[k] = b[this.pos + 1] / 32768;
+      this.pos += 2; this.frames--;
+      if (this.pos >= b.length) { this.fila.shift(); this.pos = 0; }
+    }
+    return true;
+  }
+}
+registerProcessor('nexus-programa', NexusPrograma);
+`;
+
+async function streamDoPrograma(desktop: any, aoFechar: () => void): Promise<MediaStream> {
+  const r = await desktop.programaIniciar();
+  if (!r?.ok) {
+    throw new Error(r?.erro === 'NAO_ACHEI'
+      ? 'Abra o Spotify no computador antes.'
+      : 'Não consegui pegar o som do Spotify neste Windows (precisa do Windows 10 versão 2004 ou mais novo).');
+  }
+  const ctx = new AudioContext({ sampleRate: 48000 });
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  let node: AudioWorkletNode;
+  try {
+    const url = URL.createObjectURL(new Blob([WORKLET_PROGRAMA], { type: 'application/javascript' }));
+    await ctx.audioWorklet.addModule(url);
+    URL.revokeObjectURL(url);
+    node = new AudioWorkletNode(ctx, 'nexus-programa', { numberOfInputs: 0, outputChannelCount: [2] });
+  } catch (e) {
+    desktop.programaParar(); ctx.close().catch(() => {});
+    throw e;
+  }
+  const dst = ctx.createMediaStreamDestination();
+  dst.channelCount = 2;
+  node.connect(dst);
+
+  // Pedaços do stdout podem cortar uma amostra no meio: guarda a sobra para o próximo
+  let sobra = new Uint8Array(0);
+  const tirarPcm = desktop.onProgramaPcm((dados: Uint8Array) => {
+    const tudo = new Uint8Array(sobra.length + dados.length);
+    tudo.set(sobra); tudo.set(dados, sobra.length);
+    const util = tudo.length - (tudo.length % 4); // 4 bytes = 1 frame estéreo
+    sobra = tudo.slice(util);
+    if (!util) return;
+    const amostras = new Int16Array(tudo.buffer.slice(0, util));
+    node.port.postMessage(amostras, [amostras.buffer]);
+  });
+  const tirarFim = desktop.onProgramaFim(aoFechar);
+  desligarPrograma = () => {
+    tirarPcm(); tirarFim();
+    desktop.programaParar();
+    ctx.close().catch(() => {});
+  };
+  return dst.stream;
+}
+
 function releaseMusicCapture() {
+  desligarPrograma?.();
+  desligarPrograma = null;
   if (musicMonitor) {
     try { musicMonitor.pause(); musicMonitor.srcObject = null; } catch { /* ok */ }
     musicMonitor = null;
@@ -874,7 +955,7 @@ export const useVoiceStore = create<VoiceStore>((set, get) => ({
     set({ localScreenSharing: false });
   },
 
-  startTabMusic: async () => {
+  startTabMusic: async (fonte) => {
     const { room, localScreenSharing, localMusicSharing } = get();
     if (!room || localMusicSharing) return;
     if (!get().canVideo) throw new Error("Seu cargo não permite transmitir neste servidor.");
@@ -884,11 +965,14 @@ export const useVoiceStore = create<VoiceStore>((set, get) => ({
     }
 
     const desktop = (typeof window !== 'undefined' ? (window as any).nexusDesktop : null);
+    const doPrograma = fonte === 'programa' && !!desktop?.programaIniciar;
     // App de PC: abre a janela de música do Nexus e captura o som SÓ dela
-    if (desktop?.musicArm) await desktop.musicArm();
+    if (!doPrograma && desktop?.musicArm) await desktop.musicArm();
 
     // Chrome só entrega som de ABA junto com vídeo; o vídeo fica parado e não é publicado
-    const stream: MediaStream = await (navigator.mediaDevices as any).getDisplayMedia({
+    const stream: MediaStream = doPrograma
+      ? await streamDoPrograma(desktop, () => { get().stopTabMusic().catch(() => {}); })
+      : await (navigator.mediaDevices as any).getDisplayMedia({
       video: { displaySurface: 'browser', width: { max: 320 }, height: { max: 180 }, frameRate: { max: 1 } },
       audio: {
         echoCancellation: false, noiseSuppression: false, autoGainControl: false,
@@ -925,7 +1009,7 @@ export const useVoiceStore = create<VoiceStore>((set, get) => ({
 
     // No app de PC a janela de música fica muda ao ser capturada: devolve o som
     // para quem está transmitindo (no navegador a aba continua tocando sozinha)
-    if (desktop?.musicArm) startMusicMonitor(audio);
+    if (!doPrograma && desktop?.musicArm) startMusicMonitor(audio);
 
     // Fechou a aba/janela ou clicou "Parar compartilhamento" na barra do Chrome
     const onEnded = () => { get().stopTabMusic().catch(() => {}); };

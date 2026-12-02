@@ -7,6 +7,20 @@ contextBridge.exposeInMainWorld('nexusDesktop', {
   flash: () => ipcRenderer.send('app:flash'),
   // Música: abre a janela de música; a próxima captura de tela pega só o som dela
   musicArm: () => ipcRenderer.invoke('music:arm'),
+  // Som de um programa aberto (Spotify) para a call (1.7.0+, só Windows): liga, recebe o PCM
+  // (16 bits, 48 kHz, estéreo) e avisa quando o programa fecha
+  programaIniciar: () => ipcRenderer.invoke('programa:iniciar'),
+  programaParar: () => ipcRenderer.invoke('programa:parar'),
+  onProgramaPcm: (cb) => {
+    const handler = (_e, dados) => cb(dados);
+    ipcRenderer.on('programa:pcm', handler);
+    return () => ipcRenderer.removeListener('programa:pcm', handler);
+  },
+  onProgramaFim: (cb) => {
+    const handler = () => cb();
+    ipcRenderer.on('programa:fim', handler);
+    return () => ipcRenderer.removeListener('programa:fim', handler);
+  },
   // Atalhos da chamada com o jogo na frente: registra (ou libera com null) e avisa ao apertar
   setHotkeys: (map) => ipcRenderer.invoke('hotkeys:set', map),
   onHotkey: (cb) => {

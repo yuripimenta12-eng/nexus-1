@@ -88,7 +88,7 @@ export function DjPanel({ onClose, notify }: { onClose: () => void; notify: (msg
           <div className="text-[11px] text-[#8a7f98] truncate">
             {djInRoom
               ? (cur ? (djState?.paused ? 'Pausado' : 'Tocando na call') : 'Na sala, esperando música')
-              : 'Cole um link do YouTube ou digite o nome da música'}
+              : 'Cole um link do YouTube ou Spotify, ou digite o nome da música'}
           </div>
         </div>
         {djInRoom && (
@@ -120,7 +120,7 @@ export function DjPanel({ onClose, notify }: { onClose: () => void; notify: (msg
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Link do YouTube ou nome da música"
+            placeholder="Link do YouTube, Spotify ou nome da música"
             className="w-full h-10 pl-9 pr-3 rounded-xl bg-[var(--th-panel-2)] border border-[var(--th-line-2)] text-sm text-white
                        placeholder:text-[#6f6580] focus:outline-none focus:border-[#7842a0]"
           />
@@ -253,19 +253,23 @@ function TabMusicSection({ notify }: { notify: (msg: string) => void }) {
   const [desktop, setDesktop] = useState(false);
   const [canCapture, setCanCapture] = useState(true);
   const [oldDesktop, setOldDesktop] = useState(false); // app de PC anterior à janela de música
+  const [temPrograma, setTemPrograma] = useState(false); // app de PC 1.7.0+: som do Spotify aberto no PC
+  const [doPrograma, setDoPrograma] = useState(false);
   useEffect(() => {
     const d = isDesktopApp();
     setDesktop(d);
     setOldDesktop(d && typeof (window as any).nexusDesktop?.musicArm !== 'function');
+    setTemPrograma(d && typeof (window as any).nexusDesktop?.programaIniciar === 'function');
     setCanCapture(!!(navigator.mediaDevices as any)?.getDisplayMedia);
   }, []);
 
-  const start = async () => {
+  const start = async (fonte?: 'programa') => {
     setBusy(true);
     try {
-      await startTabMusic();
+      await startTabMusic(fonte);
+      setDoPrograma(fonte === 'programa');
       registrarEventoPlacar('musica');
-      notify('🎧 Música no ar! Todos na call estão ouvindo o som da aba.');
+      notify(fonte === 'programa' ? '🎧 Spotify no ar! Todos na call estão ouvindo.' : '🎧 Música no ar! Todos na call estão ouvindo o som da aba.');
     } catch (e: any) {
       if (e?.name === 'NotAllowedError') notify('Seleção cancelada.');
       else if (e?.message === 'SEM_AUDIO') notify('🔇 Veio sem som: escolha uma ABA (não janela) e deixe marcado "Compartilhar áudio da aba".');
@@ -303,7 +307,7 @@ function TabMusicSection({ notify }: { notify: (msg: string) => void }) {
             <button
               type="button"
               disabled={busy || localScreenSharing}
-              onClick={start}
+              onClick={() => start()}
               title={localScreenSharing ? 'Pare a transmissão de tela primeiro' : undefined}
               className="mt-2.5 w-full h-10 rounded-xl text-xs font-extrabold text-white flex items-center justify-center gap-1.5
                          disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-y-0.5 transition-all"
@@ -312,16 +316,31 @@ function TabMusicSection({ notify }: { notify: (msg: string) => void }) {
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Music className="w-4 h-4" />}
               {desktop ? 'Abrir janela de música e transmitir' : 'Escolher a aba da música'}
             </button>
-          ) : (
+          ) : !temPrograma && (
             <p className="text-[11px] text-[#ffb070] mt-2">
               Este aparelho não permite capturar áudio. Use o Chrome ou o Edge no computador, ou o app do Nexus para PC.
             </p>
+          )}
+          {temPrograma && (
+            <button
+              type="button"
+              disabled={busy || localScreenSharing}
+              onClick={() => start('programa')}
+              title={localScreenSharing ? 'Pare a transmissão de tela primeiro' : 'O som do Spotify aberto no seu PC vai para a call (sem as vozes da conversa)'}
+              className="mt-2 w-full h-10 rounded-xl text-xs font-extrabold text-white flex items-center justify-center gap-1.5
+                         disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-y-0.5 transition-all bg-[#1db954] hover:bg-[#1ed760]"
+            >
+              {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Music className="w-4 h-4" />}
+              Tocar o Spotify do meu PC
+            </button>
           )}
         </>
       ) : (
         <>
           <p className="text-[11px] text-[#a89cb4] mt-1.5 leading-snug">
-            {desktop
+            {doPrograma
+              ? 'O som do seu Spotify está indo para a call. Controle pelo próprio Spotify (pausar, pular, playlist).'
+              : desktop
               ? 'Tudo que tocar na janela de música está indo para a call. Fechar a janela também para a música.'
               : 'O som da aba escolhida está indo para a call. Controle a música pela própria aba (pausar, pular, volume).'}
           </p>

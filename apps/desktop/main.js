@@ -447,6 +447,46 @@ function openMusicWindow() {
   return musicWin;
 }
 
+// ── Som de um programa aberto (Spotify) para a call ──────────────
+// bin/captura-som.exe (nativo/captura-som.cs) usa o "process loopback" do Windows: pega só o
+// som do Spotify, sem as vozes da call. O PCM vai para o site, que publica como música.
+let capturaSom = null;
+function pararCapturaSom() {
+  const p = capturaSom;
+  capturaSom = null;
+  if (p) { try { p.stdin.end(); p.kill(); } catch { /* já saiu */ } }
+}
+ipcMain.handle('programa:iniciar', (e) => {
+  if (!fromNexus(e)) return { erro: 'NEGADO' };
+  if (process.platform !== 'win32') return { erro: 'SO_WINDOWS' };
+  pararCapturaSom();
+  const exe = app.isPackaged ? path.join(process.resourcesPath, 'captura-som.exe') : path.join(__dirname, 'bin', 'captura-som.exe');
+  const wc = e.sender;
+  return new Promise((resolve) => {
+    let respondeu = false;
+    const responder = (v) => { if (!respondeu) { respondeu = true; resolve(v); } };
+    let p;
+    try {
+      p = require('child_process').spawn(exe, ['Spotify'], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+    } catch { return responder({ erro: 'SEM_SUPORTE' }); }
+    capturaSom = p;
+    p.stderr.on('data', (d) => {
+      const t = String(d);
+      if (t.startsWith('OK')) responder({ ok: true });
+      else if (t.includes('NAO_ACHEI')) responder({ erro: 'NAO_ACHEI' });
+      else responder({ erro: 'SEM_SUPORTE' });
+    });
+    p.stdout.on('data', (chunk) => { if (capturaSom === p && !wc.isDestroyed()) wc.send('programa:pcm', chunk); });
+    p.on('error', () => responder({ erro: 'SEM_SUPORTE' }));
+    p.on('exit', () => {
+      responder({ erro: 'SEM_SUPORTE' });
+      // Só avisa se ainda era a captura atual (parar/religar não derruba a nova)
+      if (capturaSom === p) { capturaSom = null; if (!wc.isDestroyed()) wc.send('programa:fim'); }
+    });
+  });
+});
+ipcMain.handle('programa:parar', (e) => { if (fromNexus(e)) pararCapturaSom(); });
+
 // O site pede "música": abre/mostra a janela e marca que a PRÓXIMA captura é dela
 ipcMain.handle('music:arm', (e) => {
   if (!fromNexus(e)) return false;
@@ -487,7 +527,7 @@ ipcMain.on('app:flash', () => { if (win && !win.isFocused()) win.flashFrame(true
 
 app.on('second-instance', showWindow);
 app.on('activate', showWindow); // Mac: clicar no ícone do Dock traz a janela de volta
-app.on('before-quit', () => { quitting = true; saveState(); });
+app.on('before-quit', () => { quitting = true; saveState(); pararCapturaSom(); });
 app.on('will-quit', () => globalShortcut.unregisterAll());
 
 app.whenReady().then(() => {
