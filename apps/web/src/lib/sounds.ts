@@ -145,8 +145,17 @@ export function playLiveEnd() {
   tone(523.25, 0.1, 0.28, 'triangle', 0.11); // C5
 }
 
+// Sons de entrada gravados (arquivo em public/sons) em vez de sintetizados
+const SONS_ARQUIVO: Record<string, string> = { 's-arthur': '/sons/s-arthur.mp3' };
+
 /** Sons de entrada da loja Nex: tocam para a sala quando a pessoa entra na call. */
 export function playSomEntrada(id: string | null | undefined): boolean {
+  if (id && SONS_ARQUIVO[id]) {
+    const a = new Audio(SONS_ARQUIVO[id]);
+    a.volume = 0.7;
+    a.play().catch(() => {});
+    return true;
+  }
   switch (id) {
     case 's-moeda': // moedinha de fliperama
       tone(987.77, 0, 0.08, 'square', 0.07); tone(1318.5, 0.08, 0.3, 'square', 0.07); return true;

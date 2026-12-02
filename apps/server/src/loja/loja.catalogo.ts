@@ -104,6 +104,7 @@ export const CATALOGO: Item[] = [
   it('som', 's-tambor', 'Rufar', 'epica'),
   it('som', 's-raio', 'Trovão', 'epica'),
   it('som', 's-fanfarra', 'Fanfarra', 'lendaria'),
+  it('som', 's-arthur', 'Arthur', 'lendaria', { preco: null, precoPrisma: 300 }), // áudio gravado: web/public/sons
   // Molduras de 22/11 (artes novas)
   it('moldura', 'm-bronze', 'Bronze', 'comum'),
   it('moldura', 'm-prata', 'Prata', 'comum'),

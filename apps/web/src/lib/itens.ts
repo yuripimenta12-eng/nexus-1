@@ -17,7 +17,7 @@ export const TEMAS: Record<string, { fundo: string; lado: string; painel: string
 // Sons de entrada: emoji do cartão (o som em si é sintetizado em lib/sounds.ts)
 export const SONS: Record<string, string> = {
   's-moeda': '🪙', 's-sino': '🔔', 's-laser': '🔫', 's-arcade': '🕹️', 's-tambor': '🥁', 's-raio': '🌩️', 's-fanfarra': '🎺',
-  's-buzina': '📯', 's-dragao': '🐉',
+  's-buzina': '📯', 's-dragao': '🐉', 's-arthur': '🎤',
 };
 
 export const RARIDADE: Record<Raridade, { nome: string; cor: string; fundo: string }> = {
