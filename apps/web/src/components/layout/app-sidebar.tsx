@@ -4,7 +4,7 @@ import { PlacaIdentidade } from '@/components/nex/placa-identidade';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
-  Hash, Volume2, ChevronDown, Plus, Settings, Mic, MicOff, Headphones, PhoneOff, X, Loader2,
+  Hash, Volume2, ChevronDown, Plus, Settings, Mic, MicOff, Headphones, PhoneOff, X, Loader2, Ear,
   UserPlus, Bell, BellOff, ShieldCheck, Pencil, LogOut, Copy, Check, Users, Lock, ArrowRightLeft,
   UserCircle, MessageSquare, VolumeX,
 } from 'lucide-react';
@@ -12,6 +12,7 @@ import { useMutes } from '@/lib/mutes';
 import { useSocketStore } from '@/stores/socket.store';
 import { VoiceRoomModal } from '@/components/voice/voice-room-modal';
 
+import { useMediaStore } from '@/stores/media.store';
 import { HeadphoneOff, MicOff3D } from '@/components/ui/fone-mutado';
 import { PrimeirosPassos } from '@/components/servers/primeiros-passos';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -750,6 +751,7 @@ export function AppSidebar() {
             >
               <Headphones className="w-3.5 h-3.5" />
             </button>
+            <BotaoRetorno />
             <button
               onClick={() => router.push('/app/me/settings')}
               className="w-9 h-9 md:w-7 md:h-7 rounded-md text-muted hover:text-white hover:bg-surface-raised
@@ -924,5 +926,23 @@ function DMSidebar() {
       </div>
       </div>
     </div>
+  );
+}
+
+// Retorno: ouvir a própria voz no fone (liga/desliga na hora)
+function BotaoRetorno() {
+  const retorno = useMediaStore(s => s.retorno);
+  return (
+    <button
+      onClick={() => useMediaStore.getState().setRetorno(!retorno)}
+      aria-pressed={retorno}
+      className={cn(
+        'w-9 h-9 md:w-7 md:h-7 rounded-md flex items-center justify-center transition-colors',
+        retorno ? 'text-white bg-gradient-to-br from-orange to-accent' : 'text-muted hover:text-white hover:bg-surface-raised',
+      )}
+      title={retorno ? 'Parar de ouvir minha voz' : 'Ouvir minha voz no fone (retorno)'}
+    >
+      <Ear className="w-3.5 h-3.5" />
+    </button>
   );
 }

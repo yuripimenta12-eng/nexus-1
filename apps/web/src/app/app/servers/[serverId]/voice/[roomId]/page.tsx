@@ -42,7 +42,7 @@ import { corSegura, capaSegura } from '@/lib/seguro';
 import { Interruptor } from '@/components/ui/interruptor';
 import { HeadphoneOff, MicOff3D } from '@/components/ui/fone-mutado';
 import { VoosDoQuadro, QuadroTremendo, BotaoPiscar, PainelReacoes, AvisoPiscada } from '@/components/voice/reacoes';
-import { Smile } from 'lucide-react';
+import { Smile, Ear } from 'lucide-react';
 import { marcarEntrouNaVoz } from '@/components/servers/primeiros-passos';
 import { Moldura, NomeComItens } from '@/components/nex/itens-visuais';
 import { corNomeDe, planoAtivo, LIVE_OPCOES, podeUsarLive, melhorLive } from '@/lib/planos';
@@ -103,6 +103,7 @@ export default function VoicePage() {
     liveEndedNotice, clearLiveEndedNotice,
     reconnecting,
   } = useVoiceStore();
+  const retorno = useMediaStore(s => s.retorno);
   const voiceRoom = useVoiceStore(s => s.room);
 
   const [focusedParticipant, setFocusedParticipant] = useState<string | null>(null);
@@ -1350,6 +1351,15 @@ export default function VoicePage() {
               title={isDeafened ? 'Reativar áudio da chamada' : 'Silenciar tudo (não ouvir ninguém)'}
             >
               {isDeafened ? <VolumeX className="w-5 h-5" /> : <Headphones className="w-5 h-5" />}
+            </ControlButton>
+
+            {/* Retorno: ouvir a própria voz no fone (para não gritar) */}
+            <ControlButton
+              onClick={() => useMediaStore.getState().setRetorno(!retorno)}
+              active={retorno}
+              title={retorno ? 'Parar de ouvir minha voz' : 'Ouvir minha voz no fone (retorno)'}
+            >
+              <Ear className="w-5 h-5" />
             </ControlButton>
 
             {/* Reações: emojis que voam do seu quadro para todo mundo ver */}
