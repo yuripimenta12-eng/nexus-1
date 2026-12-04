@@ -4,6 +4,7 @@
 // O pai precisa ser "relative". Para quando sai da tela; com "reduzir animações"
 // do sistema desenha um quadro parado.
 import { CenaShader, type TipoCena } from './aura-shader';
+import { assinar } from './aura-moldura';
 import { menosMovimento } from '@/lib/movimento';
 import { useEffect, useMemo, useRef } from 'react';
 import { EFEITOS, type TipoEfeito } from '@/lib/itens';
@@ -249,7 +250,7 @@ export function EfeitoPerfil({ id, tipo, cores, className }: { id?: string | nul
     if (!cv || !ctx || !ef) return;
     const parado = menosMovimento();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let w = 0, h = 0, raf = 0, visivel = true, ultimo = performance.now();
+    let w = 0, h = 0, ultimo = performance.now();
     const inicio = ultimo;
     const motor = criarMotor(ef.tipo, ef.cores);
     const medir = () => {
@@ -264,11 +265,10 @@ export function EfeitoPerfil({ id, tipo, cores, className }: { id?: string | nul
       ctx.clearRect(0, 0, w, h);
       motor(ctx, w, h, dt, tempo);
     };
+    // Mesmo relógio das auras: 30 quadros/s e parado com a janela fora de foco
     const passo = (agora: number) => {
-      raf = 0;
       quadro(Math.min(0.05, (agora - ultimo) / 1000), (agora - inicio) / 1000);
       ultimo = agora;
-      if (visivel) raf = requestAnimationFrame(passo);
     };
     medir();
     const ro = new ResizeObserver(() => { medir(); if (parado) quadro(0, 3); });
@@ -278,13 +278,13 @@ export function EfeitoPerfil({ id, tipo, cores, className }: { id?: string | nul
       quadro(0, 3);
       return () => ro.disconnect();
     }
+    let sair: (() => void) | null = null;
     const io = new IntersectionObserver(([e]) => {
-      visivel = e.isIntersecting;
-      if (visivel && !raf) { ultimo = performance.now(); raf = requestAnimationFrame(passo); }
+      if (e.isIntersecting && !sair) { ultimo = performance.now(); sair = assinar(passo); }
+      else if (!e.isIntersecting && sair) { sair(); sair = null; }
     });
     io.observe(cv);
-    raf = requestAnimationFrame(passo);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); };
+    return () => { sair?.(); ro.disconnect(); io.disconnect(); };
   }, [ef]);
 
   if (!ef) return null;

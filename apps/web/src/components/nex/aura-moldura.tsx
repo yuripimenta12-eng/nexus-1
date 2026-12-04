@@ -380,15 +380,29 @@ export function criarAura(tipo: TipoAura, cores?: string[]): Desenho {
 }
 
 // ---------- um relógio só para todas as auras ----------
+// 30 quadros por segundo (tela de 120 Hz do Mac desenhava 4× mais à toa) e PARADO quando a janela
+// não está em foco ou está escondida: o app de PC tem backgroundThrottling desligado, então sem
+// isso as auras seguiam desenhando minimizadas (Mac com ~60% de CPU só pelo Nexus aberto).
+const QUADRO_MS = 1000 / 30;
 const assinantes = new Set<(agora: number) => void>();
-let rafGlobal = 0;
+let rafGlobal = 0, ultimoTique = 0;
+const parado = () => document.hidden || !document.hasFocus();
 function tique(agora: number) {
-  assinantes.forEach(f => f(agora));
-  rafGlobal = assinantes.size ? requestAnimationFrame(tique) : 0;
+  rafGlobal = 0;
+  if (!assinantes.size || parado()) return; // volta sozinho no focus / visibilitychange
+  if (agora - ultimoTique >= QUADRO_MS - 2) { ultimoTique = agora; assinantes.forEach(f => f(agora)); }
+  rafGlobal = requestAnimationFrame(tique);
+}
+function acordar() {
+  if (!rafGlobal && assinantes.size && !parado()) rafGlobal = requestAnimationFrame(tique);
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener('focus', acordar);
+  document.addEventListener('visibilitychange', acordar);
 }
 export function assinar(f: (agora: number) => void) {
   assinantes.add(f);
-  if (!rafGlobal) rafGlobal = requestAnimationFrame(tique);
+  acordar();
   return () => { assinantes.delete(f); };
 }
 

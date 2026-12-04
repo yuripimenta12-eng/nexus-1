@@ -357,6 +357,7 @@ html.nx-leve .nx-chacoalha { animation: none; }
 html.nx-leve .nx-fx, html.nx-leve .nx-fx * { animation: none !important; }
 html.nx-leve .nx-fx-part { display: none; }
 /* Modo leve: */
+html.nx-fora [class*="nx-mold-"], html.nx-fora .nx-fx, html.nx-fora .nx-fx *, html.nx-fora .nx-aurora-pulso, html.nx-fora .nx-flutuar { animation-play-state: paused !important; }
 html.nx-leve .nx-mold-gira, html.nx-leve .nx-mold-pulsa, html.nx-leve .nx-mold-pisca, html.nx-leve .nx-mold-glitch, html.nx-leve .nx-mold-glitch2 { animation: none; }
 
 /* Silhuetas de carregamento (skeleton) */

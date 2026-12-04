@@ -51,6 +51,17 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     document.documentElement.classList.toggle('nx-leve', leve);
   }, [leve]);
+  // Janela fora de foco: pausa as animações enfeite (molduras, efeitos); a fala na call segue animando
+  useEffect(() => {
+    const marcar = () => document.documentElement.classList.toggle('nx-fora', document.hidden || !document.hasFocus());
+    marcar();
+    window.addEventListener('focus', marcar); window.addEventListener('blur', marcar);
+    document.addEventListener('visibilitychange', marcar);
+    return () => {
+      window.removeEventListener('focus', marcar); window.removeEventListener('blur', marcar);
+      document.removeEventListener('visibilitychange', marcar);
+    };
+  }, []);
 
   // Servidores/canais silenciados (sons e destaques respeitam isso)
   useEffect(() => { if (isAuthenticated) loadMutes(); }, [isAuthenticated, loadMutes]);
