@@ -259,7 +259,8 @@ function TabMusicSection({ notify }: { notify: (msg: string) => void }) {
     const d = isDesktopApp();
     setDesktop(d);
     setOldDesktop(d && typeof (window as any).nexusDesktop?.musicArm !== 'function');
-    setTemPrograma(d && typeof (window as any).nexusDesktop?.programaIniciar === 'function');
+    // A captura do Spotify só existe no Windows; no Mac o botão nem aparece
+    setTemPrograma(d && typeof (window as any).nexusDesktop?.programaIniciar === 'function' && !/Mac/i.test(navigator.userAgent));
     setCanCapture(!!(navigator.mediaDevices as any)?.getDisplayMedia);
   }, []);
 
