@@ -58,6 +58,9 @@ export const CONQUISTAS: Conquista[] = [
     ['Sério', '150 h jogando'], ['Hardcore', '300 h jogando'], ['Lendário', '500 h jogando'], ['Mítico', '1.000 h jogando'],
     ['Imortal', '2.000 h jogando'], ['Eterno', '5.000 h jogando'],
   ]),
+  // Comunidade: ideia lançada / bug confirmado pela equipe (página Ideias e bugs)
+  ...nivel('ideia', '💡', [['Ideia aprovada', '1 ideia lançada'], ['Inventor', '3 ideias lançadas'], ['Visionário', '10 ideias lançadas']]),
+  ...nivel('bug', '🐞', [['Caçador de bugs', '1 bug confirmado'], ['Detetive', '3 bugs confirmados'], ['Exterminador', '10 bugs confirmados']]),
 ];
 
 /** O que mostrar: some exclusiva/evento que a pessoa não tem (e já não dá mais para ganhar),

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { Plus, Settings, X, Loader2, ShieldCheck, BellOff, Sparkles, Gamepad2, Lightbulb, Store } from 'lucide-react';
+import { Plus, Settings, X, Loader2, ShieldCheck, BellOff, Sparkles, Gamepad2, Lightbulb, Store, MessageSquarePlus } from 'lucide-react';
 import { pedirBoasVindas } from '@/components/servers/primeiros-passos';
 import { useNex } from '@/lib/nex';
 import { MoedaNex, nexCurto } from '@/components/nex/moeda-nex';
@@ -208,6 +208,18 @@ export function ServersSidebar() {
         aria-label="Novidades"
       >
         <Lightbulb className="w-5 h-5" />
+      </button>
+
+      {/* Ideias e bugs: a comunidade manda, a equipe responde e recompensa */}
+      <button
+        onClick={() => router.push('/app/sugestoes')}
+        className="w-[46px] h-[46px] nx-plastico rounded-2xl border border-[var(--th-line-2)] bg-[#171121]
+                   transition-all duration-200 flex items-center justify-center
+                   text-[#7fd4ff] hover:border-[#7fd4ff] hover:-translate-y-0.5"
+        title="Ideias e bugs"
+        aria-label="Ideias e bugs"
+      >
+        <MessageSquarePlus className="w-5 h-5" />
       </button>
 
       {/* Painel do dono — só aparece para o admin da plataforma */}

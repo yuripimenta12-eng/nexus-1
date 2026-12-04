@@ -64,6 +64,7 @@ export class AccountDeletionService {
       this.prisma.callStat.deleteMany({ where: { userId } }),
       this.prisma.conquista.deleteMany({ where: { userId } }),
       this.prisma.depoimento.deleteMany({ where: { userId } }),
+      this.prisma.sugestao.deleteMany({ where: { userId } }),
       this.prisma.report.updateMany({ where: { targetUserId: userId }, data: { targetUserId: null } }),
       this.prisma.profile.update({
         where: { userId },

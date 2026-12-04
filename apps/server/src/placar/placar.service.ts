@@ -35,6 +35,9 @@ export const CONQUISTAS = {
   'jogo-4': { minutosJogo: 4500 }, 'jogo-5': { minutosJogo: 9000 }, 'jogo-6': { minutosJogo: 18000 },
   'jogo-7': { minutosJogo: 30000 }, 'jogo-8': { minutosJogo: 60000 }, 'jogo-9': { minutosJogo: 120000 },
   'jogo-10': { minutosJogo: 300000 },
+  // Comunidade: ideias lançadas e bugs confirmados pela equipe (caixa de sugestões)
+  'ideia-1': { ideiasLancadas: 1 }, 'ideia-2': { ideiasLancadas: 3 }, 'ideia-3': { ideiasLancadas: 10 },
+  'bug-1': { bugsConfirmados: 1 }, 'bug-2': { bugsConfirmados: 3 }, 'bug-3': { bugsConfirmados: 10 },
 } as const;
 type Chave = keyof typeof CONQUISTAS;
 
@@ -218,13 +221,15 @@ export class PlacarService {
       ? (await this.prisma.message.count({ where: { authorId: userId } }))
         + (await this.prisma.directMessage.count({ where: { senderId: userId } }))
       : 0;
-    const [carteira, amigos, itens, servidores, user] = await Promise.all([
+    const [carteira, amigos, itens, servidores, user, sugestoes] = await Promise.all([
       this.prisma.carteira.findUnique({ where: { userId }, select: { unidosVitorias: true, parimparVitorias: true } }),
       this.prisma.friendship.count({ where: { status: 'ACCEPTED', OR: [{ requesterId: userId }, { addresseeId: userId }] } }),
       this.prisma.itemPosse.count({ where: { userId } }),
       this.prisma.server.findMany({ where: { ownerId: userId }, select: { _count: { select: { members: { where: { banned: false } } } } } }),
       this.prisma.user.findUnique({ where: { id: userId }, select: { createdAt: true, diasAssinante: true, minutosJogo: true } }),
+      this.prisma.sugestao.groupBy({ by: ['tipo'], where: { userId, recompensadaEm: { not: null } }, _count: { _all: true } }),
     ]);
+    const recompensadas = (tipo: string) => sugestoes.find(s => s.tipo === tipo)?._count._all || 0;
     return {
       mensagens,
       segundosCall: soma._sum.segundosCall || 0,
@@ -239,6 +244,8 @@ export class PlacarService {
       diasConta: user ? Math.floor((Date.now() - user.createdAt.getTime()) / 86_400_000) : 0,
       diasAssinante: user?.diasAssinante || 0,
       minutosJogo: user?.minutosJogo || 0,
+      ideiasLancadas: recompensadas('ideia'),
+      bugsConfirmados: recompensadas('bug'),
     };
   }
 

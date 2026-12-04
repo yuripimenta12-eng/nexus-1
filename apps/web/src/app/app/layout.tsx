@@ -28,6 +28,7 @@ import { CentralNex } from '@/components/nex/central-nex';
 import { useMutes } from '@/lib/mutes';
 import { cn } from '@/lib/utils';
 import { AceiteTermos } from '@/components/legal/aceite-termos';
+import { toast } from '@/components/ui/toaster';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -74,7 +75,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     // O dono deslogou esta conta no painel: sai na hora em todos os aparelhos
     const onEncerrada = () => { useAuthStore.getState().logout().catch(() => {}); };
     socket.on('sessao:encerrada', onEncerrada);
-    return () => { socket.off('plano:atualizado', onPlano); socket.off('sessao:encerrada', onEncerrada); };
+    // A equipe respondeu uma ideia ou bug que a pessoa mandou
+    const onSugestao = (s: { tipo: string; titulo: string; status: string; nex: number }) => {
+      if (s.nex > 0) toast(`🎉 ${s.tipo === 'ideia' ? 'Sua ideia entrou no Nexus' : 'Seu bug foi confirmado'}: "${s.titulo}". Você ganhou ${s.nex} Nex e um emblema!`, 'success');
+      else toast(`A equipe respondeu "${s.titulo}". Veja em Ideias e bugs.`, 'info');
+    };
+    socket.on('sugestao:atualizada', onSugestao);
+    return () => { socket.off('plano:atualizado', onPlano); socket.off('sessao:encerrada', onEncerrada); socket.off('sugestao:atualizada', onSugestao); };
   }, [isAuthenticated]);
 
   useEffect(() => {

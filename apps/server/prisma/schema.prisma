@@ -74,6 +74,7 @@ model User {
   conquistas             Conquista[]
   depoimento             Depoimento?
   ideiaVotos             IdeiaVoto[]
+  sugestoes              Sugestao[]
   carteira               Carteira?
   nexMovimentos          NexMovimento[]
   prismaMovimentos       PrismaMovimento[]
@@ -895,4 +896,26 @@ model PedidoPix {
   @@index([userId, criadoEm])
   @@index([status, ambiente])
   @@map("pedidos_pix")
+}
+
+// Ideias e bugs que a comunidade manda (só a pessoa e a staff veem). Ideia lançada ou
+// bug confirmado: a pessoa ganha Nex uma vez (recompensadaEm) e sobe no emblema
+// (conquistas ideia-N / bug-N, contadas pelas recompensadas).
+model Sugestao {
+  id             String    @id @default(cuid())
+  userId         String
+  tipo           String    @db.VarChar(8) // ideia | bug
+  titulo         String    @db.VarChar(80)
+  texto          String    @db.VarChar(2000)
+  status         String    @default("nova") @db.VarChar(16) // nova | analise | aceita | lancada | recusada
+  resposta       String?   @db.VarChar(500)
+  recompensadaEm DateTime?
+  criadoEm       DateTime  @default(now())
+  atualizadoEm   DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, criadoEm])
+  @@index([status, criadoEm])
+  @@map("sugestoes")
 }

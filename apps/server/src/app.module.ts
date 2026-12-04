@@ -30,6 +30,7 @@ import { PlacarModule } from './placar/placar.module';
 import { PlanosModule } from './planos/planos.module';
 import { DepoimentosModule } from './depoimentos/depoimentos.module';
 import { IdeiasModule } from './ideias/ideias.module';
+import { SugestoesModule } from './sugestoes/sugestoes.module';
 import { NexModule } from './nex/nex.module';
 import { LojaModule } from './loja/loja.module';
 import { ZoeirasModule } from './zoeiras/zoeiras.module';
@@ -66,6 +67,7 @@ import { HealthController } from './health.controller';
     PlanosModule,
     DepoimentosModule,
     IdeiasModule,
+    SugestoesModule,
     NexModule,
     LojaModule,
     ZoeirasModule,

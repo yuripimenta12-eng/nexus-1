@@ -207,7 +207,10 @@ export default function EmBrevePage() {
           )}
         </section>
 
-        <p className="text-xs text-[#8d82a0]">Tem outra ideia? Mande para o dono do Nexus. As boas entram na lista.</p>
+        <p className="text-xs text-[#8d82a0]">
+          Tem outra ideia ou achou um bug?{' '}
+          <Link href="/app/sugestoes" className="font-bold text-[#ffb070] hover:text-white">Mande para a equipe</Link>: se entrar no Nexus, você ganha Nex e um emblema.
+        </p>
       </div>
     </div>
   );
