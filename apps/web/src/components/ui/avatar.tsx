@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { imagemOtimizavel } from '@/lib/imagem';
 import { cn, getInitials } from '@/lib/utils';
 import { Moldura } from '@/components/nex/itens-visuais';
+import { useForaDeFoco } from '@/lib/movimento';
 
 type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
@@ -28,6 +29,9 @@ export function Avatar({ src, name, size = 'md', className, moldura }: AvatarPro
   const { wrapper: tamanho, text, anel } = SIZES[size];
   // Com moldura, o tamanho (e um className que o mude) fica no contêiner; a foto o preenche
   const wrapper = moldura ? 'w-full h-full' : tamanho;
+  // Foto animada (Nexus+/Pro): com o Nexus fora de foco mostra a cópia parada que o servidor já guarda
+  const foraDeFoco = useForaDeFoco();
+  if (foraDeFoco && src && /-anim\.gif$/.test(src)) src = src.replace(/-anim\.gif$/, '-anim-estatico.webp');
 
   // 128 px (256 em tela de alta densidade): com 64 a foto do perfil (84 px) saía esticada e borrada
   const foto = src ? (
