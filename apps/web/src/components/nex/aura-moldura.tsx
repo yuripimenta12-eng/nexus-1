@@ -386,7 +386,7 @@ export function criarAura(tipo: TipoAura, cores?: string[]): Desenho {
 const QUADRO_MS = 1000 / 30;
 const assinantes = new Set<(agora: number) => void>();
 let rafGlobal = 0, ultimoTique = 0;
-const parado = () => document.hidden || !document.hasFocus();
+const parado = () => document.hidden || !document.hasFocus() || document.documentElement.classList.contains('nx-leve');
 function tique(agora: number) {
   rafGlobal = 0;
   if (!assinantes.size || parado()) return; // volta sozinho no focus / visibilitychange
@@ -399,6 +399,8 @@ function acordar() {
 if (typeof window !== 'undefined') {
   window.addEventListener('focus', acordar);
   document.addEventListener('visibilitychange', acordar);
+  // Modo leve/jogo desligou (jogo fechou): volta a animar
+  new MutationObserver(acordar).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 }
 export function assinar(f: (agora: number) => void) {
   assinantes.add(f);

@@ -47,6 +47,9 @@ interface PrefsState {
   modoLeve: boolean;
   // Modo jogo: no app de PC, liga o modo leve sozinho enquanto um jogo está aberto
   modoJogo: boolean;
+  // Ajuste automático: se a tela travar de verdade neste aparelho, liga o modo leve só aqui
+  leveAuto: boolean;
+  pcLento: boolean; // o ajuste automático percebeu que este aparelho está pesando
   // Trilho de servidores + lista de canais escondidos (só no PC; no celular já é gaveta)
   navRecolhida: boolean;
   // Piscadas na call (a tela treme e toca um som quando alguém pisca para você)
@@ -58,6 +61,8 @@ interface PrefsState {
   setNotifSound: (on: boolean) => void;
   setModoLeve: (on: boolean) => void;
   setModoJogo: (on: boolean) => void;
+  setLeveAuto: (on: boolean) => void;
+  setPcLento: (on: boolean) => void;
   setNavRecolhida: (on: boolean) => void;
 }
 
@@ -70,6 +75,8 @@ export const usePrefsStore = create<PrefsState>()(
       notifSound: true,
       modoLeve: false,
       modoJogo: true,
+      leveAuto: true,
+      pcLento: false,
       navRecolhida: false,
       receberPiscadas: true,
 
@@ -79,6 +86,8 @@ export const usePrefsStore = create<PrefsState>()(
       setNotifSound: (notifSound) => set({ notifSound }),
       setModoLeve: (modoLeve) => set({ modoLeve }),
       setModoJogo: (modoJogo) => set({ modoJogo }),
+      setLeveAuto: (leveAuto) => set(leveAuto ? { leveAuto } : { leveAuto, pcLento: false }),
+      setPcLento: (pcLento) => set({ pcLento }),
       setNavRecolhida: (navRecolhida) => set({ navRecolhida }),
     }),
     { name: 'nexus-prefs' },

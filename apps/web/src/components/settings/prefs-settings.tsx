@@ -12,7 +12,7 @@ import api from '@/lib/api';
 
 /* ── Aparência ─────────────────────────────────────────────────── */
 export function AppearanceSettings() {
-  const { accent, setAccent, modoLeve, setModoLeve, modoJogo, setModoJogo } = usePrefsStore();
+  const { accent, setAccent, modoLeve, setModoLeve, modoJogo, setModoJogo, leveAuto, setLeveAuto, pcLento } = usePrefsStore();
   const [sistemaLento, setSistemaLento] = useState(false);
   useEffect(() => { setSistemaLento(sistemaPedeMenosMovimento()); }, []);
 
@@ -107,6 +107,14 @@ export function AppearanceSettings() {
             desc="No app de PC: enquanto um jogo estiver aberto, o Nexus entra no modo leve sozinho e volta ao normal quando você fecha o jogo."
             checked={modoJogo}
             onChange={setModoJogo}
+          />
+          <ToggleRow
+            label="Ajuste automático"
+            desc={pcLento && leveAuto
+              ? 'Este computador estava pesando, então o Nexus está aliviando os efeitos aqui. Desligue para voltar tudo ao normal.'
+              : 'Se a tela do Nexus começar a travar neste computador, ele alivia os efeitos sozinho, só aqui. Em computador bom, nada muda.'}
+            checked={leveAuto}
+            onChange={setLeveAuto}
           />
         </div>
         {sistemaLento && (

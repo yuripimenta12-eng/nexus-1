@@ -614,6 +614,9 @@ export const useVoiceStore = create<VoiceStore>((set, get) => ({
           deviceId: ms.videoInputId || undefined,
           resolution: { width: 1280, height: 720, frameRate: 30 },
         },
+        // Câmera em H.264, como a tela: Mac e a maioria dos PCs codificam/decodificam no chip de
+        // vídeo, sem gastar o processador (o VP8 padrão roda no processador — pesa com jogo aberto)
+        publishDefaults: { videoCodec: 'h264' },
         audioCaptureDefaults: {
           deviceId: ms.audioInputId || undefined,
           echoCancellation: ms.echoCancellation,

@@ -40,8 +40,41 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const modoJogo = usePrefsStore(s => s.modoJogo);
   const navRecolhida = usePrefsStore(s => s.navRecolhida);
   const setNavRecolhida = usePrefsStore(s => s.setNavRecolhida);
+  const leveAuto = usePrefsStore(s => s.leveAuto);
+  const pcLento = usePrefsStore(s => s.pcLento);
   const [jogando, setJogando] = useState(false);
-  const leve = modoLeve || (modoJogo && jogando);
+  const leve = modoLeve || (modoJogo && jogando) || (leveAuto && pcLento);
+
+  // Ajuste automático: de 2 em 2 minutos mede por 5 s se a tela está fluindo (só com o Nexus
+  // na frente e fora do modo leve). Duas medições seguidas abaixo de 20 quadros/s = este
+  // aparelho está sofrendo: liga o modo leve só aqui e avisa uma vez.
+  useEffect(() => {
+    if (!leveAuto || leve) return;
+    let ruins = 0, parar = false, t = 0;
+    const medir = () => {
+      if (parar) return;
+      if (document.hidden || !document.hasFocus()) { t = window.setTimeout(medir, 120_000); return; }
+      let quadros = 0;
+      const inicio = performance.now();
+      const conta = (agora: number) => {
+        if (parar) return;
+        if (agora - inicio < 5000) { quadros++; requestAnimationFrame(conta); return; }
+        const fps = quadros / ((agora - inicio) / 1000);
+        // Perdeu o foco no meio: medição não vale
+        const valeu = !document.hidden && document.hasFocus();
+        ruins = valeu && fps < 20 ? ruins + 1 : valeu ? 0 : ruins;
+        if (ruins >= 2) {
+          usePrefsStore.getState().setPcLento(true);
+          toast('O Nexus estava pesando neste computador, então aliviamos os efeitos. Dá para mudar em Configurações › Desempenho.', 'info');
+          return;
+        }
+        t = window.setTimeout(medir, ruins ? 15_000 : 120_000);
+      };
+      requestAnimationFrame(conta);
+    };
+    t = window.setTimeout(medir, 30_000); // depois de abrir, quando tudo já carregou
+    return () => { parar = true; window.clearTimeout(t); };
+  }, [leveAuto, leve]);
 
   // Modo jogo (app de PC): com um jogo aberto, o Nexus fica no modo leve sozinho
   useEffect(() => {
