@@ -275,3 +275,19 @@ export function playMention() {
   tone(880.0, 0, 0.09, 'sine', 0.16);    // A5
   tone(1174.7, 0.1, 0.16, 'sine', 0.16); // D6
 }
+
+// ── Roleta do Nex ───────────────────────────────────────────────
+let ultimoTique = 0;
+/** "Tic" seco de cada fatia que passa pelo ponteiro (no máximo ~22 por segundo) */
+export function playRoletaTique() {
+  const agora = performance.now();
+  if (agora - ultimoTique < 45) return;
+  ultimoTique = agora;
+  tone(1900, 0, 0.035, 'triangle', 0.05);
+}
+
+/** A roleta parou: arpejo de vitória (com um brilho a mais no prêmio raro) */
+export function playRoletaVitoria(raro = false) {
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.08, 0.24, 'triangle', 0.11));
+  if (raro) [1318.5, 1568.0, 2093.0].forEach((f, i) => tone(f, 0.36 + i * 0.09, 0.32, 'sine', 0.11));
+}

@@ -1490,3 +1490,10 @@ html.nx-leve .nx-reflexo::after, html.nx-leve .nx-pontinhos::after { animation: 
 }
 html.nx-leve .nx-bau-vitrine, html.nx-leve .nx-bau-vitrine:hover { transform: none; }
 html.nx-leve .nx-bau-vitrine:hover .nx-bau-btn::after { animation: none; }
+
+/* ── Roleta do Nex: luzes piscando paradas (o giro e a festa são no JS) ── */
+@keyframes nx-roleta-pisca { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.nx-roleta-luz { animation: nx-roleta-pisca 1.6s ease-in-out infinite; }
+.nx-roleta-luz:nth-child(even) { animation-delay: -0.8s; }
+.nx-roleta[data-ativa] .nx-roleta-luz { animation: none; }
+html.nx-fora .nx-roleta-luz { animation-play-state: paused; }
