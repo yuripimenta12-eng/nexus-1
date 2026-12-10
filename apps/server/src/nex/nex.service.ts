@@ -172,7 +172,8 @@ export class NexService {
       if (ganho > 0) await tx.nexMovimento.create({ data: { userId, valor: ganho, motivo: 'Roleta do dia' } });
       return tx.carteira.findUnique({ where: { userId }, select: { saldo: true, roletaGiros: true } });
     });
-    if (especial) void this.avisarEquipePremio(userId, especial.nome);
+    // o aviso nunca pode derrubar o servidor (falha no banco aqui virava erro sem tratamento)
+    if (especial) this.avisarEquipePremio(userId, especial.nome).catch(err => console.warn(`Aviso do prêmio falhou: ${err?.message}`));
     return { indice, ganhou: ganho, premio: especial?.nome, saldo: r!.saldo, girosRestantes: Math.max(0, max - r!.roletaGiros) };
   }
 

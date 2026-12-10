@@ -652,6 +652,8 @@ export const useVoiceStore = create<VoiceStore>((set, get) => ({
           next.delete(p.identity);
           return { participants: next };
         });
+        // quem transmitia saiu: desliga o reforço de volume da live dele
+        get().applyOutputVolume();
       });
 
       room.on(RoomEvent.TrackPublished, (pub, p) => {

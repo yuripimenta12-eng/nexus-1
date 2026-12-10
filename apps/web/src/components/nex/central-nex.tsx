@@ -295,7 +295,12 @@ function Roleta({ onGanhou }: { onGanhou: (n: number) => void }) {
   const [girando, setGirando] = useState(false);
   const [resultado, setResultado] = useState<string>('');
   const [giftGanho, setGiftGanho] = useState<string | null>(null);
-  const [faixa, setFaixa] = useState<number[]>(() => Array.from({ length: 16 }, () => sortearVitrine(r.premios)));
+  // a faixa guarda o próprio prêmio, não a posição na lista: o giftcard some da lista quando o estoque acaba
+  const vitrine = (n: number) => Array.from({ length: n }, () => r.premios[sortearVitrine(r.premios)]);
+  const [faixa, setFaixa] = useState<PremioRoleta[]>(() => vitrine(16));
+  const tamFaixa = useRef(16);
+  tamFaixa.current = faixa.length;
+  const desmontou = useRef(false);
   const [vencedor, setVencedor] = useState(-1);
   const [largura, setLargura] = useState(132);
 
@@ -320,6 +325,7 @@ function Roleta({ onGanhou }: { onGanhou: (n: number) => void }) {
   useEffect(() => {
     const el = caixaRef.current;
     if (!el) return;
+    desmontou.current = false;
     const medir = () => {
       g.current.cw = el.clientWidth;
       setLargura(el.clientWidth < 480 ? 104 : 132);
@@ -328,7 +334,12 @@ function Roleta({ onGanhou }: { onGanhou: (n: number) => void }) {
     medir();
     const ro = new ResizeObserver(medir);
     ro.observe(el);
-    return () => { ro.disconnect(); cancelAnimationFrame(g.current.raf); };
+    return () => {
+      ro.disconnect(); cancelAnimationFrame(g.current.raf);
+      // fechou a central no meio do giro: o prêmio já foi dado no servidor, então avisa mesmo assim
+      desmontou.current = true;
+      if (g.current.fase === 'freando' || g.current.fase === 'assentando') g.current.aoParar();
+    };
   }, []);
 
   const quadro = (agora: number) => {
@@ -338,6 +349,8 @@ function Roleta({ onGanhou }: { onGanhou: (n: number) => void }) {
     if (s.fase === 'acelerando') {
       s.vel = Math.min(VEL_MAX, s.vel + VEL_MAX * dt * 2.5);
       s.pos += s.vel * dt;
+      // servidor demorando: põe mais cartas à frente para a faixa nunca acabar
+      if (s.pos > tamFaixa.current - 30) { tamFaixa.current += 40; setFaixa(f => f.concat(vitrine(40))); }
     } else if (s.fase === 'freando') {
       const u = Math.min(1, (agora - s.t0) / s.dur);
       const novo = s.de + s.dist * (1 - Math.pow(1 - u, 3));
@@ -383,7 +396,7 @@ function Roleta({ onGanhou }: { onGanhou: (n: number) => void }) {
     setGirando(true); setResultado(''); setVencedor(-1);
     // nova faixa: mantém as cartas que estão na tela e põe prêmios novos à frente
     const atual = Math.round(s.pos), base = Math.max(0, atual - 6);
-    const nova = faixa.slice(base, atual + 7).concat(Array.from({ length: 70 }, () => sortearVitrine(r.premios)));
+    const nova = faixa.slice(base, atual + 7).concat(vitrine(70));
     s.pos -= base; s.sob -= base;
     setFaixa(nova);
     const inicio = performance.now();
@@ -395,8 +408,9 @@ function Roleta({ onGanhou }: { onGanhou: (n: number) => void }) {
       await new Promise(res => setTimeout(res, Math.max(0, 600 - (performance.now() - inicio))));
       // freia na velocidade em que está e para na carta sorteada (um pouco fora do centro)
       const v = Math.max(s.vel, 8);
-      const alvo = Math.min(nova.length - 4, Math.ceil(s.pos + (v * (menosMovimento() ? 1.5 : FREIO_SEG)) / 3));
-      setFaixa(f => { const c = [...f]; c[alvo] = indice; return c; });
+      const alvo = Math.ceil(s.pos + (v * (menosMovimento() ? 1.5 : FREIO_SEG)) / 3);
+      const ganho: PremioRoleta = premio ? { nex: 0, chance: 0, nome: premio } : r.premios[indice]?.nex === ganhou ? r.premios[indice] : { nex: ganhou, chance: 0 };
+      setFaixa(f => { const c = f.length > alvo + 6 ? [...f] : f.concat(vitrine(alvo + 8 - f.length)); c[alvo] = ganho; return c; });
       const fora = (Math.random() - 0.5) * 0.6;
       s.alvo = alvo; s.de = s.pos; s.dist = alvo + fora - s.pos; s.dur = ((3 * s.dist) / v) * 1000; s.t0 = performance.now();
       s.aoParar = () => {
@@ -413,11 +427,13 @@ function Roleta({ onGanhou }: { onGanhou: (n: number) => void }) {
         }
         carregar();
       };
+      if (desmontou.current) { s.fase = 'parada'; s.aoParar(); return; }
       s.fase = 'freando';
     } catch (e: any) {
       // deu erro: a faixa só desacelera e para, sem prêmio
       s.aoParar = () => {};
-      s.alvo = Math.round(s.pos + Math.max(1, s.vel * 0.3)); s.de = s.pos; s.dist = s.alvo - s.pos; s.dur = 900; s.t0 = performance.now();
+      s.alvo = Math.round(s.pos) + 1; s.de = s.pos; s.dist = s.alvo - s.pos; s.dur = 900; s.t0 = performance.now();
+      if (s.alvo > tamFaixa.current - 4) setFaixa(f => f.concat(vitrine(10)));
       s.fase = 'freando';
       setGirando(false); toast(e.message, 'error');
     }
@@ -454,7 +470,7 @@ function Roleta({ onGanhou }: { onGanhou: (n: number) => void }) {
             <div ref={caixaRef} className="relative h-[150px] sm:h-[178px] overflow-hidden"
               style={{ maskImage: 'linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)', WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)' }}>
               <div ref={trilhoRef} className="absolute inset-y-0 left-0 flex will-change-transform" style={{ gap: VAO }} aria-hidden>
-                {faixa.map((p, i) => <CartaPremio key={i} p={r.premios[p]} largura={largura} vencedor={i === vencedor} />)}
+                {faixa.map((p, i) => <CartaPremio key={i} p={p} largura={largura} vencedor={i === vencedor} />)}
               </div>
               {/* linha do marcador */}
               <div ref={marcadorRef} aria-hidden className="absolute inset-y-0 left-1/2 w-[2px] -ml-px bg-[#ffc93c] shadow-[0_0_10px_2px_rgba(255,201,60,0.75)]" />
