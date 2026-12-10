@@ -502,6 +502,16 @@ function lembrarVolume(identity: string, mudanca: VolumeSalvo) {
   try { localStorage.setItem(CHAVE_VOLUMES, JSON.stringify(volumesSalvos)); } catch { /* sem espaço ou modo privado */ }
 }
 
+// Som de live só desce do servidor para quem está assistindo: quem não assiste não gasta
+// internet nem processador com ele (a música de aba continua indo para todos)
+function sincronizarSomDasLives(room: Room | null, watching: Set<string>) {
+  room?.remoteParticipants.forEach((p) => p.trackPublications.forEach((pub) => {
+    if (pub.source !== Track.Source.ScreenShareAudio || pub.trackName === MUSIC_TRACK_NAME) return;
+    const quer = watching.has(p.identity);
+    if (pub.isDesired !== quer) pub.setSubscribed(quer);
+  }));
+}
+
 // O reforço toca direto na saída de som, sem passar pelo <audio> — então só pode existir
 // para live que eu estou assistindo (ou música de aba, que toca para todos)
 function podeTocarLive(p: { participant?: Participant }, pub: { trackName?: string }) {
@@ -644,8 +654,14 @@ export const useVoiceStore = create<VoiceStore>((set, get) => ({
         });
       });
 
-      room.on(RoomEvent.TrackPublished, (pub, p) => get().updateParticipant(p));
-      room.on(RoomEvent.TrackUnpublished, (pub, p) => get().updateParticipant(p));
+      room.on(RoomEvent.TrackPublished, (pub, p) => {
+        get().updateParticipant(p);
+        sincronizarSomDasLives(room, get().watching);
+      });
+      room.on(RoomEvent.TrackUnpublished, (pub, p) => {
+        get().updateParticipant(p);
+        get().applyOutputVolume(); // solta o reforço de volume da live que acabou
+      });
       room.on(RoomEvent.TrackSubscribed, (_, pub, p) => get().updateParticipant(p));
       room.on(RoomEvent.TrackUnsubscribed, (_, pub, p) => get().updateParticipant(p));
       // Microfone/câmera ligados e desligados (o ícone de mic mudo depende disso)
@@ -722,6 +738,7 @@ export const useVoiceStore = create<VoiceStore>((set, get) => ({
       room.on(RoomEvent.Disconnected, (reason?: DisconnectReason) => {
         console.warn('[nexus-live] Room desconectada, reason =', reason);
         teardownMic(null);
+        streamBoosts.forEach((_, sid) => removeStreamBoost(sid));
         // Saída intencional (botão sair / troca de sala) não é erro
         const intentional = reason === DisconnectReason.CLIENT_INITIATED;
         set({
@@ -774,6 +791,8 @@ export const useVoiceStore = create<VoiceStore>((set, get) => ({
         localCamEnabled: room.localParticipant.isCameraEnabled,
         localScreenSharing: room.localParticipant.isScreenShareEnabled,
       });
+      // Lives que já estavam no ar: o som só desce depois que eu clicar em assistir
+      sincronizarSomDasLives(room, get().watching);
 
       // Anuncia presença via Socket.IO ANTES do microfone: o prompt de
       // permissão do navegador pode ficar pendente por tempo indeterminado
@@ -1122,6 +1141,7 @@ export const useVoiceStore = create<VoiceStore>((set, get) => ({
   setWatching: (watching: Set<string>) => {
     set({ watching });
     get().applyOutputVolume(); // liga/desliga o reforço de volume das lives
+    sincronizarSomDasLives(get().room, watching);
   },
 
   toggleStreamFocus: () => {
@@ -1139,6 +1159,10 @@ export const useVoiceStore = create<VoiceStore>((set, get) => ({
   applyOutputVolume: () => {
     const { participants } = get();
     participants.forEach((p) => applyVolumeToTracks(p));
+    // Reforço preso numa faixa que não existe mais (live acabou / deixei de assistir)
+    const vivas = new Set<string>();
+    participants.forEach((p) => p.participant?.trackPublications.forEach((pub) => { if (pub.track) vivas.add(pub.trackSid); }));
+    streamBoosts.forEach((_, sid) => { if (!vivas.has(sid)) removeStreamBoost(sid); });
   },
 
   switchAudioInput: async (deviceId) => {

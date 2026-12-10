@@ -293,16 +293,19 @@ export default function VoicePage() {
     if (!now && focusedParticipant === identity) setFocusedParticipant(null);
   };
 
-  // Se o transmissor parar a live, limpa o estado de "assistindo" dela
+  // Se o transmissor parar a live, limpa o "assistindo" dela — com 90 segundos de folga: se a
+  // internet dele piscou e a live voltou, quem assistia continua assistindo sem clicar de novo
+  const livesNoAr = Array.from(participants.values()).filter(p => p.screenSharing).map(p => p.identity).sort().join(',');
   useEffect(() => {
-    const sharing = new Set(
-      Array.from(participants.values()).filter(p => p.screenSharing).map(p => p.identity),
-    );
-    const cur = useVoiceStore.getState().watching;
-    const next = new Set(Array.from(cur).filter(id => sharing.has(id)));
-    if (next.size !== cur.size) setWatching(next);
+    const sharing = new Set(livesNoAr ? livesNoAr.split(',') : []);
+    const t = setTimeout(() => {
+      const cur = useVoiceStore.getState().watching;
+      const next = new Set(Array.from(cur).filter(id => sharing.has(id)));
+      if (next.size !== cur.size) setWatching(next);
+    }, 90_000);
+    return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [participants]);
+  }, [livesNoAr]);
 
   // ── Sons de interface ─────────────────────────────────────────
   // Entrou/saiu alguém da call e início/fim de live, por diferença de
