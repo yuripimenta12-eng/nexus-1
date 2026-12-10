@@ -3,6 +3,7 @@ import { randomInt } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { ConfigService } from '@nestjs/config';
 import { MailService } from '../mail/mail.service';
+import { PushService } from '../push/push.service';
 import { planoAtivo, type Plano } from '../planos/planos.regras';
 import {
   PRESENCA, ROLETA, GIROS_POR_DIA, BONUS, MISSOES, comBonus,
@@ -13,7 +14,7 @@ const SEIS_HORAS = 6 * 3_600_000;
 
 @Injectable()
 export class NexService {
-  constructor(private prisma: PrismaService, private mail: MailService, private config: ConfigService) {}
+  constructor(private prisma: PrismaService, private mail: MailService, private config: ConfigService, private push: PushService) {}
 
   /** Próxima unidade de prêmio real (giftcard) ainda sem ganhador, se houver. */
   private premioDisponivel() {
@@ -175,15 +176,19 @@ export class NexService {
     return { indice, ganhou: ganho, premio: especial?.nome, saldo: r!.saldo, girosRestantes: Math.max(0, max - r!.roletaGiros) };
   }
 
-  /** E-mail para os admins: alguém ganhou um prêmio real e precisa receber o código. */
+  /** Alerta para os admins (e-mail + notificação no aparelho): alguém ganhou um prêmio real. */
   private async avisarEquipePremio(userId: string, nome: string) {
     const [u, admins] = await Promise.all([
       this.prisma.user.findUnique({ where: { id: userId }, select: { username: true, email: true } }),
-      this.prisma.user.findMany({ where: { isAdmin: true }, select: { email: true } }),
+      this.prisma.user.findMany({ where: { isAdmin: true }, select: { id: true, email: true } }),
     ]);
+    this.push.notifyUsers(admins.map(a => a.id), {
+      title: '🎁 Prêmio da roleta saiu!', body: `@${u?.username} ganhou "${nome}". Mande o código por mensagem.`,
+      url: '/app', tag: 'premio-roleta',
+    });
     const link = `${this.config.get<string>('APP_URL', 'https://www.nexuslink.art')}/app`;
     const texto = `@${u?.username} (${u?.email}) ganhou "${nome}" na roleta. Mande o código para essa pessoa por mensagem no Nexus.`;
-    for (const a of admins) await this.mail.sendAvisoEquipe(a.email, 'prêmio da roleta saiu!', texto, link);
+    for (const a of admins) await this.mail.sendAvisoEquipe(a.email, 'prêmio da roleta saiu!', texto, link).catch(() => {});
   }
 
   /** Resgata uma missão cumprida. A chave do banco impede resgatar duas vezes. */

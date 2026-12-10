@@ -12,6 +12,7 @@ import { toast } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 import { playRoletaTique, playRoletaVitoria } from '@/lib/sounds';
 import { menosMovimento } from '@/lib/movimento';
+import { ScratchCard } from '@/components/ui/scratch-card';
 
 const ABAS = [
   { id: 'presenca', nome: 'Presença' },
@@ -238,6 +239,7 @@ function Roleta({ onGanhou }: { onGanhou: (n: number) => void }) {
   const r = dados!.roleta;
   const [girando, setGirando] = useState(false);
   const [resultado, setResultado] = useState<string>('');
+  const [giftGanho, setGiftGanho] = useState<string | null>(null);
 
   const fatias = useMemo(() => {
     const lista: { premio: number; nex: number; nome?: string }[] = [];
@@ -402,6 +404,7 @@ function Roleta({ onGanhou }: { onGanhou: (n: number) => void }) {
         playRoletaVitoria(!!premio || ganhou >= 150);
         if (premio) {
           setResultado(`🎁 Você ganhou: ${premio}!`);
+          setGiftGanho(premio);
           toast(`Parabéns! Você ganhou ${premio}. A equipe do Nexus vai te mandar o código por mensagem aqui no Nexus.`, 'success');
         } else {
           setResultado(`Saiu +${ganhou} Nex!`);
@@ -425,6 +428,8 @@ function Roleta({ onGanhou }: { onGanhou: (n: number) => void }) {
       <p className="text-center text-sm text-[#a99fc0] mt-3">
         {r.giros > 1 ? `${r.giros} giros grátis por dia (Pro).` : 'Um giro grátis por dia. Pro gira 2 vezes.'} A roleta nunca é vendida.
       </p>
+
+      <AnimatePresence>{giftGanho && <GiftcardGanho premio={giftGanho} onFechar={() => setGiftGanho(null)} />}</AnimatePresence>
 
       <div className="relative w-[300px] h-[300px] sm:w-[350px] sm:h-[350px] mx-auto mt-6">
         {/* brilho embaixo: acende com a velocidade e pulsa no prêmio */}
@@ -501,6 +506,42 @@ function Roleta({ onGanhou }: { onGanhou: (n: number) => void }) {
         </details>
       </div>
     </div>
+  );
+}
+
+// Ganhou o giftcard na roleta: tela cheia com luz girando e a raspadinha do Nexus
+function GiftcardGanho({ premio, onFechar }: { premio: string; onFechar: () => void }) {
+  return (
+    <motion.div className="fixed inset-0 z-[200] grid place-items-center bg-black/85 px-3 overflow-hidden"
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+      <div aria-hidden className="nx-gift-raios absolute left-1/2 top-1/2 w-[160vmax] h-[160vmax] -translate-x-1/2 -translate-y-1/2" />
+      <div aria-hidden className="absolute inset-0" style={{ background: 'radial-gradient(circle at 50% 45%, rgba(255,106,0,0.35), rgba(122,44,255,0.18) 35%, transparent 60%)' }} />
+      <button onClick={onFechar} aria-label="Fechar" className="absolute top-4 right-4 z-10 w-10 h-10 grid place-items-center rounded-full bg-white/10 hover:bg-white/20 text-white">
+        <X className="w-5 h-5" />
+      </button>
+      {/* sem scale: a raspadinha mede o espaço ao abrir e ficaria presa no tamanho encolhido */}
+      <motion.div className="relative w-full max-w-[620px] text-center"
+        initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 220, damping: 18 }}>
+        <p className="text-[13px] font-black tracking-[0.3em] text-[#ffb36b]">ROLETA DO NEX</p>
+        <h2 className="mt-1 text-4xl sm:text-5xl font-black bg-gradient-to-r from-[#ffd166] via-[#ff6a00] to-[#b57bff] bg-clip-text text-transparent drop-shadow-[0_4px_18px_rgba(255,106,0,0.45)]">
+          VOCÊ GANHOU!
+        </h2>
+        <p className="mt-1 text-white/85 font-bold">{premio}</p>
+        <div className="mt-2 w-full h-[min(68vh,520px)]">
+          <ScratchCard
+            amount="R$100" brand="Nexus" tagline="Giftcard Shopee"
+            note="Prêmio da Roleta do Nex"
+            code="#VOCEGANHOUSOLICITECOMOADM" codeFontSize={23}
+            panelLabel="Raspe aqui com a moeda" hint="Raspe a faixa prateada para revelar"
+            readyHint="Mostre isso para um ADM do Nexus." copyLabel="Copiar" copiedLabel="Copiado" revealLabel="Revelar o código"
+            color="#5b21b6" cardBackground="linear-gradient(135deg, #ff6a00 0%, #c2185b 48%, #7a2cff 100%)"
+            ink="#fff7ef" coin="#ffb547" paper="#fff6ea" textColor="#1a1028" mutedColor="#cfc3e6"
+            background="transparent" cardWidth={560} style={{ textAlign: 'left' }}
+            mark={/* eslint-disable-next-line @next/next/no-img-element */ <img src="/nexus-logo-full-2.webp" alt="" className="w-full h-full object-contain drop-shadow-[0_3px_8px_rgba(0,0,0,0.45)]" />}
+          />
+        </div>
+      </motion.div>
+    </motion.div>
   );
 }
 

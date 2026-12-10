@@ -17,8 +17,11 @@ export const ROLETA = [
 ];
 /** Prêmio real (giftcard) só no 1º giro do dia (o 2º giro do Pro não conta) e para contas com 7+ dias. */
 export const PREMIO_REAL_IDADE_DIAS = 7;
+/** A fatia do prêmio já aparece na roleta, mas ele só pode sair depois do Natal (26/12, 0h de Brasília). */
+export const PREMIO_REAL_LIBERADO_EM = new Date('2026-12-26T03:00:00Z');
 export function podeGanharPremioReal(girosUsadosHoje: number, contaCriadaEm: Date, agora = new Date()): boolean {
-  return girosUsadosHoje === 0 && agora.getTime() - contaCriadaEm.getTime() >= PREMIO_REAL_IDADE_DIAS * 86_400_000;
+  return agora >= PREMIO_REAL_LIBERADO_EM && girosUsadosHoje === 0 &&
+    agora.getTime() - contaCriadaEm.getTime() >= PREMIO_REAL_IDADE_DIAS * 86_400_000;
 }
 export const GIROS_POR_DIA: Record<Plano, number> = { gratis: 1, mais: 1, pro: 2 };
 

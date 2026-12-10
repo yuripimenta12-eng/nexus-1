@@ -1497,3 +1497,12 @@ html.nx-leve .nx-bau-vitrine:hover .nx-bau-btn::after { animation: none; }
 .nx-roleta-luz:nth-child(even) { animation-delay: -0.8s; }
 .nx-roleta[data-ativa] .nx-roleta-luz { animation: none; }
 html.nx-fora .nx-roleta-luz { animation-play-state: paused; }
+
+/* Giftcard ganho: raios de luz girando atrás da raspadinha */
+@keyframes nx-gift-gira { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.nx-gift-raios {
+  background: repeating-conic-gradient(from 0deg, rgba(255, 179, 107, 0.16) 0deg 8deg, transparent 8deg 22deg);
+  mask-image: radial-gradient(circle, #000 0%, transparent 55%);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 55%);
+  animation: nx-gift-gira 24s linear infinite;
+}

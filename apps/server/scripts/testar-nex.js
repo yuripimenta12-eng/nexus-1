@@ -42,9 +42,11 @@ caso('Nexus+ ganha 25%', comBonus(100, 'mais'), 125);
 caso('Pro ganha 50%', comBonus(10, 'pro'), 15);
 caso('missões com ids únicos', new Set(MISSOES.map(x => x.id)).size, MISSOES.length);
 
-const conta8d = new Date(noite.getTime() - 8 * 86_400_000), conta2d = new Date(noite.getTime() - 2 * 86_400_000);
-caso('giftcard: 1º giro, conta com 8 dias', podeGanharPremioReal(0, conta8d, noite), true);
-caso('giftcard: 2º giro do Pro não vale', podeGanharPremioReal(1, conta8d, noite), false);
-caso('giftcard: conta com 2 dias não vale', podeGanharPremioReal(0, conta2d, noite), false);
+const natal = new Date('2026-12-26T03:00:00Z'); // 26/12 0h de Brasília
+const conta8d = new Date(natal.getTime() - 8 * 86_400_000), conta2d = new Date(natal.getTime() - 2 * 86_400_000);
+caso('giftcard: 1º giro, conta com 8 dias', podeGanharPremioReal(0, conta8d, natal), true);
+caso('giftcard: 2º giro do Pro não vale', podeGanharPremioReal(1, conta8d, natal), false);
+caso('giftcard: conta com 2 dias não vale', podeGanharPremioReal(0, conta2d, natal), false);
+caso('giftcard: antes do Natal não sai', podeGanharPremioReal(0, conta8d, new Date(natal.getTime() - 1000)), false);
 
 console.log(`\n${ok} testes ok`);
