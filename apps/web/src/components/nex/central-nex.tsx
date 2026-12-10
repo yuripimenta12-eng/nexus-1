@@ -3,9 +3,9 @@
 // Central de recompensas Nex: Presença Nexus (7 dias), Roleta do dia e Missões.
 // O servidor decide tudo (dia, prêmio, missão cumprida); aqui só mostra e anima.
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Check, Loader2, Flame, Gift, Store } from 'lucide-react';
+import { X, Check, Loader2, Flame, Gift, Store, CalendarDays, Dices, Target } from 'lucide-react';
 import { useNex, type MissaoNex } from '@/lib/nex';
 import { MoedaNex, formatarNex } from '@/components/nex/moeda-nex';
 import { toast } from '@/components/ui/toaster';
@@ -15,9 +15,9 @@ import { menosMovimento } from '@/lib/movimento';
 import { ScratchCard } from '@/components/ui/scratch-card';
 
 const ABAS = [
-  { id: 'presenca', nome: 'Presença' },
-  { id: 'roleta', nome: 'Roleta' },
-  { id: 'missoes', nome: 'Missões' },
+  { id: 'presenca', nome: 'Presença', Icone: CalendarDays },
+  { id: 'roleta', nome: 'Roleta', Icone: Dices },
+  { id: 'missoes', nome: 'Missões', Icone: Target },
 ] as const;
 
 export function CentralNex() {
@@ -49,16 +49,20 @@ export function CentralNex() {
             transition={{ type: 'spring', stiffness: 260, damping: 24 }}
             onClick={e => e.stopPropagation()}
             role="dialog" aria-label="Recompensas Nex"
-            className="relative w-full max-w-[720px] max-h-[calc(100dvh-24px)] overflow-y-auto nx-no-scrollbar rounded-[24px] border border-[#3a2a4d] bg-[#110c1a] shadow-[0_30px_90px_rgba(0,0,0,0.65)]"
+            className={cn('relative w-full max-h-[calc(100dvh-24px)] overflow-y-auto nx-no-scrollbar rounded-[24px] border border-[#3a2a4d] bg-[#110c1a] shadow-[0_30px_90px_rgba(0,0,0,0.65)]',
+              aba === 'roleta' ? 'max-w-[880px]' : 'max-w-[720px]')}
           >
             {/* Topo: abas + saldo */}
-            <div className="sticky top-0 z-10 flex items-center gap-2 p-3 border-b border-[#241a33] bg-[#110c1a]/95 backdrop-blur">
+            <div className="sticky top-0 z-10 flex items-center gap-1.5 sm:gap-2 p-2.5 sm:p-3 border-b border-[#241a33] bg-[#110c1a]/95 backdrop-blur">
               <div className="flex gap-1 p-1 rounded-[14px] bg-[#1a1326]" role="tablist">
                 {ABAS.map(a => (
                   <button key={a.id} role="tab" aria-selected={aba === a.id}
                     onClick={() => useNex.setState({ aba: a.id })}
-                    className={cn('relative px-3.5 sm:px-4 py-2 rounded-[10px] text-[13px] font-black transition-colors',
-                      aba === a.id ? 'bg-[#2a1c45] text-white' : 'text-[#a99fc0] hover:text-white')}>
+                    className={cn('relative flex items-center gap-1.5 px-2 sm:px-4 py-2 rounded-[10px] text-[12px] sm:text-[13px] font-black transition-colors border',
+                      aba === a.id
+                        ? 'text-white border-[#ff8a3d] bg-gradient-to-b from-[#5b2a8a] to-[#2a1c45] shadow-[0_0_14px_rgba(255,138,61,0.45)]'
+                        : 'text-[#a99fc0] border-transparent hover:text-white')}>
+                    <a.Icone className="hidden sm:block w-4 h-4" />
                     {a.nome}
                     {avisoAba(a.id) && <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#ff8a3d]" />}
                   </button>
@@ -71,7 +75,7 @@ export function CentralNex() {
               <div className="ml-auto sm:ml-0 flex items-center gap-1.5 h-9 pl-2 pr-3 rounded-full bg-[#1a1326] border border-[#2e2340]">
                 <MoedaNex className="w-6 h-6" />
                 <b className="text-white text-sm tabular-nums">{dados ? formatarNex(dados.saldo) : '…'}</b>
-                <span className="text-[11px] text-[#a99fc0] font-bold">Nex</span>
+                <span className="hidden sm:inline text-[11px] text-[#a99fc0] font-bold">Nex</span>
               </div>
               <button onClick={fechar} aria-label="Fechar" className="w-9 h-9 rounded-full grid place-items-center text-[#a99fc0] hover:text-white hover:bg-white/10">
                 <X className="w-4 h-4" />
@@ -226,13 +230,64 @@ function Presenca({ onGanhou }: { onGanhou: (n: number) => void }) {
   );
 }
 
-// Fatias da roleta: cada prêmio aparece em mais fatias quanto maior a chance
-const FATIAS_POR_CHANCE = (chance: number) => (chance >= 25 ? 3 : chance >= 13 ? 2 : 1);
-const CORES = ['#241a33', '#2a1c45', '#1f1630'];
-// Roleta: velocidade máxima (graus/s), lâmpadas do aro e duração da festa do prêmio
-const VEL_MAX = 900, LUZES = 24, FESTA_SEG = 2.4, LUZ_PARADA = '#ffe2a0';
-type FaseRoleta = 'parada' | 'acelerando' | 'freando' | 'assentando' | 'festa';
-type Faisca = { x: number; y: number; vx: number; vy: number; vida: number; el: SVGCircleElement };
+// Roleta estilo "abrir caixa": uma faixa de prêmios corre para o lado, freia e para no
+// marcador. O servidor sorteia; aqui a faixa só é montada com o prêmio sorteado no ponto
+// de parada. O movimento roda fora do React (requestAnimationFrame mexendo no transform),
+// então o modo leve, que desliga transições de CSS, não trava o giro.
+const VEL_MAX = 18; // cartas por segundo no embalo
+const FREIO_SEG = 5.2;
+const VAO = 8; // espaço entre as cartas (px)
+const CHANFRO = 'polygon(22px 0, calc(100% - 22px) 0, 100% 22px, 100% calc(100% - 22px), calc(100% - 22px) 100%, 22px 100%, 0 calc(100% - 22px), 0 22px)';
+type FaseRoleta = 'parada' | 'acelerando' | 'freando' | 'assentando';
+type PremioRoleta = { nex: number; chance: number; nome?: string };
+
+/** Só para enfeitar a faixa: os raros aparecem mais do que a chance real (quem sorteia é o servidor). */
+function sortearVitrine(premios: PremioRoleta[]) {
+  const pesos = premios.map(p => Math.max(p.chance, 5));
+  let x = Math.random() * pesos.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < pesos.length; i++) { x -= pesos[i]; if (x < 0) return i; }
+  return pesos.length - 1;
+}
+
+function corDoPremio(p: PremioRoleta) {
+  if (p.nome) return '#ff5a1f';
+  if (p.nex >= 300) return '#ffc93c';
+  if (p.nex >= 150) return '#b45cff';
+  if (p.nex >= 35) return '#3aa8ff';
+  return '#ff8a3d';
+}
+const rotuloPremio = (p: PremioRoleta) => (p.nome ? 'Gift R$100' : `${p.nex} Nex`);
+
+const PILHA: Record<number, string[]> = {
+  1: ['left-[14%] top-[14%]'],
+  2: ['left-0 top-[24%]', 'left-[28%] top-[4%]'],
+  3: ['left-0 top-[28%]', 'left-[28%] top-[30%]', 'left-[14%] top-0'],
+};
+function ArtePremio({ p }: { p: PremioRoleta }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  if (p.nome) return <img src="/itens/giftcard-shopee.webp" alt="" draggable={false} className="w-[94%] -rotate-6 rounded-[6px] shadow-[0_6px_14px_rgba(0,0,0,0.55)]" />;
+  const n = p.nex >= 60 ? 3 : p.nex >= 20 ? 2 : 1;
+  return (
+    <div className="relative h-[82%] max-w-full aspect-square">
+      {PILHA[n].map((pos, i) => <MoedaNex key={i} className={cn('absolute w-[72%] h-[72%]', pos)} />)}
+    </div>
+  );
+}
+
+function CartaPremio({ p, largura, vencedor }: { p: PremioRoleta; largura: number; vencedor: boolean }) {
+  const cor = corDoPremio(p);
+  return (
+    <div className={cn('relative shrink-0 h-full rounded-[12px] flex flex-col items-center pb-2', vencedor && 'nx-roleta-vencedor')}
+      style={{
+        width: largura,
+        background: 'linear-gradient(180deg, #241838 0%, #150e22 72%)',
+        boxShadow: `inset 0 -3px 0 ${cor}, inset 0 -30px 28px -20px ${cor}aa, inset 0 0 0 1px ${cor}45`,
+      }}>
+      <div className="flex-1 w-full grid place-items-center px-2 pt-2"><ArtePremio p={p} /></div>
+      <span className="text-[13px] sm:text-[15px] font-black text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">{rotuloPremio(p)}</span>
+    </div>
+  );
+}
 
 function Roleta({ onGanhou }: { onGanhou: (n: number) => void }) {
   const { dados, girar, carregar } = useNex();
@@ -240,172 +295,118 @@ function Roleta({ onGanhou }: { onGanhou: (n: number) => void }) {
   const [girando, setGirando] = useState(false);
   const [resultado, setResultado] = useState<string>('');
   const [giftGanho, setGiftGanho] = useState<string | null>(null);
+  const [faixa, setFaixa] = useState<number[]>(() => Array.from({ length: 16 }, () => sortearVitrine(r.premios)));
+  const [vencedor, setVencedor] = useState(-1);
+  const [largura, setLargura] = useState(132);
 
-  const fatias = useMemo(() => {
-    const lista: { premio: number; nex: number; nome?: string }[] = [];
-    r.premios.forEach((p, i) => { for (let k = 0; k < FATIAS_POR_CHANCE(p.chance); k++) lista.push({ premio: i, nex: p.nex, nome: p.nome }); });
-    // espalha: intercala para os iguais não ficarem juntos
-    const out: typeof lista = [];
-    const grupos = r.premios.map((_, i) => lista.filter(f => f.premio === i));
-    while (grupos.some(g => g.length)) grupos.forEach(g => { const f = g.shift(); if (f) out.push(f); });
-    return out;
-  }, [r.premios]);
-
-  const N = fatias.length, R = 96, FATIA = 360 / N;
-  const fatiaPath = (i: number) => {
-    const a0 = (i / N) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / N) * 2 * Math.PI - Math.PI / 2;
-    return `M100 100 L${100 + R * Math.cos(a0)} ${100 + R * Math.sin(a0)} A${R} ${R} 0 0 1 ${100 + R * Math.cos(a1)} ${100 + R * Math.sin(a1)} Z`;
-  };
-
-  // O giro roda fora do React: cada quadro mexe direto no SVG, sem re-render e sem
-  // transição de CSS (o modo leve desliga as transições e a roleta "pulava" para o fim)
-  const svgRef = useRef<SVGSVGElement>(null);
-  const rodaRef = useRef<SVGGElement>(null);
-  const ponteiroRef = useRef<SVGSVGElement>(null);
-  const brilhoRef = useRef<HTMLDivElement>(null);
-  const destaqueRef = useRef<SVGPathElement>(null);
-  const faiscasRef = useRef<SVGGElement>(null);
-  const luzesRef = useRef<(SVGCircleElement | null)[]>([]);
+  const caixaRef = useRef<HTMLDivElement>(null);
+  const trilhoRef = useRef<HTMLDivElement>(null);
+  const marcadorRef = useRef<HTMLDivElement>(null);
+  // pos = qual carta está sob o marcador (com fração); a tela é calculada a partir dela
   const g = useRef({
-    rot: 0, vel: 0, fase: 'parada' as FaseRoleta, t0: 0, de: 0, dist: 0, dur: 0, volta: 0, festa: true,
-    fatia: -1, kick: 0, ultimo: 0, raf: 0, cor: '#ffd166', alvo: 0, F: FATIA,
-    faiscas: [] as Faisca[], aoParar: () => {},
+    pos: 4, vel: 0, fase: 'parada' as FaseRoleta, t0: 0, de: 0, dist: 0, dur: 0, alvo: 4,
+    ultimo: 0, raf: 0, sob: -1, kick: 0, cw: 0, aoParar: () => {},
   });
-  g.current.F = FATIA;
-  useEffect(() => () => cancelAnimationFrame(g.current.raf), []);
+
+  const aplicar = () => {
+    const s = g.current, el = trilhoRef.current;
+    if (el) el.style.transform = `translate3d(${s.cw / 2 - (s.pos * (largura + VAO) + largura / 2)}px,0,0)`;
+  };
+  const aplicarRef = useRef(aplicar);
+  aplicarRef.current = aplicar;
+  // a faixa mudou (giro novo): reposiciona antes de pintar, sem pulo
+  useLayoutEffect(() => aplicarRef.current(), [faixa, largura]);
+
+  useEffect(() => {
+    const el = caixaRef.current;
+    if (!el) return;
+    const medir = () => {
+      g.current.cw = el.clientWidth;
+      setLargura(el.clientWidth < 480 ? 104 : 132);
+      aplicarRef.current();
+    };
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => { ro.disconnect(); cancelAnimationFrame(g.current.raf); };
+  }, []);
 
   const quadro = (agora: number) => {
     const s = g.current;
     const dt = s.ultimo ? Math.min(0.05, (agora - s.ultimo) / 1000) : 0;
     s.ultimo = agora;
     if (s.fase === 'acelerando') {
-      s.vel = Math.min(VEL_MAX, s.vel + VEL_MAX * dt * 2.2);
-      s.rot += s.vel * dt;
+      s.vel = Math.min(VEL_MAX, s.vel + VEL_MAX * dt * 2.5);
+      s.pos += s.vel * dt;
     } else if (s.fase === 'freando') {
       const u = Math.min(1, (agora - s.t0) / s.dur);
       const novo = s.de + s.dist * (1 - Math.pow(1 - u, 3));
-      s.vel = dt ? (novo - s.rot) / dt : s.vel;
-      s.rot = novo;
-      if (u >= 1) { s.fase = 'assentando'; s.t0 = agora; s.de = s.rot; }
+      s.vel = dt ? (novo - s.pos) / dt : s.vel;
+      s.pos = novo;
+      if (u >= 1) { s.fase = 'assentando'; s.t0 = agora; s.de = s.pos; }
     } else if (s.fase === 'assentando') {
-      // passa um tiquinho do alvo e volta, como roleta de verdade
-      const u = Math.min(1, (agora - s.t0) / 450);
-      s.rot = s.de - s.volta * (1 - Math.pow(1 - u, 2));
+      // para fora do centro e desliza até o meio da carta, como nas caixas dos jogos
+      const u = Math.min(1, (agora - s.t0) / 500);
+      s.pos = s.de + (s.alvo - s.de) * (1 - Math.pow(1 - u, 3));
       s.vel = 0;
-      if (u >= 1) {
-        s.fase = s.festa ? 'festa' : 'parada';
-        s.t0 = agora;
-        if (s.festa) soltarFaiscas(s);
-        s.aoParar();
-      }
+      if (u >= 1) { s.pos = s.alvo; s.fase = 'parada'; s.aoParar(); }
     }
-    rodaRef.current?.setAttribute('transform', `rotate(${s.rot} 100 100)`);
-
-    // Ponteiro bate em cada fatia que passa
-    const sob = Math.floor((((360 - (s.rot % 360)) % 360) + 360) % 360 / s.F);
-    if (sob !== s.fatia) {
-      if (s.fatia !== -1 && s.fase !== 'parada' && s.fase !== 'festa') { s.kick = 1; playRoletaTique(); }
-      s.fatia = sob;
+    aplicar();
+    // "tic" a cada carta que cruza o marcador
+    const sob = Math.round(s.pos);
+    if (sob !== s.sob) {
+      if (s.sob !== -1 && s.fase !== 'parada') { s.kick = 1; playRoletaTique(); }
+      s.sob = sob;
     }
-    s.kick *= Math.exp(-dt * 12);
-    if (ponteiroRef.current) ponteiroRef.current.style.transform = `rotate(${-26 * s.kick}deg)`;
-
-    // Luzes: correm junto com o giro; na festa piscam na cor do prêmio
-    const girando = s.fase === 'acelerando' || s.fase === 'freando' || s.fase === 'assentando';
-    const tf = (agora - s.t0) / 1000;
-    luzesRef.current.forEach((el, i) => {
-      if (!el) return;
-      if (girando) {
-        const on = (((i + Math.floor(s.rot / 12)) % 4) + 4) % 4 < 2;
-        el.setAttribute('fill', on ? '#fff1c2' : '#6b4a2a');
-        el.style.opacity = on ? '1' : '0.55';
-      } else if (s.fase === 'festa') {
-        const on = Math.floor(tf / 0.14) % 2 === i % 2;
-        el.setAttribute('fill', on ? s.cor : '#3a2550');
-        el.style.opacity = '1';
-      }
-    });
-    if (brilhoRef.current) {
-      const festa = s.fase === 'festa' ? 0.35 * (0.5 + 0.5 * Math.sin(tf * 9)) : 0;
-      brilhoRef.current.style.opacity = String(0.3 + Math.min(0.55, (Math.abs(s.vel) / VEL_MAX) * 0.55) + festa);
-    }
-    if (destaqueRef.current) {
-      destaqueRef.current.style.opacity = s.fase === 'festa' ? String((0.2 + 0.25 * (0.5 + 0.5 * Math.sin(tf * 10))) * Math.max(0, 1 - tf / FESTA_SEG)) : '0';
-    }
-
-    // Faíscas do prêmio (saem da ponta do ponteiro)
-    s.faiscas = s.faiscas.filter(f => {
-      f.vida -= dt;
-      if (f.vida <= 0) { f.el.remove(); return false; }
-      f.vy += 170 * dt; f.x += f.vx * dt; f.y += f.vy * dt;
-      f.el.setAttribute('cx', String(f.x)); f.el.setAttribute('cy', String(f.y));
-      f.el.style.opacity = String(Math.min(1, f.vida / 0.5));
-      return true;
-    });
-
-    if (s.fase === 'festa' && tf >= FESTA_SEG) s.fase = 'parada';
+    s.kick *= Math.exp(-dt * 14);
+    if (marcadorRef.current) marcadorRef.current.style.transform = `scaleX(${1 + 0.8 * s.kick})`;
   };
   const passo = useRef(quadro);
   passo.current = quadro;
-
-  const soltarFaiscas = (s: typeof g.current) => {
-    const camada = faiscasRef.current;
-    if (!camada || menosMovimento()) return;
-    for (let k = 0; k < 28; k++) {
-      const el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      el.setAttribute('r', String(0.8 + Math.random() * 1.6));
-      el.setAttribute('fill', k % 3 ? s.cor : '#ffffff');
-      camada.appendChild(el);
-      const ang = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.3;
-      const v = 60 + Math.random() * 90;
-      s.faiscas.push({ x: 100, y: 2, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, vida: 0.9 + Math.random() * 0.7, el });
-    }
-  };
 
   const animar = () => {
     const s = g.current;
     if (s.raf) return;
     s.ultimo = 0;
-    svgRef.current?.setAttribute('data-ativa', '');
     const loop = (t: number) => {
       passo.current(t);
-      if (g.current.fase !== 'parada' || g.current.faiscas.length) { g.current.raf = requestAnimationFrame(loop); return; }
+      if (g.current.fase !== 'parada') { g.current.raf = requestAnimationFrame(loop); return; }
       g.current.raf = 0;
-      svgRef.current?.removeAttribute('data-ativa');
-      luzesRef.current.forEach(el => { if (el) { el.setAttribute('fill', LUZ_PARADA); el.style.opacity = ''; } });
+      if (marcadorRef.current) marcadorRef.current.style.transform = '';
     };
     s.raf = requestAnimationFrame(loop);
   };
 
   const girarAgora = async () => {
     const s = g.current;
-    setGirando(true); setResultado('');
+    if (s.fase !== 'parada') return;
+    setGirando(true); setResultado(''); setVencedor(-1);
+    // nova faixa: mantém as cartas que estão na tela e põe prêmios novos à frente
+    const atual = Math.round(s.pos), base = Math.max(0, atual - 6);
+    const nova = faixa.slice(base, atual + 7).concat(Array.from({ length: 70 }, () => sortearVitrine(r.premios)));
+    s.pos -= base; s.sob -= base;
+    setFaixa(nova);
     const inicio = performance.now();
-    s.fase = 'acelerando'; s.vel = Math.max(s.vel, 80); s.festa = true;
+    s.fase = 'acelerando'; s.vel = Math.max(s.vel, 4);
     animar();
     try {
       const { indice, ganhou, premio } = await girar();
-      const opcoes = fatias.map((f, i) => (f.premio === indice ? i : -1)).filter(i => i >= 0);
-      const alvo = opcoes[Math.floor(Math.random() * opcoes.length)];
-      // Pega embalo por pelo menos 0,7 s mesmo com o servidor rápido
-      await new Promise(r => setTimeout(r, Math.max(0, 700 - (performance.now() - inicio))));
-      // Freia na mesma velocidade em que está girando e para no meio da fatia sorteada
-      const v = Math.max(s.vel, 300);
-      const base = (v * 4.2) / 3;
-      const parada = (((360 - (alvo + 0.5) * FATIA) % 360) + 360) % 360;
-      const volta = Math.min(4, FATIA / 5);
-      const ajuste = ((((parada + volta - ((s.rot + base) % 360)) % 360) + 360) % 360);
-      s.dist = base + ajuste; s.dur = ((3 * s.dist) / v) * 1000; s.de = s.rot; s.volta = volta; s.t0 = performance.now();
-      s.alvo = alvo;
-      s.cor = premio ? '#ff7a45' : ganhou >= 150 ? '#ffd166' : '#d9b8ff';
-      destaqueRef.current?.setAttribute('d', fatiaPath(alvo));
+      // pega embalo por pelo menos 0,6 s mesmo com o servidor rápido
+      await new Promise(res => setTimeout(res, Math.max(0, 600 - (performance.now() - inicio))));
+      // freia na velocidade em que está e para na carta sorteada (um pouco fora do centro)
+      const v = Math.max(s.vel, 8);
+      const alvo = Math.min(nova.length - 4, Math.ceil(s.pos + (v * (menosMovimento() ? 1.5 : FREIO_SEG)) / 3));
+      setFaixa(f => { const c = [...f]; c[alvo] = indice; return c; });
+      const fora = (Math.random() - 0.5) * 0.6;
+      s.alvo = alvo; s.de = s.pos; s.dist = alvo + fora - s.pos; s.dur = ((3 * s.dist) / v) * 1000; s.t0 = performance.now();
       s.aoParar = () => {
         setGirando(false);
+        setVencedor(alvo);
         playRoletaVitoria(!!premio || ganhou >= 150);
         if (premio) {
           setResultado(`🎁 Você ganhou: ${premio}!`);
           setGiftGanho(premio);
-          toast(`Parabéns! Você ganhou ${premio}. A equipe do Nexus vai te mandar o código por mensagem aqui no Nexus.`, 'success');
+          toast(`Parabéns! Você ganhou ${premio}. Fale com um ADM do Nexus para receber.`, 'success');
         } else {
           setResultado(`Saiu +${ganhou} Nex!`);
           onGanhou(ganhou);
@@ -414,97 +415,105 @@ function Roleta({ onGanhou }: { onGanhou: (n: number) => void }) {
       };
       s.fase = 'freando';
     } catch (e: any) {
-      // Deu erro: a roleta só desacelera e para, sem festa
-      s.festa = false; s.aoParar = () => {};
-      s.de = s.rot; s.dist = (Math.max(s.vel, 80) * 0.9) / 3; s.dur = 900; s.volta = 0; s.t0 = performance.now(); s.fase = 'freando';
+      // deu erro: a faixa só desacelera e para, sem prêmio
+      s.aoParar = () => {};
+      s.alvo = Math.round(s.pos + Math.max(1, s.vel * 0.3)); s.de = s.pos; s.dist = s.alvo - s.pos; s.dur = 900; s.t0 = performance.now();
+      s.fase = 'freando';
       setGirando(false); toast(e.message, 'error');
     }
   };
 
-  return (
-    <div className="px-4 sm:px-6 py-6">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/itens/banner-roleta.webp" alt="Roleta do dia: seu giro, sua recompensa" className="w-full max-w-[520px] mx-auto aspect-[16/9] object-cover rounded-[18px] border border-white/10 shadow-[0_14px_34px_rgba(0,0,0,0.45)]" />
-      <p className="text-center text-sm text-[#a99fc0] mt-3">
-        {r.giros > 1 ? `${r.giros} giros grátis por dia (Pro).` : 'Um giro grátis por dia. Pro gira 2 vezes.'} A roleta nunca é vendida.
-      </p>
+  const destaques = [...r.premios].sort((a, b) => (b.nome ? 1 : 0) - (a.nome ? 1 : 0) || b.nex - a.nex).slice(0, 3);
+  const podeGirar = r.girosRestantes > 0 && !girando;
 
+  return (
+    <div className="px-3 sm:px-6 pt-6 pb-6"
+      style={{ background: 'radial-gradient(ellipse 70% 45% at 50% 0%, rgba(122,44,255,0.28), transparent 70%), radial-gradient(ellipse 40% 30% at 0% 30%, rgba(255,106,0,0.12), transparent 70%), radial-gradient(ellipse 40% 30% at 100% 30%, rgba(255,106,0,0.12), transparent 70%)' }}>
       <AnimatePresence>{giftGanho && <GiftcardGanho premio={giftGanho} onFechar={() => setGiftGanho(null)} />}</AnimatePresence>
 
-      <div className="relative w-[300px] h-[300px] sm:w-[350px] sm:h-[350px] mx-auto mt-6">
-        {/* brilho embaixo: acende com a velocidade e pulsa no prêmio */}
-        <div ref={brilhoRef} aria-hidden className="absolute inset-[4%] rounded-full blur-2xl opacity-30"
-          style={{ background: 'radial-gradient(circle, #ff6a00 0%, #7a2cff 55%, transparent 72%)' }} />
-        <svg ref={ponteiroRef} viewBox="0 0 30 40" aria-hidden
-          className="absolute -top-2 left-1/2 -ml-[15px] z-10 w-[30px] h-[40px] drop-shadow-[0_4px_6px_rgba(0,0,0,0.6)]"
-          style={{ transformOrigin: '15px 9px' }}>
-          <defs>
-            <linearGradient id="nx-roleta-ponteiro" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#ffb36b" />
-            </linearGradient>
-          </defs>
-          <path d="M15 38 L4.5 13 A11 11 0 1 1 25.5 13 Z" fill="url(#nx-roleta-ponteiro)" stroke="#110c1a" strokeWidth="1.5" />
-          <circle cx="15" cy="10" r="4" fill="#7a2cff" stroke="#110c1a" strokeWidth="1" />
-        </svg>
-        <svg ref={svgRef} viewBox="-12 -12 224 224" className="nx-roleta relative w-full h-full" aria-label="Roleta">
-          <defs>
-            <linearGradient id="nx-roleta-aro" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#ff6a00" /><stop offset="1" stopColor="#7a2cff" />
-            </linearGradient>
-            <radialGradient id="nx-roleta-fundo" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0.55" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity="0.45" />
-            </radialGradient>
-          </defs>
-          {/* aro com as lâmpadas */}
-          <circle cx="100" cy="100" r="104" fill="#1a1126" stroke="url(#nx-roleta-aro)" strokeWidth="9" />
-          <g style={{ filter: 'drop-shadow(0 0 2px rgba(255,214,140,0.9))' }}>
-            {Array.from({ length: LUZES }, (_, i) => {
-              const ang = (i / LUZES) * 2 * Math.PI - Math.PI / 2;
-              return <circle key={i} ref={el => { luzesRef.current[i] = el; }} className="nx-roleta-luz"
-                cx={100 + 104 * Math.cos(ang)} cy={100 + 104 * Math.sin(ang)} r="2.6" fill={LUZ_PARADA} />;
-            })}
-          </g>
-          <g ref={rodaRef}>
-            {fatias.map((f, i) => {
-              const a0 = (i / N) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / N) * 2 * Math.PI - Math.PI / 2;
-              const am = (a0 + a1) / 2, raro = f.nex >= 150, gift = !!f.nome;
-              return (
-                <g key={i}>
-                  <path d={fatiaPath(i)} fill={gift ? '#ee4d2d' : raro ? (f.nex >= 300 ? '#ff6a00' : '#7a2cff') : CORES[i % 3]} stroke="#110c1a" strokeWidth="1.2" />
-                  {gift
-                    ? <text x={100 + 84 * Math.cos(am)} y={100 + 84 * Math.sin(am)} fontSize="8" textAnchor="middle" dominantBaseline="central">🎁</text>
-                    : <image href="/itens/moeda-nex.webp" x={100 + 84 * Math.cos(am) - 4.5} y={100 + 84 * Math.sin(am) - 4.5} width="9" height="9" />}
-                  <text x={100 + 62 * Math.cos(am)} y={100 + 62 * Math.sin(am)} fill="#fff" fontSize={gift ? 9 : raro ? 12 : 11} fontWeight={900}
-                    textAnchor="middle" dominantBaseline="central" transform={`rotate(${(am * 180) / Math.PI + 90} ${100 + 62 * Math.cos(am)} ${100 + 62 * Math.sin(am)})`}>
-                    {gift ? 'R$100' : f.nex}
-                  </text>
-                </g>
-              );
-            })}
-            {/* fatia premiada acende na festa */}
-            <path ref={destaqueRef} fill="#ffffff" style={{ opacity: 0 }} />
-          </g>
-          {/* profundidade: bordas escuras e um reflexo em cima */}
-          <circle cx="100" cy="100" r={R} fill="url(#nx-roleta-fundo)" pointerEvents="none" />
-          <ellipse cx="100" cy="52" rx="62" ry="30" fill="#fff" opacity="0.06" pointerEvents="none" />
-          <circle cx="100" cy="100" r={R} fill="none" stroke="#110c1a" strokeWidth="2" />
-          <circle cx="100" cy="100" r="17" fill="#110c1a" stroke="url(#nx-roleta-aro)" strokeWidth="3" />
-          <g ref={faiscasRef} pointerEvents="none" />
-        </svg>
-        <MoedaNex className="w-9 h-9 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
+      <div className="text-center">
+        <div className="flex items-center justify-center gap-3">
+          <span aria-hidden className="hidden sm:block h-px flex-1 max-w-[110px] bg-gradient-to-r from-transparent to-[#8b48ff]" />
+          <h2 className="text-[25px] sm:text-[36px] leading-none font-black uppercase tracking-tight">
+            <span className="bg-gradient-to-b from-white to-[#c9c2da] bg-clip-text text-transparent">Sua sorte em </span>
+            <span className="bg-gradient-to-b from-[#ffd166] to-[#ff6a00] bg-clip-text text-transparent">movimento</span>
+          </h2>
+          <span aria-hidden className="hidden sm:block h-px flex-1 max-w-[110px] bg-gradient-to-l from-transparent to-[#8b48ff]" />
+        </div>
+        <p className="mt-2 text-[13px] sm:text-[15px] text-[#c9bfe0]">
+          {r.giros > 1 ? 'Dois giros grátis por dia no Pro.' : 'Um giro grátis por dia.'} Qual será o seu prêmio?
+        </p>
       </div>
 
-      <div className="flex flex-col items-center gap-2 mt-5">
-        <button onClick={girarAgora} disabled={girando || r.girosRestantes <= 0}
-          className="h-12 min-w-[220px] px-6 rounded-[14px] text-[15px] font-black text-white nx-btn bg-gradient-to-r from-[#ff6a00] to-[#7a2cff] hover:brightness-110 active:scale-[0.98] transition disabled:opacity-50">
-          {girando ? 'Girando…' : r.girosRestantes > 0 ? `Girar a roleta${r.giros > 1 ? ` (${r.girosRestantes})` : ''}` : 'Próximo giro amanhã'}
-        </button>
-        <p className="h-6 text-[15px] font-black text-[#ffb070]" aria-live="polite">{resultado}</p>
-        <details className="text-[12px] text-[#8d82a0] max-w-[420px] text-center">
-          <summary className="cursor-pointer hover:text-white">Como funciona o sorteio</summary>
-          <p className="mt-1.5">O sorteio é feito no servidor do Nexus. Prêmios: {r.premios.map(p => (p.nome ? `${p.nome} (só no 1º giro do dia, contas com 7+ dias, estoque limitado)` : `${p.nex} Nex`)).join(' · ')}.</p>
-        </details>
+      {/* faixa de prêmios com moldura chanfrada e o marcador no meio */}
+      <div className="relative mt-6 mx-auto">
+        <span aria-hidden className="absolute top-1/2 -left-3 w-20 h-[2px] -mt-px bg-gradient-to-r from-transparent via-[#ff8a3d] to-transparent blur-[1px]" />
+        <span aria-hidden className="absolute top-1/2 -right-3 w-20 h-[2px] -mt-px bg-gradient-to-r from-transparent via-[#ff8a3d] to-transparent blur-[1px]" />
+        <div className="relative p-[3px]" style={{ clipPath: CHANFRO, background: 'linear-gradient(180deg, #a08cc8 0%, #3a2a5c 35%, #22163a 65%, #8a6fb8 100%)' }}>
+          <div className="relative p-[10px] sm:p-[14px]" style={{ clipPath: CHANFRO, background: 'linear-gradient(180deg, #140d22, #0a0612)' }}>
+            <div ref={caixaRef} className="relative h-[150px] sm:h-[178px] overflow-hidden"
+              style={{ maskImage: 'linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)', WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)' }}>
+              <div ref={trilhoRef} className="absolute inset-y-0 left-0 flex will-change-transform" style={{ gap: VAO }} aria-hidden>
+                {faixa.map((p, i) => <CartaPremio key={i} p={r.premios[p]} largura={largura} vencedor={i === vencedor} />)}
+              </div>
+              {/* linha do marcador */}
+              <div ref={marcadorRef} aria-hidden className="absolute inset-y-0 left-1/2 w-[2px] -ml-px bg-[#ffc93c] shadow-[0_0_10px_2px_rgba(255,201,60,0.75)]" />
+            </div>
+          </div>
+        </div>
+        {/* setas do marcador */}
+        <span aria-hidden className="absolute -top-[6px] left-1/2 -ml-[13px] w-[26px] h-[20px] drop-shadow-[0_0_8px_rgba(255,180,40,0.9)]"
+          style={{ clipPath: 'polygon(0 0, 100% 0, 50% 100%)', background: 'linear-gradient(180deg, #fff1b8, #ffb21f)' }} />
+        <span aria-hidden className="absolute -bottom-[6px] left-1/2 -ml-[13px] w-[26px] h-[20px] drop-shadow-[0_0_8px_rgba(255,180,40,0.9)]"
+          style={{ clipPath: 'polygon(50% 0, 100% 100%, 0 100%)', background: 'linear-gradient(0deg, #fff1b8, #ffb21f)' }} />
       </div>
+
+      <div className="flex items-center gap-3 mt-5 text-[12px] sm:text-[14px] text-[#c9bfe0]">
+        <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-transparent to-[#4d3a70]" />
+        O prêmio é o item que parar no marcador
+        <span aria-hidden className="h-px flex-1 bg-gradient-to-l from-transparent to-[#4d3a70]" />
+      </div>
+
+      <div className="flex flex-col items-center mt-4">
+        <div className={cn(podeGirar && 'drop-shadow-[0_0_18px_rgba(163,230,53,0.45)]')}>
+          <button onClick={girarAgora} disabled={!podeGirar}
+            className={cn('h-[56px] sm:h-[64px] min-w-[270px] sm:min-w-[400px] px-10 flex items-center justify-center gap-3 font-black uppercase tracking-tight transition active:scale-[0.98]',
+              podeGirar ? 'text-[#142d05] hover:brightness-110' : 'text-[#8d82a0]',
+              girando || r.girosRestantes <= 0 ? 'text-[17px] sm:text-[20px]' : 'text-[22px] sm:text-[28px]')}
+            style={{
+              clipPath: 'polygon(4% 0, 96% 0, 100% 50%, 96% 100%, 4% 100%, 0 50%)',
+              background: podeGirar ? 'linear-gradient(180deg, #e2ff6a 0%, #9be22a 50%, #63b80e 100%)' : '#2a2238',
+            }}>
+            {girando ? 'Girando…' : r.girosRestantes <= 0 ? 'Próximo giro amanhã' : (
+              <>Girar agora <span className="text-[12px] sm:text-[14px] px-3 py-1 rounded-full bg-[#1d4a0a] text-[#c8ff5a]">Grátis</span></>
+            )}
+          </button>
+        </div>
+        <p className="mt-2 text-[13px] sm:text-[15px] text-[#d8d0ea]">
+          {r.girosRestantes > 0 ? `${r.girosRestantes} ${r.girosRestantes > 1 ? 'giros disponíveis' : 'giro disponível'} hoje` : 'Volte amanhã para girar de novo'}
+        </p>
+        <p className="h-6 mt-1 text-[15px] font-black text-[#ffb070]" aria-live="polite">{resultado}</p>
+      </div>
+
+      <div className="mt-3 rounded-[16px] border border-[#3a2a5c] bg-[#150e22]/80 flex flex-col sm:flex-row">
+        <div className="flex items-center gap-2.5 px-5 py-3 sm:py-0 sm:w-[210px] border-b sm:border-b-0 sm:border-r border-[#2e2245]">
+          <span aria-hidden className="w-[3px] h-5 rounded bg-[#ff6a00]" />
+          <b className="text-[13px] sm:text-[15px] font-black text-white uppercase tracking-wide">Prêmios em destaque</b>
+        </div>
+        <div className="flex-1 grid grid-cols-3 divide-x divide-[#2e2245]">
+          {destaques.map((p, i) => (
+            <div key={i} className="flex flex-col items-center gap-1.5 py-3 px-1">
+              <div className="h-16 sm:h-[72px] w-20 sm:w-24 grid place-items-center"><ArtePremio p={p} /></div>
+              <span className="text-[11px] sm:text-[13px] font-bold text-white text-center leading-tight">{p.nome ? 'Giftcard Shopee R$100' : `${p.nex} Nex`}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <details className="mt-3 text-[12px] text-[#8d82a0] text-center">
+        <summary className="cursor-pointer hover:text-white">Como funciona o sorteio</summary>
+        <p className="mt-1.5 max-w-[460px] mx-auto">O sorteio é feito no servidor do Nexus. A faixa só mostra o resultado. Prêmios: {r.premios.map(p => (p.nome ? `${p.nome} (só no 1º giro do dia, contas com 7+ dias, estoque limitado)` : `${p.nex} Nex`)).join(' · ')}. A roleta nunca é vendida.</p>
+      </details>
     </div>
   );
 }

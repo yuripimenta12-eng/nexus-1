@@ -1492,11 +1492,13 @@ html.nx-leve .nx-bau-vitrine, html.nx-leve .nx-bau-vitrine:hover { transform: no
 html.nx-leve .nx-bau-vitrine:hover .nx-bau-btn::after { animation: none; }
 
 /* ── Roleta do Nex: luzes piscando paradas (o giro e a festa são no JS) ── */
-@keyframes nx-roleta-pisca { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
-.nx-roleta-luz { animation: nx-roleta-pisca 1.6s ease-in-out infinite; }
-.nx-roleta-luz:nth-child(even) { animation-delay: -0.8s; }
-.nx-roleta[data-ativa] .nx-roleta-luz { animation: none; }
-html.nx-fora .nx-roleta-luz { animation-play-state: paused; }
+/* Roleta: carta que parou no marcador acende em dourado */
+@keyframes nx-roleta-brilha { from { opacity: 0.45; } to { opacity: 1; } }
+.nx-roleta-vencedor::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  border: 3px solid #ffc93c; box-shadow: inset 0 0 22px rgba(255, 201, 60, 0.55), 0 0 14px rgba(255, 201, 60, 0.6);
+  animation: nx-roleta-brilha 0.7s ease-in-out 5 alternate;
+}
 
 /* Giftcard ganho: raios de luz girando atrás da raspadinha */
 @keyframes nx-gift-gira { to { transform: translate(-50%, -50%) rotate(360deg); } }
