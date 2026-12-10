@@ -502,6 +502,12 @@ function lembrarVolume(identity: string, mudanca: VolumeSalvo) {
   try { localStorage.setItem(CHAVE_VOLUMES, JSON.stringify(volumesSalvos)); } catch { /* sem espaço ou modo privado */ }
 }
 
+// O reforço toca direto na saída de som, sem passar pelo <audio> — então só pode existir
+// para live que eu estou assistindo (ou música de aba, que toca para todos)
+function podeTocarLive(p: { participant?: Participant }, pub: { trackName?: string }) {
+  return pub.trackName === MUSIC_TRACK_NAME || useVoiceStore.getState().watching.has(p.participant?.identity ?? '');
+}
+
 // Aplica o volume nas tracks de áudio do participante via API do LiveKit
 // (track.setVolume ajusta os <audio> anexados e re-aplica sozinho quando a
 // track é re-anexada — mais confiável que mexer em el.volume por fora).
@@ -525,7 +531,7 @@ function applyVolumeToTracks(p: { participant?: Participant; localVolume?: numbe
       try {
         if (!isScreen) {
           track.setVolume(micVol);
-        } else if (streamRaw > 1 && applyStreamBoost(track, pub.trackSid, streamRaw)) {
+        } else if (streamRaw > 1 && podeTocarLive(p, pub) && applyStreamBoost(track, pub.trackSid, streamRaw)) {
           track.setVolume(0); // toca só pelo amplificador, sem duplicar o som
         } else {
           removeStreamBoost(pub.trackSid);
@@ -1113,7 +1119,10 @@ export const useVoiceStore = create<VoiceStore>((set, get) => ({
 
   isStreamFocus: false,
   watching: new Set<string>(),
-  setWatching: (watching: Set<string>) => set({ watching }),
+  setWatching: (watching: Set<string>) => {
+    set({ watching });
+    get().applyOutputVolume(); // liga/desliga o reforço de volume das lives
+  },
 
   toggleStreamFocus: () => {
     streamFocus = !streamFocus;
