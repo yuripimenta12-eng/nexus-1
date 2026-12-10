@@ -90,7 +90,13 @@ export const usePrefsStore = create<PrefsState>()(
       setPcLento: (pcLento) => set({ pcLento }),
       setNavRecolhida: (navRecolhida) => set({ navRecolhida }),
     }),
-    { name: 'nexus-prefs' },
+    {
+      name: 'nexus-prefs',
+      // "PC lento" vale só nesta sessão: um engasgo (ex.: assistindo live) não pode deixar
+      // as animações aliviadas para sempre. Ao abrir de novo, o Nexus mede outra vez.
+      partialize: ({ pcLento: _pcLento, ...resto }) => resto,
+      merge: (salvo, atual) => ({ ...atual, ...(salvo as object), pcLento: false }),
+    },
   ),
 );
 

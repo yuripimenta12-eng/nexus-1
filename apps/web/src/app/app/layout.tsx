@@ -65,7 +65,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         ruins = valeu && fps < 20 ? ruins + 1 : valeu ? 0 : ruins;
         if (ruins >= 2) {
           usePrefsStore.getState().setPcLento(true);
-          toast('O Nexus estava pesando neste computador, então aliviamos os efeitos. Dá para mudar em Configurações › Desempenho.', 'info');
+          // avisa só na primeira vez neste aparelho (a medição volta a cada vez que abre o Nexus)
+          if (!localStorage.getItem('nx-avisou-lento')) {
+            localStorage.setItem('nx-avisou-lento', '1');
+            toast('O Nexus estava pesando neste computador, então aliviamos os efeitos. Dá para mudar em Configurações › Desempenho.', 'info');
+          }
           return;
         }
         t = window.setTimeout(medir, ruins ? 15_000 : 120_000);

@@ -98,7 +98,7 @@ export function AppearanceSettings() {
         <div className="rounded-2xl border border-[var(--th-line)] bg-[var(--th-panel)] divide-y divide-[var(--th-line)]">
           <ToggleRow
             label="Modo leve"
-            desc="Desliga animações, transparências e desfoques. Ideal para PC sem placa de vídeo ou mais antigo: sobra mais processador para o jogo."
+            desc="Desliga animações, transparências e desfoques (as molduras animadas continuam, mais devagar). Ideal para PC sem placa de vídeo ou mais antigo: sobra mais processador para o jogo."
             checked={modoLeve}
             onChange={setModoLeve}
           />

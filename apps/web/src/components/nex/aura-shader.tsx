@@ -1041,15 +1041,6 @@ export function AuraShader({ tipo, cores, escala = 1.45, arte, kit }: { tipo: Ti
     const ro = new ResizeObserver(medir);
     ro.observe(cv);
     const inicio = performance.now();
-    if (menosMovimento()) {
-      // parado: tenta de novo até a arte carregar (e para; antes seguia redesenhando 3×/s para sempre)
-      let tentativas = 0;
-      const id = window.setInterval(() => {
-        desenharShader(tipo, ctx, 2, k, lista, arteOk, kitOk);
-        if (!arteOk || texturas.get(arteOk.url) || ++tentativas > 100) window.clearInterval(id);
-      }, 300);
-      return () => { window.clearInterval(id); ro.disconnect(); };
-    }
     let sair: (() => void) | null = null;
     let quadro = 0;
     const passo = (agora: number) => {

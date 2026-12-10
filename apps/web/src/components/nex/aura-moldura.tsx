@@ -4,7 +4,6 @@
 // Cada tipo tem movimento próprio (nenhum parece com o outro). Tudo é medido em
 // R = raio da foto, então funciona em qualquer tamanho. O meio (a foto) nunca é
 // coberto. Um único requestAnimationFrame toca todas as auras da tela.
-import { menosMovimento } from '@/lib/movimento';
 import { useEffect, useRef } from 'react';
 import type { TipoAura } from '@/lib/itens';
 
@@ -383,14 +382,17 @@ export function criarAura(tipo: TipoAura, cores?: string[]): Desenho {
 // 30 quadros por segundo (tela de 120 Hz do Mac desenhava 4× mais à toa) e PARADO quando a janela
 // não está em foco ou está escondida: o app de PC tem backgroundThrottling desligado, então sem
 // isso as auras seguiam desenhando minimizadas (Mac com ~60% de CPU só pelo Nexus aberto).
-const QUADRO_MS = 1000 / 30;
+// No modo leve (PC pesando ou jogo aberto) as molduras seguem vivas, só que a 15 quadros:
+// moldura animada é item comprado e não pode ficar congelada.
+const QUADRO_MS = 1000 / 30, QUADRO_LEVE_MS = 1000 / 15;
 const assinantes = new Set<(agora: number) => void>();
 let rafGlobal = 0, ultimoTique = 0;
-const parado = () => document.hidden || !document.hasFocus() || document.documentElement.classList.contains('nx-leve');
+const parado = () => document.hidden || !document.hasFocus();
 function tique(agora: number) {
   rafGlobal = 0;
   if (!assinantes.size || parado()) return; // volta sozinho no focus / visibilitychange
-  if (agora - ultimoTique >= QUADRO_MS - 2) { ultimoTique = agora; assinantes.forEach(f => f(agora)); }
+  const intervalo = document.documentElement.classList.contains('nx-leve') ? QUADRO_LEVE_MS : QUADRO_MS;
+  if (agora - ultimoTique >= intervalo - 2) { ultimoTique = agora; assinantes.forEach(f => f(agora)); }
   rafGlobal = requestAnimationFrame(tique);
 }
 function acordar() {
@@ -438,12 +440,6 @@ export function AuraMoldura({ tipo, cores, escala = 1.45 }: { tipo: TipoAura; co
     medir();
     const ro = new ResizeObserver(medir);
     ro.observe(cv);
-    if (menosMovimento()) {
-      const R = lado / 6;
-      for (let i = 0; i < 60; i++) desenho(null, R, 1 / 30, i / 30);
-      quadro(0, 2);
-      return () => ro.disconnect();
-    }
     let sair: (() => void) | null = null;
     const passo = (agora: number) => {
       const dt = ultimo ? Math.min(0.05, (agora - ultimo) / 1000) : 0;
