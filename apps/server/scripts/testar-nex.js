@@ -9,7 +9,7 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'nex', 'nex.regras
 const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2019 } }).outputText;
 const m = { exports: {} };
 new Function('module', 'exports', 'require', js)(m, m.exports, require);
-const { PRESENCA, ROLETA, comBonus, diaBR, ontemBR, inicioDoDiaBR, proximoDiaPresenca, premioDaRoleta, MISSOES } = m.exports;
+const { PRESENCA, ROLETA, comBonus, diaBR, ontemBR, inicioDoDiaBR, proximoDiaPresenca, premioDaRoleta, MISSOES, podeGanharPremioReal } = m.exports;
 
 let ok = 0;
 const caso = (nome, real, esperado) => { assert.deepStrictEqual(real, esperado, nome); ok++; console.log('  ✔', nome); };
@@ -41,5 +41,10 @@ caso('grátis sem bônus', comBonus(100, 'gratis'), 100);
 caso('Nexus+ ganha 25%', comBonus(100, 'mais'), 125);
 caso('Pro ganha 50%', comBonus(10, 'pro'), 15);
 caso('missões com ids únicos', new Set(MISSOES.map(x => x.id)).size, MISSOES.length);
+
+const conta8d = new Date(noite.getTime() - 8 * 86_400_000), conta2d = new Date(noite.getTime() - 2 * 86_400_000);
+caso('giftcard: 1º giro, conta com 8 dias', podeGanharPremioReal(0, conta8d, noite), true);
+caso('giftcard: 2º giro do Pro não vale', podeGanharPremioReal(1, conta8d, noite), false);
+caso('giftcard: conta com 2 dias não vale', podeGanharPremioReal(0, conta2d, noite), false);
 
 console.log(`\n${ok} testes ok`);

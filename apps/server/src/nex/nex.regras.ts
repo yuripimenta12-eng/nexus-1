@@ -15,6 +15,11 @@ export const ROLETA = [
   { nex: 150, peso: 3 },
   { nex: 300, peso: 1 },
 ];
+/** Prêmio real (giftcard) só no 1º giro do dia (o 2º giro do Pro não conta) e para contas com 7+ dias. */
+export const PREMIO_REAL_IDADE_DIAS = 7;
+export function podeGanharPremioReal(girosUsadosHoje: number, contaCriadaEm: Date, agora = new Date()): boolean {
+  return girosUsadosHoje === 0 && agora.getTime() - contaCriadaEm.getTime() >= PREMIO_REAL_IDADE_DIAS * 86_400_000;
+}
 export const GIROS_POR_DIA: Record<Plano, number> = { gratis: 1, mais: 1, pro: 2 };
 
 /** Bônus do plano em presença e missões (a roleta não muda: chances iguais para todos). */

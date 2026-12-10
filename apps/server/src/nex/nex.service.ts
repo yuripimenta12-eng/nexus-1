@@ -1,17 +1,24 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { randomInt } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
+import { ConfigService } from '@nestjs/config';
+import { MailService } from '../mail/mail.service';
 import { planoAtivo, type Plano } from '../planos/planos.regras';
 import {
   PRESENCA, ROLETA, GIROS_POR_DIA, BONUS, MISSOES, comBonus,
-  diaBR, inicioDoDiaBR, proximoDiaPresenca, premioDaRoleta,
+  diaBR, inicioDoDiaBR, proximoDiaPresenca, premioDaRoleta, podeGanharPremioReal,
 } from './nex.regras';
 
 const SEIS_HORAS = 6 * 3_600_000;
 
 @Injectable()
 export class NexService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService, private mail: MailService, private config: ConfigService) {}
+
+  /** Próxima unidade de prêmio real (giftcard) ainda sem ganhador, se houver. */
+  private premioDisponivel() {
+    return this.prisma.premioRoleta.findFirst({ where: { ganhadorId: null }, orderBy: { criadoEm: 'asc' } });
+  }
 
   private async carteira(userId: string) {
     return this.prisma.carteira.upsert({ where: { userId }, create: { userId }, update: {} });
@@ -84,6 +91,9 @@ export class NexService {
     const resgatou = (id: string, tipo: string) => resgates.some(r => r.missao === id && r.periodo === (tipo === 'sempre' ? 'sempre' : hoje));
     const giros = GIROS_POR_DIA[plano];
     const usados = c.roletaData === hoje ? c.roletaGiros : 0;
+    const especial = await this.premioDisponivel();
+    const premios: { nex: number; chance: number; nome?: string }[] = ROLETA.map(p => ({ nex: p.nex, chance: p.peso }));
+    if (especial) premios.push({ nex: 0, chance: especial.chancePorMil / 10, nome: especial.nome });
     return {
       saldo: c.saldo,
       plano,
@@ -94,7 +104,7 @@ export class NexService {
         valores: PRESENCA.map(v => comBonus(v, plano)),
         sequencia: proximo === null ? c.presencaDia : proximo - 1,
       },
-      roleta: { girosRestantes: Math.max(0, giros - usados), giros, premios: ROLETA.map(p => ({ nex: p.nex, chance: p.peso })) },
+      roleta: { girosRestantes: Math.max(0, giros - usados), giros, premios },
       missoes: MISSOES.map(m => ({
         id: m.id, tipo: m.tipo, titulo: m.titulo, desc: m.desc, icone: m.icone, meta: m.meta,
         nex: comBonus(m.nex, plano),
@@ -134,9 +144,20 @@ export class NexService {
     const max = GIROS_POR_DIA[plano];
     const usados = c.roletaData === hoje ? c.roletaGiros : 0;
     if (usados >= max) throw new ConflictException('Os giros de hoje acabaram. Volte amanhã!');
-    const indice = premioDaRoleta(randomInt(0, 100));
-    const ganho = ROLETA[indice].nex;
+    // Prêmio real: sorteio em 1000 (0,9% = 9); só no 1º giro do dia e para contas com 7+ dias
+    let especial = usados === 0 ? await this.premioDisponivel() : null;
+    if (especial && randomInt(0, 1000) < especial.chancePorMil) {
+      const u = await this.prisma.user.findUnique({ where: { id: userId }, select: { createdAt: true } });
+      if (!u || !podeGanharPremioReal(usados, u.createdAt)) especial = null;
+    } else especial = null;
+    const indice = especial ? ROLETA.length : premioDaRoleta(randomInt(0, 100));
+    const ganho = especial ? 0 : ROLETA[indice].nex;
     const r = await this.prisma.$transaction(async (tx) => {
+      if (especial) {
+        const g = await tx.premioRoleta.updateMany({ where: { id: especial.id, ganhadorId: null }, data: { ganhadorId: userId, ganhoEm: new Date() } });
+        if (g.count !== 1) throw new ConflictException('Esse prêmio acabou de sair para outra pessoa. Gire de novo!');
+        await tx.auditLog.create({ data: { actorId: userId, action: 'ROLETA_PREMIO_REAL', targetType: 'USER', targetId: userId, meta: { premio: especial.id, nome: especial.nome } } });
+      }
       const ok = c.roletaData === hoje
         ? await tx.carteira.updateMany({
             where: { userId, roletaData: hoje, roletaGiros: { lt: max } },
@@ -147,10 +168,22 @@ export class NexService {
             data: { roletaData: hoje, roletaGiros: 1, saldo: { increment: ganho }, totalGanho: { increment: ganho } },
           });
       if (ok.count !== 1) throw new ConflictException('Os giros de hoje acabaram. Volte amanhã!');
-      await tx.nexMovimento.create({ data: { userId, valor: ganho, motivo: 'Roleta do dia' } });
+      if (ganho > 0) await tx.nexMovimento.create({ data: { userId, valor: ganho, motivo: 'Roleta do dia' } });
       return tx.carteira.findUnique({ where: { userId }, select: { saldo: true, roletaGiros: true } });
     });
-    return { indice, ganhou: ganho, saldo: r!.saldo, girosRestantes: Math.max(0, max - r!.roletaGiros) };
+    if (especial) void this.avisarEquipePremio(userId, especial.nome);
+    return { indice, ganhou: ganho, premio: especial?.nome, saldo: r!.saldo, girosRestantes: Math.max(0, max - r!.roletaGiros) };
+  }
+
+  /** E-mail para os admins: alguém ganhou um prêmio real e precisa receber o código. */
+  private async avisarEquipePremio(userId: string, nome: string) {
+    const [u, admins] = await Promise.all([
+      this.prisma.user.findUnique({ where: { id: userId }, select: { username: true, email: true } }),
+      this.prisma.user.findMany({ where: { isAdmin: true }, select: { email: true } }),
+    ]);
+    const link = `${this.config.get<string>('APP_URL', 'https://www.nexuslink.art')}/app`;
+    const texto = `@${u?.username} (${u?.email}) ganhou "${nome}" na roleta. Mande o código para essa pessoa por mensagem no Nexus.`;
+    for (const a of admins) await this.mail.sendAvisoEquipe(a.email, 'prêmio da roleta saiu!', texto, link);
   }
 
   /** Resgata uma missão cumprida. A chave do banco impede resgatar duas vezes. */

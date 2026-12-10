@@ -237,8 +237,8 @@ function Roleta({ onGanhou }: { onGanhou: (n: number) => void }) {
   useEffect(() => () => clearTimeout(fim.current), []);
 
   const fatias = useMemo(() => {
-    const lista: { premio: number; nex: number }[] = [];
-    r.premios.forEach((p, i) => { for (let k = 0; k < FATIAS_POR_CHANCE(p.chance); k++) lista.push({ premio: i, nex: p.nex }); });
+    const lista: { premio: number; nex: number; nome?: string }[] = [];
+    r.premios.forEach((p, i) => { for (let k = 0; k < FATIAS_POR_CHANCE(p.chance); k++) lista.push({ premio: i, nex: p.nex, nome: p.nome }); });
     // espalha: intercala para os iguais não ficarem juntos
     const out: typeof lista = [];
     const grupos = r.premios.map((_, i) => lista.filter(f => f.premio === i));
@@ -250,7 +250,7 @@ function Roleta({ onGanhou }: { onGanhou: (n: number) => void }) {
   const girarAgora = async () => {
     setGirando(true); setResultado('');
     try {
-      const { indice, ganhou } = await girar();
+      const { indice, ganhou, premio } = await girar();
       const opcoes = fatias.map((f, i) => (f.premio === indice ? i : -1)).filter(i => i >= 0);
       const alvo = opcoes[Math.floor(Math.random() * opcoes.length)];
       const centro = ((alvo + 0.5) / N) * 360;
@@ -258,8 +258,13 @@ function Roleta({ onGanhou }: { onGanhou: (n: number) => void }) {
       setRot(proxima);
       fim.current = setTimeout(() => {
         setGirando(false);
-        setResultado(`Saiu +${ganhou} Nex!`);
-        onGanhou(ganhou);
+        if (premio) {
+          setResultado(`🎁 Você ganhou: ${premio}!`);
+          toast(`Parabéns! Você ganhou ${premio}. A equipe do Nexus vai te mandar o código por mensagem aqui no Nexus.`, 'success');
+        } else {
+          setResultado(`Saiu +${ganhou} Nex!`);
+          onGanhou(ganhou);
+        }
         carregar();
       }, 4700);
     } catch (e: any) { setGirando(false); toast(e.message, 'error'); }
@@ -285,14 +290,16 @@ function Roleta({ onGanhou }: { onGanhou: (n: number) => void }) {
             {fatias.map((f, i) => {
               const a0 = (i / N) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / N) * 2 * Math.PI - Math.PI / 2;
               const x0 = 100 + R * Math.cos(a0), y0 = 100 + R * Math.sin(a0), x1 = 100 + R * Math.cos(a1), y1 = 100 + R * Math.sin(a1);
-              const am = (a0 + a1) / 2, raro = f.nex >= 150;
+              const am = (a0 + a1) / 2, raro = f.nex >= 150, gift = !!f.nome;
               return (
                 <g key={i}>
-                  <path d={`M100 100 L${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1} Z`} fill={raro ? (f.nex >= 300 ? '#ff6a00' : '#7a2cff') : CORES[i % 3]} stroke="#110c1a" strokeWidth="1.2" />
-                  <image href="/itens/moeda-nex.webp" x={100 + 84 * Math.cos(am) - 4.5} y={100 + 84 * Math.sin(am) - 4.5} width="9" height="9" />
-                  <text x={100 + 62 * Math.cos(am)} y={100 + 62 * Math.sin(am)} fill="#fff" fontSize={raro ? 12 : 11} fontWeight={900}
+                  <path d={`M100 100 L${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1} Z`} fill={gift ? '#ee4d2d' : raro ? (f.nex >= 300 ? '#ff6a00' : '#7a2cff') : CORES[i % 3]} stroke="#110c1a" strokeWidth="1.2" />
+                  {gift
+                    ? <text x={100 + 84 * Math.cos(am)} y={100 + 84 * Math.sin(am)} fontSize="8" textAnchor="middle" dominantBaseline="central">🎁</text>
+                    : <image href="/itens/moeda-nex.webp" x={100 + 84 * Math.cos(am) - 4.5} y={100 + 84 * Math.sin(am) - 4.5} width="9" height="9" />}
+                  <text x={100 + 62 * Math.cos(am)} y={100 + 62 * Math.sin(am)} fill="#fff" fontSize={gift ? 9 : raro ? 12 : 11} fontWeight={900}
                     textAnchor="middle" dominantBaseline="central" transform={`rotate(${(am * 180) / Math.PI + 90} ${100 + 62 * Math.cos(am)} ${100 + 62 * Math.sin(am)})`}>
-                    {f.nex}
+                    {gift ? 'R$100' : f.nex}
                   </text>
                 </g>
               );
@@ -312,7 +319,7 @@ function Roleta({ onGanhou }: { onGanhou: (n: number) => void }) {
         <p className="h-6 text-[15px] font-black text-[#ffb070]" aria-live="polite">{resultado}</p>
         <details className="text-[12px] text-[#8d82a0] max-w-[420px] text-center">
           <summary className="cursor-pointer hover:text-white">Como funciona o sorteio</summary>
-          <p className="mt-1.5">O sorteio é feito no servidor do Nexus. Chances: {r.premios.map(p => `${p.nex} Nex ${p.chance}%`).join(' · ')}.</p>
+          <p className="mt-1.5">O sorteio é feito no servidor do Nexus. Chances: {r.premios.map(p => (p.nome ? `${p.nome} ${String(p.chance).replace('.', ',')}% (só no 1º giro do dia, contas com 7+ dias, estoque limitado)` : `${p.nex} Nex ${p.chance}%`)).join(' · ')}.</p>
         </details>
       </div>
     </div>

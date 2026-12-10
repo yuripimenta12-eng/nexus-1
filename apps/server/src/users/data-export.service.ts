@@ -20,7 +20,7 @@ export class DataExportService {
     });
     if (!user) throw new NotFoundException('Conta não encontrada');
     const quem = { select: { username: true } };
-    const [servidores, mensagens, mensagensDiretas, amizades, bloqueios, carteira, nex, prisma, itens, conquistas, pagamentos, depoimento, sessoes, sugestoes] =
+    const [servidores, mensagens, mensagensDiretas, amizades, bloqueios, carteira, nex, prisma, itens, conquistas, pagamentos, depoimento, sessoes, sugestoes, premiosRoleta] =
       await Promise.all([
         p.serverMember.findMany({ where: { userId }, select: { role: true, nickname: true, joinedAt: true, server: { select: { id: true, name: true } } } }),
         p.message.findMany({ where: { authorId: userId, deleted: false }, orderBy: { createdAt: 'asc' }, select: { id: true, channelId: true, content: true, createdAt: true, editedAt: true } }),
@@ -39,12 +39,13 @@ export class DataExportService {
         p.depoimento.findUnique({ where: { userId }, select: { texto: true, nota: true, aprovado: true, criadoEm: true } }),
         p.session.findMany({ where: { userId }, select: { userAgent: true, createdAt: true, expiresAt: true } }),
         p.sugestao.findMany({ where: { userId }, orderBy: { criadoEm: 'asc' }, select: { tipo: true, titulo: true, texto: true, status: true, resposta: true, criadoEm: true } }),
+        p.premioRoleta.findMany({ where: { ganhadorId: userId }, select: { nome: true, ganhoEm: true, entregueEm: true } }),
       ]);
     return {
       geradoEm: new Date().toISOString(),
       aviso: 'Cópia dos seus dados no Nexus (LGPD). Senha, segredo da verificação em duas etapas e tokens de acesso não são incluídos por segurança.',
       conta: user, servidores, mensagens, mensagensDiretas, amizades, bloqueios,
-      economia: { carteira, extratoNex: nex, extratoPrisma: prisma, itens, conquistas },
+      economia: { carteira, extratoNex: nex, extratoPrisma: prisma, itens, conquistas, premiosRoleta },
       pagamentos, depoimento, ideiasEBugs: sugestoes, aparelhosConectados: sessoes,
     };
   }

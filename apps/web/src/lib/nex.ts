@@ -9,7 +9,7 @@ export interface MissaoNex {
 export interface ResumoNex {
   saldo: number; plano: 'gratis' | 'mais' | 'pro'; bonus: number;
   presenca: { dia: number; pegouHoje: boolean; valores: number[]; sequencia: number };
-  roleta: { girosRestantes: number; giros: number; premios: { nex: number; chance: number }[] };
+  roleta: { girosRestantes: number; giros: number; premios: { nex: number; chance: number; nome?: string }[] };
   missoes: MissaoNex[];
 }
 
@@ -21,7 +21,7 @@ interface NexState {
   abrir: (aba?: NexState['aba']) => void;
   fechar: () => void;
   pegarPresenca: () => Promise<number>;
-  girar: () => Promise<{ indice: number; ganhou: number }>;
+  girar: () => Promise<{ indice: number; ganhou: number; premio?: string }>;
   resgatar: (id: string) => Promise<number>;
 }
 
@@ -47,7 +47,7 @@ export const useNex = create<NexState>((set, get) => ({
     try {
       const { data } = await api.post('/nex/roleta');
       // Saldo atualiza depois da animação (quem chama recarrega)
-      return { indice: data.indice, ganhou: data.ganhou };
+      return { indice: data.indice, ganhou: data.ganhou, premio: data.premio as string | undefined };
     } catch (e) { throw erro(e); }
   },
   resgatar: async (id) => {

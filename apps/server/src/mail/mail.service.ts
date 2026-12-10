@@ -78,6 +78,19 @@ export class MailService {
     });
   }
 
+  /** Aviso interno para a equipe (ex.: alguém ganhou um prêmio real na roleta). */
+  async sendAvisoEquipe(email: string, assunto: string, texto: string, link: string) {
+    await this.sendBranded(email, {
+      subject: `Nexus — ${assunto}`,
+      text: `${texto}\n\n${link}`,
+      lead: escapeHtml(texto),
+      button: 'Abrir o Nexus',
+      link,
+      foot: 'Aviso automático para a equipe do Nexus.',
+      kind: 'aviso da equipe',
+    });
+  }
+
   // Modelo único dos e-mails do Nexus: texto + botão à esquerda, mascote à direita.
   // Tabela em vez de flex/grid: é o que os clientes de e-mail (Gmail, Outlook) respeitam.
   private async sendBranded(

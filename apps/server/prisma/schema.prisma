@@ -919,3 +919,19 @@ model Sugestao {
   @@index([status, criadoEm])
   @@map("sugestoes")
 }
+
+// Prêmios reais da roleta (ex.: giftcard). Cada linha é UMA unidade do estoque:
+// quem ganha fica gravado em ganhadorId e a unidade sai da roleta.
+// Sem chave estrangeira de propósito: se a conta for apagada, o prêmio continua usado.
+model PremioRoleta {
+  id           String    @id @default(cuid())
+  nome         String    @db.VarChar(60)
+  chancePorMil Int // 9 = 0,9%
+  ganhadorId   String?
+  ganhoEm      DateTime?
+  entregueEm   DateTime?
+  criadoEm     DateTime  @default(now())
+
+  @@index([ganhadorId])
+  @@map("premios_roleta")
+}
