@@ -3,6 +3,7 @@ import { getSocket, joinVoiceRoom, leaveVoiceRoom } from '@/lib/socket';
 import { useMediaStore } from '@/stores/media.store';
 import { useAuthStore } from '@/stores/auth.store';
 import api from '@/lib/api';
+import { toast } from '@/components/ui/toaster';
 import { LIVE_OPCOES, podeUsarLive, melhorLive, planoAtivo } from '@/lib/planos';
 // Só o tipo aqui: o pacote estende AudioWorkletNode, que não existe no servidor (SSR)
 import type { GtcrnWorkletNode } from '@sapphi-red/web-noise-suppressor';
@@ -552,6 +553,15 @@ function applyVolumeToTracks(p: { participant?: Participant; localVolume?: numbe
   });
 }
 
+// Quem transmite com a internet oscilando não percebe que a live trava para quem assiste:
+// avisa no máximo a cada 2 min, só enquanto está transmitindo.
+let ultimoAvisoLive = 0;
+function avisarLiveInstavel(transmitindo: boolean) {
+  if (!transmitindo || Date.now() - ultimoAvisoLive < 120_000) return;
+  ultimoAvisoLive = Date.now();
+  toast('Sua internet está instável e a live pode travar para quem assiste. Tente uma qualidade menor ou use cabo em vez de Wi-Fi.', 'info');
+}
+
 export const useVoiceStore = create<VoiceStore>((set, get) => ({
   room: null,
   livekitToken: null,
@@ -691,6 +701,7 @@ export const useVoiceStore = create<VoiceStore>((set, get) => ({
       room.on(RoomEvent.ConnectionQualityChanged, (quality: ConnectionQuality, p: Participant) => {
         if (p.identity === room.localParticipant.identity) {
           set({ quality });
+          if (quality === ConnectionQuality.Poor || quality === ConnectionQuality.Lost) avisarLiveInstavel(get().localScreenSharing);
         }
         get().updateParticipant(p);
       });
@@ -731,6 +742,7 @@ export const useVoiceStore = create<VoiceStore>((set, get) => ({
       room.on(RoomEvent.Reconnecting, () => set({ reconnecting: true }));
       room.on(RoomEvent.Reconnected, () => {
         set({ reconnecting: false });
+        avisarLiveInstavel(get().localScreenSharing);
         // Re-sincroniza participantes e volumes após a retomada
         room.remoteParticipants.forEach((p) => get().updateParticipant(p));
         get().updateParticipant(room.localParticipant);
