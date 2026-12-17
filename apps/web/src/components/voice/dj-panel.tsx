@@ -322,6 +322,11 @@ function TabMusicSection({ notify }: { notify: (msg: string) => void }) {
               Este aparelho não permite capturar áudio. Use o Chrome ou o Edge no computador, ou o app do Nexus para PC.
             </p>
           )}
+          {!desktop && /Windows/i.test(typeof navigator !== 'undefined' ? navigator.userAgent : '') && (
+            <p className="text-[11px] text-[#a89cb4] mt-2 leading-snug">
+              Quer tocar o <b className="text-[#1db954]">Spotify do seu PC</b>? Isso só funciona no app do Nexus para Windows (botão verde aqui no painel).
+            </p>
+          )}
           {temPrograma && (
             <button
               type="button"
