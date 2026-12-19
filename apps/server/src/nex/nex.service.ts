@@ -7,7 +7,7 @@ import { PushService } from '../push/push.service';
 import { planoAtivo, type Plano } from '../planos/planos.regras';
 import {
   PRESENCA, ROLETA, GIROS_POR_DIA, BONUS, MISSOES, comBonus,
-  diaBR, inicioDoDiaBR, proximoDiaPresenca, premioDaRoleta, podeGanharPremioReal,
+  diaBR, inicioDoDiaBR, proximoDiaPresenca, premioDaRoleta, podeGanharPremioReal, premioRealSorteado,
 } from './nex.regras';
 
 const SEIS_HORAS = 6 * 3_600_000;
@@ -16,9 +16,10 @@ const SEIS_HORAS = 6 * 3_600_000;
 export class NexService {
   constructor(private prisma: PrismaService, private mail: MailService, private config: ConfigService, private push: PushService) {}
 
-  /** Próxima unidade de prêmio real (giftcard) ainda sem ganhador, se houver. */
-  private premioDisponivel() {
-    return this.prisma.premioRoleta.findFirst({ where: { ganhadorId: null }, orderBy: { criadoEm: 'asc' } });
+  /** Prêmios reais (giftcards) ainda sem ganhador: uma unidade de cada nome, a mais antiga. */
+  private async premiosDisponiveis() {
+    const livres = await this.prisma.premioRoleta.findMany({ where: { ganhadorId: null }, orderBy: { criadoEm: 'asc' } });
+    return livres.filter((p, i) => livres.findIndex(x => x.nome === p.nome) === i);
   }
 
   private async carteira(userId: string) {
@@ -92,9 +93,8 @@ export class NexService {
     const resgatou = (id: string, tipo: string) => resgates.some(r => r.missao === id && r.periodo === (tipo === 'sempre' ? 'sempre' : hoje));
     const giros = GIROS_POR_DIA[plano];
     const usados = c.roletaData === hoje ? c.roletaGiros : 0;
-    const especial = await this.premioDisponivel();
     const premios: { nex: number; chance: number; nome?: string }[] = ROLETA.map(p => ({ nex: p.nex, chance: p.peso }));
-    if (especial) premios.push({ nex: 0, chance: especial.chancePorMil / 10, nome: especial.nome });
+    for (const e of await this.premiosDisponiveis()) premios.push({ nex: 0, chance: e.chancePorMil / 10, nome: e.nome });
     return {
       saldo: c.saldo,
       plano,
@@ -145,13 +145,15 @@ export class NexService {
     const max = GIROS_POR_DIA[plano];
     const usados = c.roletaData === hoje ? c.roletaGiros : 0;
     if (usados >= max) throw new ConflictException('Os giros de hoje acabaram. Volte amanhã!');
-    // Prêmio real: sorteio em 1000 (0,9% = 9); só no 1º giro do dia e para contas com 7+ dias
-    let especial = usados === 0 ? await this.premioDisponivel() : null;
-    if (especial && randomInt(0, 1000) < especial.chancePorMil) {
+    // Prêmios reais: um sorteio em 1000, cada prêmio com a sua fatia (0,9% = 9); só no 1º giro do dia e para contas com 7+ dias
+    const especiais = usados === 0 ? await this.premiosDisponiveis() : [];
+    const qual = premioRealSorteado(randomInt(0, 1000), especiais.map(e => e.chancePorMil));
+    let especial = qual >= 0 ? especiais[qual] : null;
+    if (especial) {
       const u = await this.prisma.user.findUnique({ where: { id: userId }, select: { createdAt: true } });
       if (!u || !podeGanharPremioReal(usados, u.createdAt)) especial = null;
-    } else especial = null;
-    const indice = especial ? ROLETA.length : premioDaRoleta(randomInt(0, 100));
+    }
+    const indice = especial ? ROLETA.length + qual : premioDaRoleta(randomInt(0, 100));
     const ganho = especial ? 0 : ROLETA[indice].nex;
     const r = await this.prisma.$transaction(async (tx) => {
       if (especial) {

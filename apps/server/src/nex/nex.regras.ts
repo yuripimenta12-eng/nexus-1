@@ -66,6 +66,16 @@ export function proximoDiaPresenca(ultimoDia: number, ultimaData: string | null,
   return 1;
 }
 
+/** Qual prêmio real saiu num sorteio de 0 a 999: cada um ocupa a sua fatia (9 = 0,9%). -1: nenhum. */
+export function premioRealSorteado(sorteio: number, chancesPorMil: number[]): number {
+  let r = sorteio;
+  for (let i = 0; i < chancesPorMil.length; i++) {
+    if (r < chancesPorMil[i]) return i;
+    r -= chancesPorMil[i];
+  }
+  return -1;
+}
+
 /** Sorteia um prêmio da roleta com um número inteiro de 0 a 99. */
 export function premioDaRoleta(sorteio: number): number {
   let r = sorteio;

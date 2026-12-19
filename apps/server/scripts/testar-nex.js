@@ -9,7 +9,7 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'nex', 'nex.regras
 const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2019 } }).outputText;
 const m = { exports: {} };
 new Function('module', 'exports', 'require', js)(m, m.exports, require);
-const { PRESENCA, ROLETA, comBonus, diaBR, ontemBR, inicioDoDiaBR, proximoDiaPresenca, premioDaRoleta, MISSOES, podeGanharPremioReal } = m.exports;
+const { PRESENCA, ROLETA, comBonus, diaBR, ontemBR, inicioDoDiaBR, proximoDiaPresenca, premioDaRoleta, MISSOES, podeGanharPremioReal, premioRealSorteado } = m.exports;
 
 let ok = 0;
 const caso = (nome, real, esperado) => { assert.deepStrictEqual(real, esperado, nome); ok++; console.log('  ✔', nome); };
@@ -48,5 +48,12 @@ caso('giftcard: 1º giro, conta com 8 dias', podeGanharPremioReal(0, conta8d, na
 caso('giftcard: 2º giro do Pro não vale', podeGanharPremioReal(1, conta8d, natal), false);
 caso('giftcard: conta com 2 dias não vale', podeGanharPremioReal(0, conta2d, natal), false);
 caso('giftcard: antes do Natal não sai', podeGanharPremioReal(0, conta8d, new Date(natal.getTime() - 1000)), false);
+
+// dois prêmios reais: Shopee 0,9% (9 em 1000) e LoL 1,2% (12 em 1000)
+const saiu = [0, 0, 0];
+for (let i = 0; i < 1000; i++) saiu[premioRealSorteado(i, [9, 12]) + 1]++;
+caso('dois giftcards: 9 e 12 em 1000, o resto nada', saiu, [979, 9, 12]);
+caso('giftcard: sem estoque não sai nada', premioRealSorteado(0, []), -1);
+caso('giftcard: um só continua com a sua chance', [8, 9].map(i => premioRealSorteado(i, [9])), [0, -1]);
 
 console.log(`\n${ok} testes ok`);

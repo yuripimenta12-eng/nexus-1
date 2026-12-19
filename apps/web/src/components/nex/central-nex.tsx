@@ -256,7 +256,16 @@ function corDoPremio(p: PremioRoleta) {
   if (p.nex >= 35) return '#3aa8ff';
   return '#ff8a3d';
 }
-const rotuloPremio = (p: PremioRoleta) => (p.nome ? 'Gift R$100' : `${p.nex} Nex`);
+// Prêmio real: a arte, o valor e a marca saem do nome que o servidor manda (ex.: "Giftcard Shopee R$ 100")
+function giftDe(nome: string) {
+  const valor = (nome.match(/R\$\s*\d+/)?.[0] ?? '').replace(/\s/g, '');
+  return {
+    valor,
+    marca: nome.replace(/R\$\s*[\d.,]+/, '').trim(),
+    arte: /league|lol/i.test(nome) ? '/itens/giftcard-lol.webp' : '/itens/giftcard-shopee.webp',
+  };
+}
+const rotuloPremio = (p: PremioRoleta) => (p.nome ? `Gift ${giftDe(p.nome).valor}` : `${p.nex} Nex`);
 
 const PILHA: Record<number, string[]> = {
   1: ['left-[14%] top-[14%]'],
@@ -265,7 +274,7 @@ const PILHA: Record<number, string[]> = {
 };
 function ArtePremio({ p }: { p: PremioRoleta }) {
   // eslint-disable-next-line @next/next/no-img-element
-  if (p.nome) return <img src="/itens/giftcard-shopee.webp" alt="" draggable={false} className="w-[94%] -rotate-6 rounded-[6px] shadow-[0_6px_14px_rgba(0,0,0,0.55)]" />;
+  if (p.nome) return <img src={giftDe(p.nome).arte} alt="" draggable={false} className="w-[94%] -rotate-6 rounded-[6px] shadow-[0_6px_14px_rgba(0,0,0,0.55)]" />;
   const n = p.nex >= 60 ? 3 : p.nex >= 20 ? 2 : 1;
   return (
     <div className="relative h-[82%] max-w-full aspect-square">
@@ -520,7 +529,7 @@ function Roleta({ onGanhou }: { onGanhou: (n: number) => void }) {
           {destaques.map((p, i) => (
             <div key={i} className="flex flex-col items-center gap-1.5 py-3 px-1">
               <div className="h-16 sm:h-[72px] w-20 sm:w-24 grid place-items-center"><ArtePremio p={p} /></div>
-              <span className="text-[11px] sm:text-[13px] font-bold text-white text-center leading-tight">{p.nome ? 'Giftcard Shopee R$100' : `${p.nex} Nex`}</span>
+              <span className="text-[11px] sm:text-[13px] font-bold text-white text-center leading-tight">{p.nome ? `${giftDe(p.nome).marca} ${giftDe(p.nome).valor}` : `${p.nex} Nex`}</span>
             </div>
           ))}
         </div>
@@ -554,7 +563,7 @@ function GiftcardGanho({ premio, onFechar }: { premio: string; onFechar: () => v
         <p className="mt-1 text-white/85 font-bold">{premio}</p>
         <div className="mt-2 w-full h-[min(68vh,520px)]">
           <ScratchCard
-            amount="R$100" brand="Nexus" tagline="Giftcard Shopee"
+            amount={giftDe(premio).valor} brand="Nexus" tagline={giftDe(premio).marca}
             note="Prêmio da Roleta do Nex"
             code="#VOCEGANHOUSOLICITECOMOADM" codeFontSize={23}
             panelLabel="Raspe aqui com a moeda" hint="Raspe a faixa prateada para revelar"
