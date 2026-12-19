@@ -109,6 +109,7 @@ export const CATALOGO: Item[] = [
   it('som', 's-pegue-o-gato', 'Pegue o Gato', 'lendaria', { preco: null, precoPrisma: 100 }), // áudio gravado: web/public/sons
   it('som', 's-sirene', 'Sirene de Polícia', 'lendaria', { preco: null, precoPrisma: 100 }), // áudio gravado: web/public/sons
   it('som', 's-sinta-a-dor', 'Sinta a Dor', 'lendaria', { preco: null, precoPrisma: 100 }), // áudio gravado: web/public/sons
+  it('som', 's-cantoria-carro', 'Cantoria no Carro', 'lendaria', { preco: null, precoPrisma: 100 }), // áudio gravado: web/public/sons
   // Molduras de 22/11 (artes novas)
   it('moldura', 'm-bronze', 'Bronze', 'comum'),
   it('moldura', 'm-prata', 'Prata', 'comum'),
