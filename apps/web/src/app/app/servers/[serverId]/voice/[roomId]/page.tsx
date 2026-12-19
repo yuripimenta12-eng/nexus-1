@@ -29,7 +29,7 @@ import { useMediaStore } from '@/stores/media.store';
 import { useAuthStore } from '@/stores/auth.store';
 import { cn, getInitials } from '@/lib/utils';
 import { getSocket } from '@/lib/socket';
-import { playCallJoin, playCallLeave, playLiveStart, playLiveEnd, playSomEntrada } from '@/lib/sounds';
+import { playCallLeave } from '@/lib/sounds';
 import { Avatar } from '@/components/ui/avatar';
 import { MobileMenuButton } from '@/components/layout/mobile-menu-button';
 import api from '@/lib/api';
@@ -307,48 +307,7 @@ export default function VoicePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [livesNoAr]);
 
-  // ── Sons de interface ─────────────────────────────────────────
-  // Entrou/saiu alguém da call e início/fim de live, por diferença de
-  // estado entre renders. Silencioso quando você está em "Silenciar tudo".
-  const prevIdsRef = useRef<Set<string> | null>(null);
-  const prevSharersRef = useRef<Set<string> | null>(null);
-  const metaRef = useRef<Record<string, MetaMembro>>({}); // membersMeta mais recente (som de entrada)
-
-  useEffect(() => {
-    if (!isConnected) return;
-    const ids = new Set(Array.from(participants.keys()));
-    const sharers = new Set(
-      Array.from(participants.values()).filter(p => p.screenSharing).map(p => p.identity),
-    );
-
-    if (prevIdsRef.current === null) {
-      // Primeira renderização conectado = VOCÊ acabou de entrar
-      if (ids.size > 0) {
-        if (!isDeafened) playCallJoin();
-        prevIdsRef.current = ids;
-        prevSharersRef.current = sharers;
-      }
-      return;
-    }
-
-    if (!isDeafened) {
-      const antes = prevIdsRef.current;
-      const novos = Array.from(ids).filter(id => !antes.has(id));
-      // Quem tem som de entrada da loja Nex toca o dele; os outros, o som padrão
-      if (novos.length) {
-        const comSom = novos.find(id => metaRef.current[id]?.somEntrada);
-        if (!comSom || !playSomEntrada(metaRef.current[comSom]?.somEntrada)) playCallJoin();
-      }
-      if (Array.from(antes).some(id => !ids.has(id))) playCallLeave();
-
-      const antesLive = prevSharersRef.current ?? new Set<string>();
-      if (Array.from(sharers).some(id => !antesLive.has(id))) playLiveStart();
-      if (Array.from(antesLive).some(id => !sharers.has(id))) playLiveEnd();
-    }
-
-    prevIdsRef.current = ids;
-    prevSharersRef.current = sharers;
-  }, [participants, isConnected, isDeafened]);
+  // Os sons de entrar, sair e de live tocam no GlobalCallAudio (valem também com um canal de texto aberto)
 
   const sendChat = () => {
     const content = chatInput.trim();
@@ -391,7 +350,6 @@ export default function VoicePage() {
           map[m.userId] = { role: m.role, mutedBy: m.mutedBy, roles: m.roles || [], avatarUrl: pf?.avatarUrl || null,
             moldura: pf?.moldura || null, icone: pf?.icone || null, placa: pf?.placa || null, somEntrada: pf?.somEntrada || null, corNome: corNomeDe(m.user), identidade: pf?.identidade || null };
         });
-        metaRef.current = map;
         setMembersMeta(map);
       })
       .catch(() => {});
