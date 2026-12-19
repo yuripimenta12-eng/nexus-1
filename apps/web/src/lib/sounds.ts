@@ -146,7 +146,7 @@ export function playLiveEnd() {
 }
 
 // Sons de entrada gravados (arquivo em public/sons) em vez de sintetizados
-const SONS_ARQUIVO: Record<string, string> = { 's-arthur': '/sons/s-arthur.mp3', 's-lider-robo': '/sons/s-lider-robo.mp3', 's-pegue-o-gato': '/sons/s-pegue-o-gato.mp3', 's-sirene': '/sons/s-sirene.mp3' };
+const SONS_ARQUIVO: Record<string, string> = { 's-arthur': '/sons/s-arthur.mp3', 's-lider-robo': '/sons/s-lider-robo.mp3', 's-pegue-o-gato': '/sons/s-pegue-o-gato.mp3', 's-sirene': '/sons/s-sirene.mp3', 's-sinta-a-dor': '/sons/s-sinta-a-dor.mp3' };
 
 /** Sons de entrada da loja Nex: tocam para a sala quando a pessoa entra na call. */
 export function playSomEntrada(id: string | null | undefined): boolean {
