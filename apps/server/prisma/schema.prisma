@@ -930,6 +930,7 @@ model PremioRoleta {
   ganhadorId   String?
   ganhoEm      DateTime?
   entregueEm   DateTime?
+  liberadoEm   DateTime? // vazio = já pode sair
   criadoEm     DateTime  @default(now())
 
   @@index([ganhadorId])

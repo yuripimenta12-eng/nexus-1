@@ -258,11 +258,13 @@ function corDoPremio(p: PremioRoleta) {
 }
 // Prêmio real: a arte, o valor e a marca saem do nome que o servidor manda (ex.: "Giftcard Shopee R$ 100")
 function giftDe(nome: string) {
-  const valor = (nome.match(/R\$\s*\d+/)?.[0] ?? '').replace(/\s/g, '');
+  // o valor é "R$ 100" ou, em prêmio sem preço, o tempo ("3 meses")
+  const tempo = nome.match(/\d+\s*mes(es)?/i)?.[0] ?? '';
+  const valor = (nome.match(/R\$\s*\d+/)?.[0] ?? '').replace(/\s/g, '') || tempo;
   return {
     valor,
-    marca: nome.replace(/R\$\s*[\d.,]+/, '').trim(),
-    arte: /league|lol/i.test(nome) ? '/itens/giftcard-lol.webp' : '/itens/giftcard-shopee.webp',
+    marca: nome.replace(/R\$\s*[\d.,]+/, '').replace(tempo, '').trim(),
+    arte: /spotify/i.test(nome) ? '/itens/giftcard-spotify.webp' : /league|lol/i.test(nome) ? '/itens/giftcard-lol.webp' : '/itens/giftcard-shopee.webp',
   };
 }
 const rotuloPremio = (p: PremioRoleta) => (p.nome ? `Gift ${giftDe(p.nome).valor}` : `${p.nex} Nex`);
@@ -563,7 +565,7 @@ function GiftcardGanho({ premio, onFechar }: { premio: string; onFechar: () => v
         <p className="mt-1 text-white/85 font-bold">{premio}</p>
         <div className="mt-2 w-full h-[min(68vh,520px)]">
           <ScratchCard
-            amount={giftDe(premio).valor} brand="Nexus" tagline={giftDe(premio).marca}
+            amount={giftDe(premio).valor.toUpperCase()} brand="Nexus" tagline={giftDe(premio).marca}
             note="Prêmio da Roleta do Nex"
             code="#VOCEGANHOUSOLICITECOMOADM" codeFontSize={23}
             panelLabel="Raspe aqui com a moeda" hint="Raspe a faixa prateada para revelar"

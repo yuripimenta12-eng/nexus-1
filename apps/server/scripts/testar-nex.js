@@ -44,15 +44,19 @@ caso('missões com ids únicos', new Set(MISSOES.map(x => x.id)).size, MISSOES.l
 
 const natal = new Date('2026-12-26T03:00:00Z'); // 26/12 0h de Brasília
 const conta8d = new Date(natal.getTime() - 8 * 86_400_000), conta2d = new Date(natal.getTime() - 2 * 86_400_000);
-caso('giftcard: 1º giro, conta com 8 dias', podeGanharPremioReal(0, conta8d, natal), true);
-caso('giftcard: 2º giro do Pro não vale', podeGanharPremioReal(1, conta8d, natal), false);
-caso('giftcard: conta com 2 dias não vale', podeGanharPremioReal(0, conta2d, natal), false);
-caso('giftcard: antes do Natal não sai', podeGanharPremioReal(0, conta8d, new Date(natal.getTime() - 1000)), false);
+caso('giftcard: 1º giro, conta com 8 dias', podeGanharPremioReal(0, conta8d, natal, natal), true);
+caso('giftcard: 2º giro do Pro não vale', podeGanharPremioReal(1, conta8d, natal, natal), false);
+caso('giftcard: conta com 2 dias não vale', podeGanharPremioReal(0, conta2d, natal, natal), false);
+caso('giftcard: antes do Natal não sai', podeGanharPremioReal(0, conta8d, natal, new Date(natal.getTime() - 1000)), false);
+caso('giftcard sem data de liberação sai desde já', podeGanharPremioReal(0, new Date(natal.getTime() - 30 * 86_400_000), null, new Date(natal.getTime() - 4 * 86_400_000)), true);
 
 // dois prêmios reais: Shopee 0,9% (9 em 1000) e LoL 1,2% (12 em 1000)
 const saiu = [0, 0, 0];
 for (let i = 0; i < 1000; i++) saiu[premioRealSorteado(i, [9, 12]) + 1]++;
 caso('dois giftcards: 9 e 12 em 1000, o resto nada', saiu, [979, 9, 12]);
+const tres = [0, 0, 0, 0];
+for (let i = 0; i < 1000; i++) tres[premioRealSorteado(i, [9, 12, 300]) + 1]++;
+caso('três giftcards: 9, 12 e 300 em 1000', tres, [679, 9, 12, 300]);
 caso('giftcard: sem estoque não sai nada', premioRealSorteado(0, []), -1);
 caso('giftcard: um só continua com a sua chance', [8, 9].map(i => premioRealSorteado(i, [9])), [0, -1]);
 

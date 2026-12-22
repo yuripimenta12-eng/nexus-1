@@ -151,7 +151,7 @@ export class NexService {
     let especial = qual >= 0 ? especiais[qual] : null;
     if (especial) {
       const u = await this.prisma.user.findUnique({ where: { id: userId }, select: { createdAt: true } });
-      if (!u || !podeGanharPremioReal(usados, u.createdAt)) especial = null;
+      if (!u || !podeGanharPremioReal(usados, u.createdAt, especial.liberadoEm)) especial = null;
     }
     const indice = especial ? ROLETA.length + qual : premioDaRoleta(randomInt(0, 100));
     const ganho = especial ? 0 : ROLETA[indice].nex;
