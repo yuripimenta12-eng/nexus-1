@@ -25,6 +25,7 @@ import { PushPrompt } from '@/components/layout/push-prompt';
 import { AtualizacaoApp } from '@/components/layout/atualizacao-app';
 import { ComunicadosHost } from '@/components/layout/comunicados';
 import { CentralNex } from '@/components/nex/central-nex';
+import { PresenteRoleta } from '@/components/nex/presente-roleta';
 import { useMutes } from '@/lib/mutes';
 import { cn } from '@/lib/utils';
 import { AceiteTermos } from '@/components/legal/aceite-termos';
@@ -209,6 +210,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <ComunicadosHost />
       {/* Recompensas Nex (presença, roleta, missões): abre de qualquer tela */}
       <CentralNex />
+      {/* Caixa de presente: prêmio da roleta que o dono enviou */}
+      <PresenteRoleta />
 
       {/* Navegação (trilho + canais): fixa no desktop, gaveta no celular */}
       <div

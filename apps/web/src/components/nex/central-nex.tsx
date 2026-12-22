@@ -257,7 +257,7 @@ function corDoPremio(p: PremioRoleta) {
   return '#ff8a3d';
 }
 // Prêmio real: a arte, o valor e a marca saem do nome que o servidor manda (ex.: "Giftcard Shopee R$ 100")
-function giftDe(nome: string) {
+export function giftDe(nome: string) {
   // o valor é "R$ 100" ou, em prêmio sem preço, o tempo ("3 meses")
   const tempo = nome.match(/\d+\s*mes(es)?/i)?.[0] ?? '';
   const valor = (nome.match(/R\$\s*\d+/)?.[0] ?? '').replace(/\s/g, '') || tempo;
@@ -536,6 +536,18 @@ function Roleta({ onGanhou }: { onGanhou: (n: number) => void }) {
           ))}
         </div>
       </div>
+
+      {/* caixas que o dono já enviou: abre de novo para ver o código */}
+      {!!dados?.presentes?.length && (
+        <div className="mt-3 flex flex-wrap justify-center gap-2">
+          {dados.presentes.map(p => (
+            <button key={p.id} onClick={() => useNex.getState().verPresente(p.id)}
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#ff6a00]/50 bg-[#ff6a00]/10 px-4 text-[13px] font-bold text-white hover:bg-[#ff6a00]/20">
+              <Gift className="h-4 w-4 text-[#ffb36b]" /> {p.aberto ? 'Ver meu prêmio' : 'Abrir minha caixa'}: {giftDe(p.nome).marca}
+            </button>
+          ))}
+        </div>
+      )}
 
       <details className="mt-3 text-[12px] text-[#8d82a0] text-center">
         <summary className="cursor-pointer hover:text-white">Como funciona o sorteio</summary>

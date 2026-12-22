@@ -11,12 +11,18 @@ export interface ResumoNex {
   presenca: { dia: number; pegouHoje: boolean; valores: number[]; sequencia: number };
   roleta: { girosRestantes: number; giros: number; premios: { nex: number; chance: number; nome?: string }[] };
   missoes: MissaoNex[];
+  /** Caixas de prêmio que o dono já enviou para esta pessoa. */
+  presentes?: { id: string; nome: string; aberto: boolean }[];
 }
 
 interface NexState {
   dados: ResumoNex | null;
   aberta: boolean;
   aba: 'presenca' | 'roleta' | 'missoes';
+  /** Presente já aberto que a pessoa pediu para ver de novo. */
+  presenteVisto: string | null;
+  verPresente: (id: string | null) => void;
+  abrirPresente: (id: string) => Promise<string>;
   carregar: () => Promise<void>;
   abrir: (aba?: NexState['aba']) => void;
   fechar: () => void;
@@ -31,6 +37,11 @@ export const useNex = create<NexState>((set, get) => ({
   dados: null,
   aberta: false,
   aba: 'presenca',
+  presenteVisto: null,
+  verPresente: (id) => set({ presenteVisto: id }),
+  abrirPresente: async (id) => {
+    try { const { data } = await api.post(`/nex/premios/${id}/abrir`); return data.codigo as string; } catch (e) { throw erro(e); }
+  },
   carregar: async () => {
     try { const { data } = await api.get('/nex'); set({ dados: data }); } catch { /* sem conexão */ }
   },

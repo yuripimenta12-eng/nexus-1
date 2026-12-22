@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { randomInt } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { ConfigService } from '@nestjs/config';
@@ -106,6 +106,11 @@ export class NexService {
         sequencia: proximo === null ? c.presencaDia : proximo - 1,
       },
       roleta: { girosRestantes: Math.max(0, giros - usados), giros, premios },
+      // caixas que o dono já enviou para esta pessoa (o código só sai em abrirPresente)
+      presentes: (await this.prisma.premioRoleta.findMany({
+        where: { ganhadorId: userId, entregueEm: { not: null } }, orderBy: { entregueEm: 'desc' },
+        select: { id: true, nome: true, abertoEm: true },
+      })).map(p => ({ id: p.id, nome: p.nome, aberto: !!p.abertoEm })),
       missoes: MISSOES.map(m => ({
         id: m.id, tipo: m.tipo, titulo: m.titulo, desc: m.desc, icone: m.icone, meta: m.meta,
         nex: comBonus(m.nex, plano),
@@ -192,6 +197,48 @@ export class NexService {
     const link = `${this.config.get<string>('APP_URL', 'https://www.nexuslink.art')}/app`;
     const texto = `@${u?.username} (${u?.email}) ganhou "${nome}" na roleta. Mande o código para essa pessoa por mensagem no Nexus.`;
     for (const a of admins) await this.mail.sendAvisoEquipe(a.email, 'prêmio da roleta saiu!', texto, link).catch(() => {});
+  }
+
+  private async soDono(userId: string) {
+    const u = await this.prisma.user.findUnique({ where: { id: userId }, select: { isAdmin: true } });
+    if (!u?.isAdmin) throw new ForbiddenException('Só o dono do Nexus');
+  }
+
+  /** Painel do dono: prêmios reais que já saíram, com quem ganhou e se a caixa foi enviada e aberta. */
+  async premiosGanhos(adminId: string) {
+    await this.soDono(adminId);
+    const premios = await this.prisma.premioRoleta.findMany({ where: { ganhadorId: { not: null } }, orderBy: { ganhoEm: 'desc' } });
+    const users = await this.prisma.user.findMany({
+      where: { id: { in: premios.map(p => p.ganhadorId!) } },
+      select: { id: true, username: true, profile: { select: { displayName: true, avatarUrl: true } } },
+    });
+    return premios.map(p => ({
+      id: p.id, nome: p.nome, ganhoEm: p.ganhoEm, entregueEm: p.entregueEm, abertoEm: p.abertoEm, codigo: p.codigo,
+      ganhador: users.find(u => u.id === p.ganhadorId) ?? null,
+    }));
+  }
+
+  /** O dono envia a caixa: grava o código e avisa o ganhador. Enviar de novo troca o código e fecha a caixa outra vez. */
+  async entregarPremio(adminId: string, id: string, codigo?: string) {
+    await this.soDono(adminId);
+    const c = (codigo ?? '').trim();
+    if (c.length < 3 || c.length > 120) throw new BadRequestException('Digite o código do prêmio (de 3 a 120 letras ou números).');
+    const p = await this.prisma.premioRoleta.findUnique({ where: { id } });
+    if (!p?.ganhadorId) throw new NotFoundException('Esse prêmio ainda não tem ganhador.');
+    await this.prisma.$transaction([
+      this.prisma.premioRoleta.update({ where: { id }, data: { codigo: c, entregueEm: new Date(), abertoEm: null } }),
+      this.prisma.auditLog.create({ data: { actorId: adminId, action: 'ROLETA_PREMIO_ENTREGUE', targetType: 'USER', targetId: p.ganhadorId, meta: { premio: id, nome: p.nome } } }),
+    ]);
+    this.push.notifyUsers([p.ganhadorId], { title: '🎁 Seu prêmio chegou!', body: `Abra a caixa no Nexus para ver o seu "${p.nome}".`, url: '/app', tag: 'premio-roleta' });
+    return { ok: true };
+  }
+
+  /** O ganhador abre a caixa e recebe o código. Pode abrir de novo para ver o código outra vez. */
+  async abrirPresente(userId: string, id: string) {
+    const p = await this.prisma.premioRoleta.findFirst({ where: { id, ganhadorId: userId, entregueEm: { not: null } } });
+    if (!p?.codigo) throw new NotFoundException('Esse presente não é seu ou ainda não foi enviado.');
+    if (!p.abertoEm) await this.prisma.premioRoleta.update({ where: { id }, data: { abertoEm: new Date() } });
+    return { nome: p.nome, codigo: p.codigo };
   }
 
   /** Resgata uma missão cumprida. A chave do banco impede resgatar duas vezes. */

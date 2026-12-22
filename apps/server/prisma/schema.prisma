@@ -931,6 +931,8 @@ model PremioRoleta {
   ganhoEm      DateTime?
   entregueEm   DateTime?
   liberadoEm   DateTime? // vazio = já pode sair
+  codigo       String?   @db.VarChar(120) // o dono grava ao enviar a caixa; só o ganhador lê
+  abertoEm     DateTime? // quando o ganhador abriu a caixa
   criadoEm     DateTime  @default(now())
 
   @@index([ganhadorId])
