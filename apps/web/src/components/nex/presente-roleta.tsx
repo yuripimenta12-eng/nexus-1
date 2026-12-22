@@ -67,7 +67,7 @@ export function CaixaPresente({ nome, jaAberto, abrir, onFechar }: {
   const parado = menosMovimento();
   const gift = giftDe(nome);
   const marca = gift.marca.replace(/^gift\s*card\s*/i, '') || nome;
-  const linha = /mes/i.test(gift.valor) ? `${gift.valor} grátis` : gift.valor;
+  const linha = /mes/i.test(gift.valor) ? `${gift.valor} grátis` : gift.valor.replace(/^R\$/, 'Vale R$ ');
 
   const buscar = async (animar: boolean) => {
     setErro('');
